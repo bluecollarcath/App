@@ -14,8 +14,8 @@ const premiumLessons = allLessons.filter((l) => !isLessonFree(l.id)).length
 const premiumTools = tools.filter((t) => !t.free).length
 
 const benefits = [
-  `${premiumLessons} more lessons: the float, rewards, credit-score engineering, OPM, real estate, tax strategy, and building generational wealth`,
-  `${premiumTools} advanced calculators: Float, Rewards Optimizer, 0% APR Planner, Leverage Spread`,
+  `${premiumLessons} more lessons: the float, rewards, credit-score engineering, OPM, real estate, tax strategy, and a full Generational Wealth module`,
+  `${premiumTools} advanced calculators: Float, Rewards Optimizer, 0% APR Planner, Head Start, Leverage Spread`,
 ]
 
 export default function Premium() {

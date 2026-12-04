@@ -45,4 +45,11 @@ export const glossary: { term: string; def: string }[] = [
   { term: "Probate", def: "The court process of settling a will and distributing an estate. Can be slow, costly and public." },
   { term: "529 plan", def: "A tax-advantaged account for education costs. Some unused money can later roll into the beneficiary’s Roth IRA." },
   { term: "Custodial account", def: "An account (UTMA/UGMA, or a custodial IRA) an adult manages for a minor until the child reaches adulthood." },
+  { term: "Buy-sell agreement", def: "A contract among business owners setting the price and terms for buying out an owner who dies, becomes disabled or leaves. Often funded with life insurance." },
+  { term: "DIME method", def: "A way to size life insurance: Debts + Income needed + Mortgage + Education, minus savings and existing coverage." },
+  { term: "Heirs’ property", def: "Land or a home passed down without a will or clear title, so many relatives co-own fractional shares and any one can force a sale." },
+  { term: "ILIT", def: "Irrevocable Life Insurance Trust: owns a life insurance policy so the payout stays outside the insured’s taxable estate." },
+  { term: "Intestacy", def: "Dying without a will. State law then decides who inherits, and a court picks guardians for minor children." },
+  { term: "Spendthrift clause", def: "A trust provision that keeps a beneficiary’s creditors from reaching money still held in the trust." },
+  { term: "Term life insurance", def: "Life insurance for a set period (e.g. 20 or 30 years). Pure protection with no cash value, and the cheapest coverage per dollar." },
 ]

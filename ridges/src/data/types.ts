@@ -19,6 +19,8 @@ export type Lesson = {
   id: string
   title: string
   minutes: number
+  /** In the free tier even if its module isn't. */
+  free?: boolean
   summary: string
   blocks: Block[]
   takeaway: string

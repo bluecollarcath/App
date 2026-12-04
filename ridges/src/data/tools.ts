@@ -1,4 +1,4 @@
-import { BadgePercent, CalendarClock, Percent, Scale, Gauge, Gift, TrendingDown, type LucideIcon } from 'lucide-react'
+import { Baby, BadgePercent, CalendarClock, Percent, Scale, Gauge, Gift, TrendingDown, type LucideIcon } from 'lucide-react'
 
 export type Tool = { id: string; name: string; blurb: string; icon: LucideIcon; stage: 1 | 2 | 3; free?: boolean }
 
@@ -9,6 +9,7 @@ export const tools: Tool[] = [
   { id: 'float', name: 'Float Calculator', blurb: 'Earn interest on your cash while the bank pays your bills.', icon: CalendarClock, stage: 2 },
   { id: 'rewards', name: 'Rewards Optimizer', blurb: 'Which card (or combo) pays you most for how you already spend.', icon: Gift, stage: 2 },
   { id: 'zero', name: '0% APR Planner', blurb: 'Balance transfers and 0% offers, with a payoff plan.', icon: Percent, stage: 2 },
+  { id: 'headstart', name: 'Head Start', blurb: 'What saving for a child from birth can grow into.', icon: Baby, stage: 2 },
   { id: 'spread', name: 'Leverage Spread', blurb: 'Borrowed money magnifies gains and losses. See both.', icon: Scale, stage: 3 },
 ]
 

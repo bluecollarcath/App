@@ -26,13 +26,13 @@ export const stages: Record<Stage, { name: string; headline: string; body: strin
     name: 'Card Optimizer',
     headline: 'You’re ready to make credit cards pay you.',
     body: 'Use cards for float and rewards, engineer your credit score, and capture tax-advantaged free money. Hold off on investment debt until your cushion is 3–6 months and income is steady.',
-    focus: ['credit-cards', 'credit-score', 'taxes'],
+    focus: ['credit-cards', 'credit-score', 'taxes', 'generational'],
   },
   3: {
     name: 'Leverage Ready',
     headline: 'Your foundation can support other people’s money.',
     body: 'You have the cushion, habits and cash flow to start using OPM carefully: 0% offers, real estate, and eventually borrowing against assets. Keep your personal leverage rules written down.',
-    focus: ['opm', 'taxes', 'guardrails'],
+    focus: ['opm', 'taxes', 'generational', 'guardrails'],
   },
 }
 

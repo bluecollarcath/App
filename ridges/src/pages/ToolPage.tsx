@@ -11,6 +11,7 @@ import Rewards from './tools/Rewards'
 import Zero from './tools/Zero'
 import Spread from './tools/Spread'
 import TrueApr from './tools/TrueApr'
+import HeadStart from './tools/HeadStart'
 
 const views: Record<string, ComponentType> = {
   payoff: Payoff,
@@ -20,6 +21,7 @@ const views: Record<string, ComponentType> = {
   zero: Zero,
   spread: Spread,
   apr: TrueApr,
+  headstart: HeadStart,
 }
 
 export default function ToolPage() {

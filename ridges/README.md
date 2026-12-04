@@ -16,15 +16,15 @@ paycheck." Every strategy is paired with the guardrails that keep it from breaki
   3. *Leverage Ready* (0% offers, real estate, borrowing against assets)
 
   Lessons and tools are tagged by stage, so people learn ahead but are told when to *act*.
-- **24 lessons in 7 modules**, each with "typical way vs wealthy way" contrasts, worked math,
+- **30 lessons in 8 modules**, each with "typical way vs wealthy way" contrasts, worked math,
   risk callouts, a takeaway, and a quiz:
   - The Money Mindset Shift · Usury: When Borrowing Becomes a Trap · Credit Cards as a Tool · Credit Score Engineering ·
-    OPM: Other People's Money · Play the Tax Game (incl. building generational wealth) · Leverage Without Getting Wrecked
-- **7 calculators**: Debt Payoff (minimum-payment trap), True APR (turns payday/title/app “fees”
+    OPM: Other People's Money · Play the Tax Game · Generational Wealth · Leverage Without Getting Wrecked
+- **8 calculators**: Head Start (saving for a child from birth to 65), Debt Payoff (minimum-payment trap), True APR (turns payday/title/app “fees”
   into an APR, with rollovers), Credit Utilization Planner (incl. AZEO),
   Float Calculator, Rewards Optimizer, 0% APR / Balance Transfer Planner (incl. after-tax arbitrage),
   and Leverage Spread (gains *and* losses, break-even and wipe-out points).
-- **Glossary** of 40 terms, daily "today's shift" insight, progress tracking.
+- **Glossary** of 45+ terms, daily "today's shift" insight, progress tracking.
 
 Learning progress is stored in `localStorage` on the device. Accounts and subscriptions use the
 small API in `server/`.
@@ -34,13 +34,13 @@ small API in `server/`.
 | Free (no account needed) | Ridges Premium |
 | --- | --- |
 | Readiness check | Every remaining lesson (credit cards, credit score, OPM, real estate, taxes, generational wealth) |
-| *Mindset*, *Usury* and *Guardrails* modules in full | Float Calculator, Rewards Optimizer, 0% APR Planner, Leverage Spread |
-| First lesson of every module | |
+| *Mindset*, *Usury* and *Guardrails* modules in full | Float Calculator, Rewards Optimizer, 0% APR Planner, Head Start, Leverage Spread |
+| First lesson of every module, plus *Wills, beneficiaries & skipping probate* | |
 | Debt Payoff, True APR, Utilization Planner, glossary | |
 
 The safety material — getting out of debt and the risks of leverage — is deliberately free. Locked
 lessons show their opening paragraph and an upgrade prompt. The rules live in `src/lib/access.ts`
-(`free: true` on a module in `src/data/modules.ts` or a tool in `src/data/tools.ts`).
+(`free: true` on a module or lesson in `src/data/`, or on a tool in `src/data/tools.ts`).
 
 Subscriptions run through **RevenueCat Web Billing** (Stripe underneath), the same setup as the
 Emmaus app in this repo:
