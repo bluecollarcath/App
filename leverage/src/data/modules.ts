@@ -8,6 +8,7 @@ export const modules: Module[] = [
     tagline: 'Why “just save every paycheck” keeps people stuck — and what replaces it.',
     risk: 'foundation',
     stage: 1,
+    free: true,
     lessons: [
       {
         id: 'saving-isnt-a-plan',
@@ -865,6 +866,7 @@ export const modules: Module[] = [
     tagline: 'The rules that separate people who get rich with debt from people who go broke with it.',
     risk: 'foundation',
     stage: 1,
+    free: true,
     lessons: [
       {
         id: 'how-leverage-kills',

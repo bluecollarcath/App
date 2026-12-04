@@ -21,20 +21,63 @@ paycheck." Every strategy is paired with the guardrails that keep it from breaki
   and Leverage Spread (gains *and* losses, break-even and wipe-out points).
 - **Glossary** of 30+ terms, daily "today's shift" insight, progress tracking.
 
-Everything runs client-side; progress is stored in `localStorage`. No account or backend needed.
+Learning progress is stored in `localStorage` on the device. Accounts and subscriptions use the
+small API in `server/`.
+
+## Subscription model
+
+| Free (no account needed) | Leverage Premium |
+| --- | --- |
+| Readiness check | Every remaining lesson (credit cards, credit score, OPM, real estate, taxes) |
+| *Mindset* and *Guardrails* modules in full | Float Calculator, Rewards Optimizer, 0% APR Planner, Leverage Spread |
+| First lesson of every module | |
+| Debt Payoff + Utilization Planner, glossary | |
+
+The safety material — getting out of debt and the risks of leverage — is deliberately free. Locked
+lessons show their opening paragraph and an upgrade prompt. The rules live in `src/lib/access.ts`
+(`free: true` on a module in `src/data/modules.ts` or a tool in `src/data/tools.ts`).
+
+Subscriptions run through **RevenueCat Web Billing** (Stripe underneath), the same setup as the
+Emmaus app in this repo:
+
+1. Create a RevenueCat project with a **Web Billing** app connected to Stripe.
+2. Create an entitlement called `premium`.
+3. Create products (e.g. monthly and annual; add a free trial on the product if you want one) and
+   put them in the **Current** offering.
+4. Put the Web Billing public key in `leverage/.env` as `VITE_REVENUECAT_API_KEY`.
+5. Optionally point a RevenueCat webhook at `https://your-server/api/revenuecat/webhook` with an
+   Authorization value matching `REVENUECAT_WEBHOOK_SECRET` (see `server/.env.example`).
+
+Users create an account (email + password) and their account id is the RevenueCat `app_user_id`, so
+Premium follows them across devices. "Manage or cancel subscription" appears on the Premium screen
+once subscribed. Without `VITE_REVENUECAT_API_KEY` the app still runs and shows a "not configured"
+notice where plans would be. For local testing only, `VITE_DEV_PREMIUM=true` unlocks everything in
+`npm run dev` (ignored in production builds).
+
+> Note: lesson content ships in the app bundle, so the gate is a UI gate. That matches the Emmaus
+> app; if you need hard protection, move premium lesson text behind an API route that checks the
+> entitlement with RevenueCat's REST API (`fetchSubscriberFromRevenueCat` in `server/src/revenuecat.ts`).
 
 ## Develop
 
 ```bash
+# API (accounts + RevenueCat webhook)
+cd leverage/server
+npm install
+cp .env.example .env   # set JWT_SECRET at minimum
+npm run dev            # http://localhost:8787
+
+# App
 cd leverage
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production build to dist/
+npm run dev            # http://localhost:5173, proxies /api to :8787
+npm run build          # type-check + production build to dist/
 npm run lint
 ```
 
-Deploy `dist/` to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages) with an SPA
-fallback to `index.html`. On iPhone, open the site in Safari → Share → *Add to Home Screen*.
+Deploy `dist/` to a static host (Netlify, Vercel, Cloudflare Pages) with an SPA fallback to
+`index.html` and `/api/*` routed to the server, and deploy `server/` to any Node host (Render,
+Fly.io, Railway). On iPhone, open the site in Safari → Share → *Add to Home Screen*.
 
 Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
 

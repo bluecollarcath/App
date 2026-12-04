@@ -1,15 +1,18 @@
 import { Link, useParams } from 'react-router-dom'
-import { CheckCircle2, Circle, Clock } from 'lucide-react'
+import { CheckCircle2, Circle, Clock, Lock } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Notice, RiskBadge } from '../components/ui'
 import { modules } from '../data/modules'
 import { stages } from '../data/readiness'
 import { useProgress } from '../lib/progress'
+import { useSubscription } from '../lib/subscription'
+import { isLessonFree } from '../lib/access'
 
 export default function ModulePage() {
   const { moduleId } = useParams()
   const m = modules.find((x) => x.id === moduleId)
   const { lessons, readiness } = useProgress()
+  const { premium } = useSubscription()
   if (!m) return <Screen title="Not found" back="/learn">That module doesn’t exist.</Screen>
 
   return (
@@ -29,11 +32,14 @@ export default function ModulePage() {
       <div className="space-y-2">
         {m.lessons.map((l) => {
           const rec = lessons[l.id]
+          const locked = !premium && !isLessonFree(l.id)
           return (
             <Link key={l.id} to={`/lesson/${l.id}`} className="block active:opacity-80">
               <Card className="flex items-start gap-3">
                 {rec ? (
                   <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-emerald" />
+                ) : locked ? (
+                  <Lock size={20} className="mt-0.5 shrink-0 text-gold" />
                 ) : (
                   <Circle size={22} className="mt-0.5 shrink-0 text-line" />
                 )}

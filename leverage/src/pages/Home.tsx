@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Disclaimer, SectionLabel } from '../components/ui'
 import { allLessons, modules } from '../data/modules'
 import { stages } from '../data/readiness'
 import { tools } from '../data/tools'
 import { useProgress } from '../lib/progress'
+import { useSubscription } from '../lib/subscription'
 
 /** One “typical vs wealthy” contrast per day, pulled from the lessons. */
 function insightOfTheDay() {
@@ -18,6 +19,7 @@ function insightOfTheDay() {
 
 export default function Home() {
   const { lessons, readiness } = useProgress()
+  const { premium } = useSubscription()
   const done = allLessons.filter((l) => lessons[l.id]).length
   const focus = readiness ? stages[readiness.stage].focus : ['mindset']
   const next =
@@ -96,12 +98,25 @@ export default function Home() {
           const Icon = t.icon
           return (
             <Link key={t.id} to={`/tools/${t.id}`} className="rounded-2xl border border-line bg-white p-3 active:opacity-80">
-              <Icon size={20} className="text-emerald" />
+              <div className="flex justify-between">
+                <Icon size={20} className="text-emerald" />
+                {!t.free && !premium && <Lock size={14} className="text-gold" />}
+              </div>
               <div className="mt-2 text-sm font-semibold leading-tight">{t.name}</div>
             </Link>
           )
         })}
       </div>
+      {!premium && (
+        <Link to="/premium" className="mt-4 flex items-center gap-3 rounded-2xl bg-emerald-dark p-4 text-white active:opacity-90">
+          <Sparkles size={22} className="shrink-0 text-gold-light" />
+          <div className="flex-1">
+            <div className="font-semibold">Unlock the full playbook</div>
+            <div className="text-sm text-white/75">Every lesson and calculator with Leverage Premium.</div>
+          </div>
+          <ArrowRight size={18} className="text-gold-light" />
+        </Link>
+      )}
       <Disclaimer />
     </Screen>
   )

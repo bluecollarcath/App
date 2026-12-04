@@ -4,8 +4,11 @@ import { Screen } from '../components/Screen'
 import { Card, Disclaimer } from '../components/ui'
 import { tools } from '../data/tools'
 import { stages } from '../data/readiness'
+import { LockBadge } from '../components/Paywall'
+import { useSubscription } from '../lib/subscription'
 
 export default function Tools() {
+  const { premium } = useSubscription()
   return (
     <Screen title="Tools" subtitle="Run the numbers before you move real money.">
       <div className="space-y-2">
@@ -18,7 +21,10 @@ export default function Tools() {
                   <Icon size={20} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold">{t.name}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold">{t.name}</h3>
+                    {!t.free && !premium && <LockBadge />}
+                  </div>
                   <p className="text-sm text-ink-soft">{t.blurb}</p>
                   <p className="mt-0.5 text-[11px] font-medium text-gold">Stage {t.stage}: {stages[t.stage].name}</p>
                 </div>

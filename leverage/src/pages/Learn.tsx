@@ -4,15 +4,19 @@ import { Screen } from '../components/Screen'
 import { Card, Disclaimer, RiskBadge } from '../components/ui'
 import { modules } from '../data/modules'
 import { useProgress } from '../lib/progress'
+import { useSubscription } from '../lib/subscription'
+import { isLessonFree } from '../lib/access'
 
 export default function Learn() {
   const { lessons, readiness } = useProgress()
+  const { premium } = useSubscription()
   return (
     <Screen title="Learn" subtitle="How the wealthy actually handle money — with the guardrails.">
       <div className="space-y-3">
         {modules.map((m, i) => {
           const done = m.lessons.filter((l) => lessons[l.id]).length
           const ahead = readiness && m.stage > readiness.stage
+          const lockedCount = premium ? 0 : m.lessons.filter((l) => !isLessonFree(l.id)).length
           return (
             <Link key={m.id} to={`/learn/${m.id}`} className="block active:opacity-80">
               <Card>
@@ -33,7 +37,9 @@ export default function Learn() {
                       <span>
                         {done}/{m.lessons.length} lessons
                       </span>
-                      {ahead && <span className="text-gold">Read now, act later</span>}
+                      <span className="text-gold">
+                        {[ahead && 'Read now, act later', lockedCount > 0 && `${lockedCount} Premium`].filter(Boolean).join(' · ')}
+                      </span>
                     </div>
                   </div>
                   <ChevronRight size={18} className="mt-2 shrink-0 text-ink-soft" />

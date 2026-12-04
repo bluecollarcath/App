@@ -33,5 +33,7 @@ export type Module = {
   risk: RiskLevel
   /** Readiness stage at which this module becomes appropriate to act on (not just read). */
   stage: 1 | 2 | 3
+  /** Whole module is in the free tier (otherwise only its first lesson is). */
+  free?: boolean
   lessons: Lesson[]
 }

@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom'
-import { BookA, ChevronRight, ShieldCheck, RotateCcw } from 'lucide-react'
+import { BookA, ChevronRight, LogOut, ShieldCheck, RotateCcw, Sparkles } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Disclaimer, SectionLabel, Stat } from '../components/ui'
 import { allLessons, modules } from '../data/modules'
 import { stages } from '../data/readiness'
 import { useProgress } from '../lib/progress'
+import { useAuth } from '../lib/auth'
+import { useSubscription } from '../lib/subscription'
 
 export default function Me() {
   const { lessons, readiness, reset } = useProgress()
+  const { user, logout } = useAuth()
+  const { premium } = useSubscription()
   const records = Object.values(lessons)
   const correct = records.reduce((s, r) => s + r.score, 0)
   const total = records.reduce((s, r) => s + r.total, 0)
@@ -20,6 +24,25 @@ export default function Me() {
         <Stat label="Modules" value={`${modulesDone}/${modules.length}`} />
         <Stat label="Quiz score" value={total ? `${Math.round((correct / total) * 100)}%` : '—'} />
       </div>
+
+      <SectionLabel>Account</SectionLabel>
+      <Link to="/premium">
+        <Card className="flex items-center gap-3">
+          <Sparkles size={22} className="text-gold" />
+          <div className="flex-1">
+            <div className="font-semibold">{premium ? 'Premium is active' : 'Leverage Premium'}</div>
+            <div className="text-sm text-ink-soft">
+              {user ? `Signed in as ${user.email}` : 'Sign in or create an account to subscribe.'}
+            </div>
+          </div>
+          <ChevronRight size={18} className="text-ink-soft" />
+        </Card>
+      </Link>
+      {user && (
+        <button onClick={logout} className="mt-2 flex items-center gap-1.5 px-1 text-sm font-medium text-emerald">
+          <LogOut size={15} /> Sign out
+        </button>
+      )}
 
       <SectionLabel>Readiness</SectionLabel>
       <Link to="/readiness">

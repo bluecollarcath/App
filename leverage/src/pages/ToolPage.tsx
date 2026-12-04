@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { Screen } from '../components/Screen'
 import { Disclaimer } from '../components/ui'
 import { toolById } from '../data/tools'
+import { PremiumGate } from '../components/Paywall'
 import Payoff from './tools/Payoff'
 import Float from './tools/Float'
 import Utilization from './tools/Utilization'
@@ -26,7 +27,9 @@ export default function ToolPage() {
   if (!tool || !View) return <Screen title="Not found" back="/tools">That tool doesn’t exist.</Screen>
   return (
     <Screen title={tool.name} subtitle={tool.blurb} back="/tools">
-      <View />
+      <PremiumGate locked={!tool.free} what={`The ${tool.name}`}>
+        <View />
+      </PremiumGate>
       <Disclaimer />
     </Screen>
   )
