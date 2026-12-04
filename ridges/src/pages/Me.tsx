@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { BookA, ChevronRight, Cloud, CloudOff, LogOut, ShieldCheck, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { BarChart3, BookA, ChevronRight, Cloud, CloudOff, Crown, LogOut, MailCheck, ShieldCheck, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Disclaimer, Notice, SectionLabel, Stat } from '../components/ui'
 import { allLessons, modules } from '../data/catalog'
@@ -12,7 +13,9 @@ export default function Me() {
   const { lessons, readiness, reset, syncStatus } = useProgress()
   const location = useLocation()
   const justDeleted = Boolean((location.state as { deleted?: boolean } | null)?.deleted)
-  const { user, logout } = useAuth()
+  const { user, logout, requestEmailVerification } = useAuth()
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null)
+  const isOwner = user?.role === 'owner'
   const { premium } = useSubscription()
   const records = Object.values(lessons)
   const correct = records.reduce((s, r) => s + r.score, 0)
@@ -35,11 +38,44 @@ export default function Me() {
       </div>
 
       <SectionLabel>Account</SectionLabel>
+      {isOwner && (
+        <Link to="/owner" className="mb-2 block">
+          <Card className="flex items-center gap-3 border-gold/50 bg-gold-pale">
+            <Crown size={22} className="text-gold" />
+            <div className="flex-1">
+              <div className="font-semibold">Owner access</div>
+              <div className="text-sm text-ink-soft">Everything unlocked. Open the owner dashboard.</div>
+            </div>
+            <BarChart3 size={18} className="text-gold" />
+          </Card>
+        </Link>
+      )}
+      {user?.ownerPending && (
+        <div className="mb-2">
+          <Notice tone="example" title="Activate owner access">
+            This email is set up as an owner. Verify it to unlock everything.{' '}
+            {verifyMsg ? (
+              <span className="font-semibold">{verifyMsg}</span>
+            ) : (
+              <button
+                onClick={() => {
+                  requestEmailVerification()
+                    .then(() => setVerifyMsg('Check your inbox for the link.'))
+                    .catch((e: unknown) => setVerifyMsg(e instanceof Error ? e.message : 'Couldn’t send the email.'))
+                }}
+                className="inline-flex items-center gap-1 font-semibold underline"
+              >
+                <MailCheck size={14} /> Send verification email
+              </button>
+            )}
+          </Notice>
+        </div>
+      )}
       <Link to="/premium">
         <Card className="flex items-center gap-3">
           <Sparkles size={22} className="text-gold" />
           <div className="flex-1">
-            <div className="font-semibold">{premium ? 'Premium is active' : 'Ridges Premium'}</div>
+            <div className="font-semibold">{isOwner ? 'Premium (included with owner access)' : premium ? 'Premium is active' : 'Ridges Premium'}</div>
             <div className="text-sm text-ink-soft">
               {user ? `Signed in as ${user.email}` : 'Sign in or create an account to subscribe.'}
             </div>

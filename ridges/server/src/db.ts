@@ -32,6 +32,12 @@ db.exec(`
     used_at INTEGER
   );
 
+  CREATE TABLE IF NOT EXISTS email_verifications (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS progress (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     data TEXT NOT NULL,
@@ -43,4 +49,8 @@ db.exec(`
 const userColumns = db.prepare('PRAGMA table_info(users)').all() as { name: string }[]
 if (!userColumns.some((c) => c.name === 'token_version')) {
   db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0')
+}
+// Migration: set once the user proves they control their inbox (verification link or password reset).
+if (!userColumns.some((c) => c.name === 'email_verified')) {
+  db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0')
 }

@@ -1,5 +1,6 @@
 import { db } from './db.js'
 import { fetchSubscriberFromRevenueCat } from './revenuecat.js'
+import { isOwner } from './owner.js'
 
 /** Local development only: treat every signed-in user as Premium. Ignored in production. */
 const DEV_PREMIUM = process.env.DEV_PREMIUM === 'true' && process.env.NODE_ENV !== 'production'
@@ -21,7 +22,7 @@ const upsert = db.prepare(`
  * REST API directly. Results are cached briefly.
  */
 export async function hasPremium(userId: string): Promise<boolean> {
-  if (DEV_PREMIUM) return true
+  if (DEV_PREMIUM || isOwner(userId)) return true
   const hit = cache.get(userId)
   if (hit && hit.until > Date.now()) return hit.premium
 

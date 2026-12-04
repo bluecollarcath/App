@@ -48,6 +48,14 @@ export default function Premium() {
 
 function Active() {
   const { managementUrl } = useSubscription()
+  const { user } = useAuth()
+  if (user?.role === 'owner')
+    return (
+      <Card className="border-gold/50 bg-gold-pale">
+        <div className="font-semibold">Owner access</div>
+        <div className="text-sm text-ink-soft">Every lesson and calculator is unlocked for your account. No subscription needed.</div>
+      </Card>
+    )
   return (
     <Card className="border-emerald/40 bg-emerald-light/50">
       <div className="flex items-center gap-3">

@@ -18,6 +18,8 @@ import About from './pages/About'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import DeleteAccount from './pages/DeleteAccount'
+import VerifyEmail from './pages/VerifyEmail'
+import Owner from './pages/Owner'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -51,6 +53,8 @@ export default function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/account/delete" element={<DeleteAccount />} />
+              <Route path="/verify-email" element={<VerifyEmail />} />
+              <Route path="/owner" element={<Owner />} />
               <Route path="*" element={<Home />} />
             </Routes>
           </div>

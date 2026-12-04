@@ -17,6 +17,7 @@ import { sendMail } from './mailer.js'
 import { emptyProgress, mergeProgress, parseProgress, type Progress } from './progress.js'
 import { clearEntitlementCache, hasPremium } from './entitlement.js'
 import { premiumLessons } from './content.js'
+import { ownerStats, publicUser, requireOwner } from './owner.js'
 
 const app = express()
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY)
@@ -26,14 +27,12 @@ app.use(express.json({ limit: '100kb' }))
 const PORT = process.env.PORT ?? 8787
 const APP_URL = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, '')
 const RESET_TTL_MS = 60 * 60 * 1000 // 1 hour
+const VERIFY_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 
-type UserRow = { id: string; email: string; passwordHash: string; tokenVersion: number }
-const findUserByEmail = db.prepare(
-  'SELECT id, email, password_hash AS passwordHash, token_version AS tokenVersion FROM users WHERE email = ?',
-)
-const findUserById = db.prepare(
-  'SELECT id, email, password_hash AS passwordHash, token_version AS tokenVersion FROM users WHERE id = ?',
-)
+type UserRow = { id: string; email: string; passwordHash: string; tokenVersion: number; emailVerified: number }
+const USER_COLS = 'id, email, password_hash AS passwordHash, token_version AS tokenVersion, email_verified AS emailVerified'
+const findUserByEmail = db.prepare(`SELECT ${USER_COLS} FROM users WHERE email = ?`)
+const findUserById = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id = ?`)
 
 const normEmail = (e: unknown) => (typeof e === 'string' ? e.trim().toLowerCase() : '')
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -70,7 +69,7 @@ app.post('/api/auth/signup', async (req, res) => {
   const id = randomUUID()
   const passwordHash = await bcrypt.hash(req.body.password, 10)
   db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)').run(id, email, passwordHash)
-  res.status(201).json({ token: signToken(id, 0), user: { id, email } })
+  res.status(201).json({ token: signToken(id, 0), user: publicUser({ id, email, emailVerified: 0 }) })
 })
 
 app.post('/api/auth/login', async (req, res) => {
@@ -89,7 +88,7 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(401).json({ error: 'Invalid email or password.' })
     return
   }
-  res.json({ token: signToken(user.id, user.tokenVersion), user: { id: user.id, email: user.email } })
+  res.json({ token: signToken(user.id, user.tokenVersion), user: publicUser(user) })
 })
 
 // Always answers the same way, so it can't be used to discover which emails have accounts.
@@ -152,17 +151,82 @@ app.post('/api/auth/reset', async (req, res) => {
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10)
   db.transaction(() => {
-    // Bumping token_version signs out every other session.
-    db.prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?').run(passwordHash, row.userId)
+    // Bumping token_version signs out every other session. Using the emailed link also proves the inbox.
+    db.prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1, email_verified = 1 WHERE id = ?').run(
+      passwordHash,
+      row.userId,
+    )
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(row.userId)
   })()
   const user = findUserById.get(row.userId) as UserRow
-  res.json({ token: signToken(user.id, user.tokenVersion), user: { id: user.id, email: user.email } })
+  res.json({ token: signToken(user.id, user.tokenVersion), user: publicUser(user) })
 })
 
 app.get('/api/me', requireAuth, (req: AuthedRequest, res) => {
-  const user = db.prepare('SELECT id, email FROM users WHERE id = ?').get(req.userId)
-  res.json({ user, subscription: getLocalSubscription(req.userId!) })
+  const user = findUserById.get(req.userId) as UserRow
+  res.json({ user: publicUser(user), subscription: getLocalSubscription(req.userId!) })
+})
+
+// ───────────────────────────── Email verification (required to activate owner access)
+
+app.post('/api/auth/verify-email/request', requireAuth, async (req: AuthedRequest, res) => {
+  const user = findUserById.get(req.userId) as UserRow
+  if (user.emailVerified) {
+    res.json({ ok: true, alreadyVerified: true })
+    return
+  }
+  if (rateLimited(`verify:${user.id}`, 3, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'We’ve sent a few links already. Check your inbox (and spam), or try again in an hour.' })
+    return
+  }
+  const token = randomBytes(32).toString('base64url')
+  db.prepare('DELETE FROM email_verifications WHERE user_id = ? OR expires_at < ?').run(user.id, Date.now())
+  db.prepare('INSERT INTO email_verifications (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(
+    sha256(token),
+    user.id,
+    Date.now() + VERIFY_TTL_MS,
+  )
+  const link = `${APP_URL}/verify-email?token=${token}`
+  try {
+    await sendMail(
+      user.email,
+      'Verify your email for Ridges',
+      `Confirm this is your email address (the link works for 24 hours):\n${link}\n\nIf you didn't ask for this, you can ignore it.`,
+      `<p>Confirm this is your email address:</p><p><a href="${link}">Verify my email</a> (the link works for 24 hours).</p><p>If you didn't ask for this, you can ignore it.</p>`,
+    )
+  } catch (err) {
+    console.error(err)
+    res.status(502).json({ error: 'We couldn’t send the email. Please try again later.' })
+    return
+  }
+  res.json({ ok: true })
+})
+
+app.post('/api/auth/verify-email', (req, res) => {
+  const token = req.body?.token
+  if (typeof token !== 'string' || !token || rateLimited(`verify-use:${ip(req)}`, 20, 15 * 60 * 1000)) {
+    res.status(400).json({ error: 'This verification link is invalid.' })
+    return
+  }
+  const row = db
+    .prepare('SELECT user_id AS userId, expires_at AS expiresAt FROM email_verifications WHERE token_hash = ?')
+    .get(sha256(token)) as { userId: string; expiresAt: number } | undefined
+  if (!row || row.expiresAt < Date.now()) {
+    res.status(400).json({ error: 'This verification link has expired or was already used. Request a new one.' })
+    return
+  }
+  db.transaction(() => {
+    db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').run(row.userId)
+    db.prepare('DELETE FROM email_verifications WHERE user_id = ?').run(row.userId)
+  })()
+  res.json({ ok: true, user: publicUser(findUserById.get(row.userId) as UserRow) })
+})
+
+// ───────────────────────────── Owner
+
+app.get('/api/owner/stats', requireAuth, requireOwner, (_req, res) => {
+  res.set('Cache-Control', 'private, no-store')
+  res.json(ownerStats())
 })
 
 app.delete('/api/account', requireAuth, async (req: AuthedRequest, res) => {
@@ -180,6 +244,7 @@ app.delete('/api/account', requireAuth, async (req: AuthedRequest, res) => {
   db.transaction(() => {
     db.prepare('DELETE FROM progress WHERE user_id = ?').run(user.id)
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(user.id)
+    db.prepare('DELETE FROM email_verifications WHERE user_id = ?').run(user.id)
     db.prepare('DELETE FROM subscriptions WHERE user_id = ?').run(user.id)
     db.prepare('DELETE FROM users WHERE id = ?').run(user.id)
   })()
@@ -264,4 +329,9 @@ app.post('/api/revenuecat/webhook', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Ridges API listening on :${PORT}`)
+  const owners = (process.env.OWNER_EMAILS ?? '').split(',').filter((e) => e.trim())
+  if (owners.length) {
+    const missing = owners.filter((e) => !findUserByEmail.get(e.trim().toLowerCase()))
+    console.log(`Owner accounts configured: ${owners.length}${missing.length ? ` (${missing.length} not signed up yet)` : ''}`)
+  }
 })

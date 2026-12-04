@@ -86,7 +86,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
   return (
     <SubscriptionContext.Provider
-      value={{ premium: premium || DEV_PREMIUM, willRenew, loading, configured, offering, managementUrl, purchasePackage, refresh }}
+      value={{ premium: premium || DEV_PREMIUM || user?.role === 'owner', willRenew, loading, configured, offering, managementUrl, purchasePackage, refresh }}
     >
       {children}
     </SubscriptionContext.Provider>

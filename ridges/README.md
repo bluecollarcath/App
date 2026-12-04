@@ -44,6 +44,19 @@ Accounts, subscriptions and progress sync use the small API in `server/`.
   readiness result wins. Changes upload automatically. Signing out, or a session ending, clears that
   account's progress from the device.
 
+### Owner access
+
+Set `OWNER_EMAILS` on the server (comma-separated). Those accounts get every Premium lesson and
+calculator without a subscription, an **Owner access** card on the Me tab, and an **Owner dashboard**
+(`/owner`, also `GET /api/owner/stats`) with totals: accounts, sign-ups, active Premium, synced
+learners, lessons completed, readiness stages and the most completed lessons. It shows no
+individual user's data.
+
+Owner access only activates after that account proves it controls the inbox, either with
+Me → *Send verification email* or by completing a password reset. Without that step, anyone who
+knew the owner's email could sign up with it first and claim owner access. The owner list lives only
+in the server's environment, never in the code.
+
 Email is sent through [Resend](https://resend.com) when `RESEND_API_KEY` is set. Without it (local
 development) the email, including the reset link, is printed in the server console.
 

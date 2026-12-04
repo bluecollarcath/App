@@ -1,7 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, setToken } from './api'
 
-export type User = { id: string; email: string }
+export type User = {
+  id: string
+  email: string
+  emailVerified?: boolean
+  role?: 'owner' | 'member'
+  /** Listed as an owner on the server, waiting for email verification. */
+  ownerPending?: boolean
+}
 
 type AuthContextValue = {
   user: User | null
@@ -12,6 +19,8 @@ type AuthContextValue = {
   requestPasswordReset: (email: string) => Promise<string>
   resetPassword: (token: string, password: string) => Promise<void>
   deleteAccount: (password: string) => Promise<void>
+  requestEmailVerification: () => Promise<void>
+  verifyEmail: (token: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -75,8 +84,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [logout],
   )
 
+  const requestEmailVerification = useCallback(async () => {
+    await api('/auth/verify-email/request', { method: 'POST' })
+  }, [])
+
+  const verifyEmail = useCallback(async (token: string) => {
+    const r = await api<{ user: User }>('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) })
+    // Update the signed-in user if it's the same account (the link may be opened on another device).
+    setUser((u) => (u && u.id === r.user.id ? r.user : u))
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ user, ready, signup, login, logout, requestPasswordReset, resetPassword, deleteAccount }}>
+    <AuthContext.Provider
+      value={{ user, ready, signup, login, logout, requestPasswordReset, resetPassword, deleteAccount, requestEmailVerification, verifyEmail }}
+    >
       {children}
     </AuthContext.Provider>
   )
