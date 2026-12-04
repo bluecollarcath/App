@@ -133,7 +133,7 @@ export default function Me() {
       <div className="space-y-2">
         <Link to="/about">
           <Card className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="" className="h-6 w-6 rounded-md" />
+            <img src="/brand/emblem.png" alt="" className="h-7 w-7" />
             <span className="flex-1 font-medium">Why “Ridges”?</span>
             <ChevronRight size={18} className="text-ink-soft" />
           </Card>

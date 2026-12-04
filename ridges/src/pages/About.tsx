@@ -4,8 +4,9 @@ import { Notice } from '../components/ui'
 export default function About() {
   return (
     <Screen title="Why “Ridges”?" back="/me">
-      <div className="mb-5 flex justify-center">
-        <img src="/favicon.svg" alt="" className="h-24 w-24 rounded-3xl shadow-sm" />
+      <div className="mb-6 flex flex-col items-center gap-4">
+        <img src="/brand/emblem.png" alt="" className="h-28 w-28 drop-shadow-md" />
+        <img src="/brand/wordmark.png" alt="Ridges — Finance, Clarity, Growth" className="w-64 max-w-full" />
       </div>
       <div className="space-y-4 leading-relaxed">
         <p>

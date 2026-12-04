@@ -1,75 +1,98 @@
-"""Generate the Ridges app icons: a gold coin with a reeded (ridged) edge on emerald."""
+"""Generate every Ridges logo file from the two brand sources in assets/brand/.
+
+- emblem-source.jpg  (1024x1024 gold coin on green) -> app icons, favicon, splash, transparent emblem
+- wordmark-source.jpg ("Ridge$" on white)           -> transparent wordmark (with and without tagline)
+
+Run: python3 scripts/gen_icons.py   (needs Pillow + numpy), then `npm run native:assets` for iOS/Android.
+"""
+import os
+import numpy as np
 from PIL import Image, ImageDraw
-import math, os
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "public")
-OUT = os.path.join(ROOT, "icons")
-os.makedirs(OUT, exist_ok=True)
-TOP, BOTTOM = (11, 93, 70), (6, 58, 44)
-GOLD, GOLD_DARK, GOLD_LIGHT = (231, 200, 115), (184, 138, 42), (247, 226, 160)
-RIDGES = 60
+HERE = os.path.dirname(__file__)
+BRAND = os.path.join(HERE, "..", "assets", "brand")
+ASSETS = os.path.join(HERE, "..", "assets")
+PUBLIC = os.path.join(HERE, "..", "public")
+ICONS = os.path.join(PUBLIC, "icons")
+os.makedirs(ICONS, exist_ok=True)
 
-
-def geometry(s):
-    """All shapes in a 64-unit design space, scaled by s."""
-    c = 32 * s
-    return c, 22 * s, 18.5 * s, 15.5 * s  # center, outer radius, ridge inner radius, face radius
+# Coin position in emblem-source.jpg (measured): center and radius in pixels.
+COIN_CX, COIN_CY, COIN_R = 513, 511, 352
+# Wordmark: rows 0..TAGLINE_TOP hold "Ridge$"; the tagline sits below.
+TAGLINE_TOP = 516
 
 
-def gradient(S):
-    img = Image.new("RGB", (S, S))
-    d = ImageDraw.Draw(img)
-    for y in range(S):
-        t = y / S
-        d.line([(0, y), (S, y)], fill=tuple(int(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3)))
-    return img
+def white_to_alpha(img):
+    """GIMP-style colour-to-alpha against white: keeps anti-aliased edges clean on any background."""
+    a = np.asarray(img.convert("RGB")).astype(float) / 255
+    alpha = np.clip((1 - a).max(axis=2), 0, 1)
+    alpha[alpha < 0.04] = 0  # JPEG noise around the letters
+    safe = np.where(alpha > 0, alpha, 1)[..., None]
+    rgb = np.clip((a - (1 - alpha[..., None])) / safe, 0, 1)
+    out = np.dstack([rgb, alpha]) * 255
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
 
 
-def make_png(size, name, out=OUT, background=True, coin_scale=1.0):
-    """coin_scale < 1 shrinks the coin, e.g. to fit Android's adaptive-icon safe zone or a splash screen."""
-    scale = 4  # supersample for smooth edges
-    S = size * scale
-    img = gradient(S) if background else Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    if coin_scale:
-        draw_coin(ImageDraw.Draw(img), S / 64 * coin_scale, S / 2)
-    img.resize((size, size), Image.LANCZOS).save(os.path.join(out, name))
+def trim(img, pad=8):
+    box = img.getchannel("A").point(lambda v: 255 if v > 10 else 0).getbbox()
+    l, t, r, b = box
+    return img.crop((max(l - pad, 0), max(t - pad, 0), min(r + pad, img.width), min(b + pad, img.height)))
 
 
-def draw_coin(d, s, center):
-    c, ro, ri, rf = geometry(s)
-    c = center
-    d.ellipse([c - ro, c - ro, c + ro, c + ro], fill=GOLD)
-    for k in range(RIDGES):
-        a = 2 * math.pi * k / RIDGES
-        d.line([(c + ri * math.cos(a), c + ri * math.sin(a)), (c + ro * math.cos(a), c + ro * math.sin(a))],
-               fill=GOLD_DARK, width=max(1, int(0.9 * s)))
-    d.ellipse([c - rf, c - rf, c + rf, c + rf], fill=GOLD, outline=GOLD_DARK, width=max(1, int(1.2 * s)))
-    # rising chevron on the face
-    w = max(1, int(3.2 * s))
-    d.line([(c - 8 * s, c + 5 * s), (c, c - 4 * s), (c + 8 * s, c + 5 * s)], fill=BOTTOM, width=w, joint="curve")
+def coin(size):
+    """The coin alone on transparency, size x size."""
+    src = Image.open(os.path.join(BRAND, "emblem-source.jpg")).convert("RGBA")
+    S = 4 * COIN_R  # supersampled anti-aliased circular mask
+    mask = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, S - 1, S - 1], fill=255)
+    mask = mask.resize((2 * COIN_R, 2 * COIN_R), Image.LANCZOS)
+    c = src.crop((COIN_CX - COIN_R, COIN_CY - COIN_R, COIN_CX + COIN_R, COIN_CY + COIN_R))
+    c.putalpha(mask)
+    return c.resize((size, size), Image.LANCZOS)
 
 
-def make_svg():
-    ticks = []
-    for k in range(RIDGES):
-        a = 2 * math.pi * k / RIDGES
-        ticks.append(f'<line x1="{32 + 18.5 * math.cos(a):.2f}" y1="{32 + 18.5 * math.sin(a):.2f}" '
-                     f'x2="{32 + 22 * math.cos(a):.2f}" y2="{32 + 22 * math.sin(a):.2f}"/>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5d46"/><stop offset="1" stop-color="#063a2c"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><circle cx="32" cy="32" r="22" fill="#e7c873"/><g stroke="#b88a2a" stroke-width="0.9">{"".join(ticks)}</g><circle cx="32" cy="32" r="15.5" fill="#e7c873" stroke="#b88a2a" stroke-width="1.2"/><path d="M24 37 L32 28 L40 37" fill="none" stroke="#063a2c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-'''
-    open(os.path.join(ROOT, "favicon.svg"), "w").write(svg)
+def square(size):
+    """The full emblem artwork (coin on green), opaque."""
+    return Image.open(os.path.join(BRAND, "emblem-source.jpg")).convert("RGB").resize((size, size), Image.LANCZOS)
 
 
-make_png(192, "icon-192.png")
-make_png(512, "icon-512.png")
-make_png(180, "apple-touch-icon.png")
-make_svg()
+def on_green(size, coin_fraction):
+    """Coin centred on the emblem's green, the coin taking coin_fraction of the width."""
+    src = Image.open(os.path.join(BRAND, "emblem-source.jpg")).convert("RGB")
+    bg = Image.new("RGB", (size, size), src.getpixel((40, 512)))
+    if not coin_fraction:
+        return bg
+    c = coin(int(size * coin_fraction))
+    bg.paste(c, ((size - c.width) // 2, (size - c.height) // 2), c)
+    return bg
 
-# Sources for the iOS/Android app icons and splash screens (npm run native:assets).
-ASSETS = os.path.join(os.path.dirname(__file__), "..", "assets")
-os.makedirs(ASSETS, exist_ok=True)
-make_png(1024, "icon-only.png", ASSETS)  # opaque: the App Store rejects icons with transparency
-make_png(1024, "icon-foreground.png", ASSETS, background=False, coin_scale=0.8)  # Android adaptive safe zone
-make_png(1024, "icon-background.png", ASSETS, coin_scale=0)
-make_png(2732, "splash.png", ASSETS, coin_scale=0.35)
-make_png(2732, "splash-dark.png", ASSETS, coin_scale=0.35)
+
+# Web: home-screen / PWA icons and favicon
+square(512).save(os.path.join(ICONS, "icon-512.png"))
+square(192).save(os.path.join(ICONS, "icon-192.png"))
+square(180).save(os.path.join(ICONS, "apple-touch-icon.png"))
+square(64).save(os.path.join(PUBLIC, "favicon.png"))
+
+# Web: transparent emblem and wordmarks used inside the app
+os.makedirs(os.path.join(PUBLIC, "brand"), exist_ok=True)
+coin(256).save(os.path.join(PUBLIC, "brand", "emblem.png"))
+word = white_to_alpha(Image.open(os.path.join(BRAND, "wordmark-source.jpg")))
+def fit(img, width=800):
+    return img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+
+
+full = fit(trim(word))
+full.save(os.path.join(PUBLIC, "brand", "wordmark.png"))
+compact = fit(trim(word.crop((0, 0, word.width, TAGLINE_TOP))))
+compact.save(os.path.join(PUBLIC, "brand", "wordmark-compact.png"))
+
+# Native (npm run native:assets reads these)
+square(1024).save(os.path.join(ASSETS, "icon-only.png"))  # opaque: the App Store rejects transparency
+fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+c = coin(600)  # inside Android's adaptive-icon safe zone
+fg.paste(c, (212, 212), c)
+fg.save(os.path.join(ASSETS, "icon-foreground.png"))
+on_green(1024, 0).save(os.path.join(ASSETS, "icon-background.png"))
+on_green(2732, 0.3).save(os.path.join(ASSETS, "splash.png"))
+on_green(2732, 0.3).save(os.path.join(ASSETS, "splash-dark.png"))
+print("done")

@@ -28,7 +28,10 @@ export default function Home() {
   const pct = Math.round((done / allLessons.length) * 100)
 
   return (
-    <Screen title="Ridges" subtitle="Guard the edge of every dollar.">
+    <Screen
+      title={<img src="/brand/wordmark-compact.png" alt="Ridges" className="h-11 w-auto" />}
+      subtitle="Guard the edge of every dollar."
+    >
       <div className="rounded-2xl bg-gradient-to-br from-emerald to-emerald-dark p-5 text-white shadow-sm">
         <div className="flex items-center justify-between">
           <div>
@@ -53,7 +56,7 @@ export default function Home() {
 
       {done === 0 && (
         <Link to="/about" className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/40 bg-gold-pale p-3 active:opacity-80">
-          <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-lg" />
+          <img src="/brand/emblem.png" alt="" className="h-10 w-10" />
           <div className="flex-1 text-sm">
             <span className="font-semibold">Why are there ridges on a quarter?</span>
             <span className="block text-ink-soft">The centuries-old reason behind our name.</span>

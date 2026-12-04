@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       // The store apps are already installed and offline-capable; a service worker would only get in the way.
       !native && VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'icons/*.png'],
+        includeAssets: ['favicon.png', 'icons/*.png', 'brand/*.png'],
         manifest: {
           name: 'Ridges — Money Like the Wealthy',
           short_name: 'Ridges',

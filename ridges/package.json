@@ -11,7 +11,7 @@
     "test": "vitest run",
     "content": "tsx scripts/build-content.ts",
     "native:build": "npm run content && tsc -b && vite build --mode native && cap sync",
-    "native:assets": "capacitor-assets generate --ios --android --assetPath assets --iconBackgroundColor \"#063a2c\" --splashBackgroundColor \"#063a2c\" --iconBackgroundColorDark \"#063a2c\" --splashBackgroundColorDark \"#063a2c\"",
+    "native:assets": "capacitor-assets generate --ios --android --assetPath assets --iconBackgroundColor \"#114538\" --splashBackgroundColor \"#114538\" --iconBackgroundColorDark \"#114538\" --splashBackgroundColorDark \"#114538\"",
     "ios": "cap open ios",
     "android": "cap open android"
   },

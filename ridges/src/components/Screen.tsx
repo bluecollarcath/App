@@ -8,7 +8,8 @@ export function Screen({
   back,
   children,
 }: {
-  title: string
+  /** Text, or an element such as the Ridges wordmark on Home. */
+  title: ReactNode
   subtitle?: string
   back?: string
   children: ReactNode
