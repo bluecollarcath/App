@@ -1,0 +1,943 @@
+{
+  "the-float": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "A purchase made the day after your statement closes won’t be due until the next statement’s due date — up to ~55 days later. A purchase made the day before closing is due in ~21–25 days. On average, everyday spending floats for around 40 days."
+      },
+      {
+        "kind": "p",
+        "text": "During those days your own cash doesn’t have to leave your account. If that account is a high-yield one, it keeps earning interest while the bank’s money pays your bills. Businesses do this with “net-30” and “net-60” payment terms. You can do it with a credit card."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "Route regular spending (groceries, gas, utilities, subscriptions) through a rewards card.",
+          "Keep the cash you’d have spent in a high-yield savings account.",
+          "Autopay the full statement balance from that account on the due date.",
+          "Collect the rewards and the interest. Your cost: zero."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "example",
+        "title": "Honest math",
+        "text": "Float interest on normal spending is small — a few dollars to maybe $100 a year. The real value is rewards plus the habit of making money flow through you on your schedule. Stack small edges; that is how the wealthy operate."
+      },
+      {
+        "kind": "tool",
+        "toolId": "float",
+        "text": "Run your own numbers in the Float Calculator."
+      }
+    ],
+    "takeaway": "The float is free short-term financing. Treat the card like a debit card with a 40-day delay and a rebate.",
+    "quiz": [
+      {
+        "q": "Why does a purchase right after your statement closes get the longest float?",
+        "options": [
+          "It earns double rewards",
+          "It isn’t billed until the next statement, then you still have the grace period",
+          "Banks waive interest on it permanently",
+          "It doesn’t count toward your balance"
+        ],
+        "answer": 1,
+        "explain": "It waits a whole cycle to be billed, then gets the full grace period on top — up to ~55 days."
+      }
+    ]
+  },
+  "rewards": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Merchants pay a fee (often around 2–3%) every time you swipe a card. Card issuers share part of that with you as rewards. Pay cash or debit and you get none of it — you’re effectively subsidizing the people who use rewards cards."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Flat-rate cards: e.g. 1.5–2% back on everything. Simple, great default.",
+          "Category cards: higher rates (3–5%) on groceries, dining, gas, or travel; 1% on the rest.",
+          "Sign-up bonuses: commonly $200 to $1,000+ in value for hitting a spending target in the first few months. Per hour of effort, these are often the most lucrative thing in personal finance.",
+          "Annual fees: only worth it if the extra rewards and perks you’d actually use beat the fee."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "Opens a store card for 10% off one purchase, or spends extra to “earn points.”",
+        "wealthy": "Uses 1–3 cards that match where they already spend, times sign-up bonuses with big planned expenses (moving, insurance premiums, tuition paid by card when fees allow), and never changes spending to chase points."
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "The rule",
+        "text": "Only time a sign-up bonus with spending you were going to do anyway. If you buy things to hit the bonus, it’s not a bonus — it’s a discount on stuff you didn’t need."
+      },
+      {
+        "kind": "tool",
+        "toolId": "rewards",
+        "text": "Compare cards against your actual spending in the Rewards Optimizer."
+      }
+    ],
+    "takeaway": "Rewards are a rebate on spending you already do. Never let them change what you buy.",
+    "quiz": [
+      {
+        "q": "A card offers $300 after you spend $3,000 in 3 months. When does this make sense?",
+        "options": [
+          "Always — free money",
+          "When you already planned roughly $3,000 of spending in that window and pay it in full",
+          "When you can carry the balance for a few months",
+          "Never"
+        ],
+        "answer": 1,
+        "explain": "Bonuses are only profitable when they ride on spending you were doing anyway and you pay in full."
+      }
+    ]
+  },
+  "card-traps": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Banks make their real money from people who make mistakes. Know the traps and you get all the benefits without funding someone else’s rewards."
+      },
+      {
+        "kind": "math",
+        "title": "The minimum payment trap",
+        "rows": [
+          [
+            "Balance",
+            "$5,000 at 24% APR"
+          ],
+          [
+            "Paying only the minimum (1% + interest)",
+            "~19 years, ~$13,900 total"
+          ],
+          [
+            "Paying a fixed $100/month",
+            "Never paid off — $100 only covers interest"
+          ],
+          [
+            "Paying a fixed $300/month",
+            "~21 months, ~$6,140 total"
+          ]
+        ]
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Losing the grace period: carry any balance and new purchases usually start accruing interest immediately — sometimes even after you pay in full (“residual” or “trailing” interest). Pay in full two months in a row to reset.",
+          "Deferred interest (“no interest if paid in full in 12 months” — common on store cards): if even $1 remains at the end, you’re charged ALL the interest back to the purchase date. This is different from a true 0% APR offer.",
+          "Cash advances: no grace period, a higher APR, plus a fee. Never use a credit card at an ATM.",
+          "Late payments: a fee, possibly a penalty APR, and a late mark on your credit report for up to 7 years once it’s 30+ days late.",
+          "Lifestyle creep: a high limit is not income. Spend from your budget, not your limit."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "Self-check",
+        "text": "If having a card makes you spend noticeably more than you would with a debit card, the card is costing you more than it pays. That’s fine — use debit for now and revisit later."
+      },
+      {
+        "kind": "tool",
+        "toolId": "payoff",
+        "text": "See what any balance really costs in the Debt Payoff tool."
+      }
+    ],
+    "takeaway": "Rewards are a few percent. Interest is 20–30%. One mistake can erase years of points.",
+    "quiz": [
+      {
+        "q": "A store card says “no interest if paid in full within 12 months.” You owe $50 at month 12. What typically happens?",
+        "options": [
+          "You pay interest only on the $50",
+          "Nothing — it was 0%",
+          "You’re charged interest on the original purchase amount, back to day one",
+          "The $50 is forgiven"
+        ],
+        "answer": 2,
+        "explain": "That’s deferred interest. True 0% APR offers only charge interest going forward; deferred interest bites backward."
+      },
+      {
+        "q": "What’s the problem with using a credit card for a cash advance at an ATM?",
+        "options": [
+          "It earns fewer points",
+          "No grace period, higher APR, and a fee",
+          "It lowers your credit limit permanently",
+          "Nothing"
+        ],
+        "answer": 1,
+        "explain": "Cash advances start charging interest immediately, usually at a higher rate, and add a fee."
+      }
+    ]
+  },
+  "utilization-hacks": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Most cards report the balance on your statement closing date — not your due date. So you can spend $2,000 on a $5,000 limit, pay in full on time, and still have 40% utilization reported every month."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "Find each card’s statement closing date.",
+          "A few days before it, pay the balance down so the reported amount is low (under ~10% of the limit is a common target for top scores; under 30% is a basic guideline).",
+          "Before a big application (mortgage, car loan), use AZEO: “All Zero Except One” — let a single card report a small balance and pay the others to $0 before they close.",
+          "Request credit limit increases once or twice a year. Many issuers do it with a soft pull; ask before they run a hard one."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "tip",
+        "title": "Why not report $0 everywhere?",
+        "text": "Some scoring models give a tiny bump when at least one card shows small, active use. That’s why AZEO usually beats all-zero."
+      },
+      {
+        "kind": "tool",
+        "toolId": "utilization",
+        "text": "Plan exactly what to pay on each card in the Utilization Planner."
+      }
+    ],
+    "takeaway": "Your score sees your statement balance. Control what gets reported, and only optimize hard before big applications.",
+    "quiz": [
+      {
+        "q": "When does your card usually report your balance to the credit bureaus?",
+        "options": [
+          "On the due date",
+          "On the statement closing date",
+          "Every day",
+          "Only when you’re late"
+        ],
+        "answer": 1,
+        "explain": "Paying before the statement closes lowers the balance that gets reported."
+      }
+    ]
+  },
+  "age-and-mix": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Wealthy families pass down credit history the same way they pass down assets. A parent with a 20-year-old card and perfect payments can add a child as an authorized user — and that account’s history may then appear on the child’s report."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Authorized user: only do it with someone who pays on time and keeps balances low. Their mistakes can show up on your report too. You don’t need to ever use the card.",
+          "Don’t close your oldest card: it can shorten your history over time and shrink your total available credit, raising utilization.",
+          "Annual fee no longer worth it? Ask for a “product change” to a no-fee card from the same bank. The account — and its age — stays open.",
+          "Keep an unused no-fee card alive with one small recurring charge (like a streaming subscription) on autopay."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "Closes old cards to “clean up” and wonders why their score dropped.",
+        "wealthy": "Keeps old accounts open, adds family as authorized users, and treats credit history as an asset that compounds."
+      }
+    ],
+    "takeaway": "Credit age is slow to build and easy to destroy. Protect old accounts and share good history with family.",
+    "quiz": [
+      {
+        "q": "Your oldest card now has a $95 annual fee you don’t want. Best option?",
+        "options": [
+          "Close it immediately",
+          "Ask the bank for a product change to a no-fee card",
+          "Stop paying it",
+          "Max it out first"
+        ],
+        "answer": 1,
+        "explain": "A product change usually keeps the same account (and its age) while dropping the fee."
+      }
+    ]
+  },
+  "zero-percent": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Many cards offer 0% APR on purchases and/or balance transfers for an intro period — often 12 to 21 months. That’s an interest-free loan. Balance transfers usually charge a one-time fee of about 3–5%."
+      },
+      {
+        "kind": "p",
+        "text": "Best use #1 — escape expensive debt: move a 24% balance onto a 0% card, pay it off before the promo ends, and redirect what would have been interest to principal."
+      },
+      {
+        "kind": "p",
+        "text": "Best use #2 — finance a planned, necessary expense (a repair, a move) at 0% while your cash stays in savings, paying it off on a fixed schedule."
+      },
+      {
+        "kind": "p",
+        "text": "The advanced version is “0% arbitrage”: put normal spending on a 0% card, keep the cash in a high-yield account, and pocket the interest. It works on paper. It also requires discipline, and the profit is modest."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Divide the balance by the promo months and pay at least that each month. Don’t rely on the minimum payment.",
+          "Know the exact end date. Whatever remains then gets charged the regular APR (on a true 0% offer, going forward).",
+          "Using a big chunk of your limit raises utilization and can lower your score while the balance is high.",
+          "Purchases on a card with a transferred balance may be treated differently. Read the terms; often keep a separate card for spending.",
+          "The arbitrage only works if the cash is truly untouched. If it gets spent, you now have debt and no cash."
+        ]
+      },
+      {
+        "kind": "tool",
+        "toolId": "zero",
+        "text": "Run a balance transfer or 0% plan in the 0% APR Planner."
+      }
+    ],
+    "takeaway": "0% offers are free money only if you have a payoff plan that ends before the promo does.",
+    "quiz": [
+      {
+        "q": "You move $6,000 to a card with 0% for 15 months and a 3% fee. What monthly payment clears it in time?",
+        "options": [
+          "$100",
+          "$400",
+          "$412",
+          "$600"
+        ],
+        "answer": 2,
+        "explain": "$6,000 + $180 fee = $6,180, ÷ 15 months ≈ $412 per month."
+      }
+    ]
+  },
+  "real-estate-opm": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Real estate is the most common way ordinary people use other people’s money to buy a large, income-producing asset. A mortgage lets you control a property worth 5–30 times your down payment, and if it’s a rental, someone else’s rent helps pay the loan."
+      },
+      {
+        "kind": "math",
+        "title": "Why leverage magnifies real estate returns (simplified)",
+        "rows": [
+          [
+            "Property price",
+            "$300,000"
+          ],
+          [
+            "Your down payment (10%)",
+            "$30,000"
+          ],
+          [
+            "Value rises 4% in a year",
+            "+$12,000"
+          ],
+          [
+            "Return on your cash (before costs)",
+            "40%"
+          ],
+          [
+            "Value falls 10% instead",
+            "−$30,000 — your whole down payment"
+          ]
+        ],
+        "note": "Ignores closing costs, interest, maintenance and selling costs. The magnifier works both directions."
+      },
+      {
+        "kind": "p",
+        "text": "House hacking is the entry-level version: buy a 2–4 unit property (or a home with a rentable room or basement unit), live in one part, rent the rest. Owner-occupied loans can require much smaller down payments than investment loans — for example, FHA loans allow 3.5% down on 1–4 unit homes you live in, for qualifying borrowers."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Each loan payment shifts a bit more from interest to principal — tenants are building your equity.",
+          "Over time, rents tend to rise while a fixed-rate payment stays the same.",
+          "Rental property can be depreciated for taxes (see the tax module), which often shelters much of the rental income.",
+          "Being a landlord is a job: vacancies, repairs, and bad tenants are real. Budget reserves for them."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "What sinks new investors",
+        "text": "Buying with no cash reserves, assuming 100% occupancy, ignoring maintenance (budget ~1% of property value per year as a rough start), and variable-rate loans that reset higher. Keep months of payments in reserve per property."
+      }
+    ],
+    "takeaway": "A fixed-rate mortgage on a property that pays for itself is the classic OPM play. Reserves are what keep it from becoming a nightmare.",
+    "quiz": [
+      {
+        "q": "You put 10% down on a property and it drops 10% in value. What happened to your equity?",
+        "options": [
+          "Down 10%",
+          "Down about 100%",
+          "Unchanged",
+          "Up 10%"
+        ],
+        "answer": 1,
+        "explain": "A 10% drop on the whole property equals your entire 10% down payment. That’s leverage working in reverse."
+      }
+    ]
+  },
+  "borrow-dont-sell": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "When you sell an investment for a gain, you owe capital gains tax. When you borrow against it, you don’t — a loan isn’t income. The very wealthy use this: they keep assets growing and borrow against them for cash, often at low rates."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "Buy: acquire appreciating assets (stocks, real estate, a business) and hold them.",
+          "Borrow: use securities-backed lines of credit, portfolio margin, or cash-out refinances / HELOCs to access cash without selling.",
+          "Die: under current U.S. law, heirs generally receive a “step-up in basis” — the asset’s cost basis resets to its value at death, so the lifetime gain can escape capital gains tax."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "Sells investments whenever cash is needed, paying tax and interrupting compounding.",
+        "wealthy": "Lets assets compound untouched, borrows small amounts against them when needed, and plans to pass them on with a stepped-up basis."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Securities-backed lines (SBLOCs) usually let you borrow a fraction (often roughly 50–70%) of an eligible portfolio at a variable rate.",
+          "If the portfolio falls, the lender can demand more collateral or sell your holdings — at the worst possible time.",
+          "For most people, the realistic versions are a HELOC on a home with lots of equity or a small portfolio line — used sparingly.",
+          "This strategy is for people who already have substantial assets. Borrowing a small percentage of a large portfolio is the safety margin."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "Tax law changes",
+        "text": "Step-up in basis and related rules have been debated in Congress repeatedly. Strategies built around them should be reviewed with a tax professional."
+      }
+    ],
+    "takeaway": "Selling triggers tax; borrowing doesn’t. Borrow lightly against large, stable assets — never so much that a downturn forces a sale.",
+    "quiz": [
+      {
+        "q": "Why do wealthy investors often borrow against stocks instead of selling them?",
+        "options": [
+          "Loans pay them interest",
+          "Borrowing isn’t a taxable event, so they avoid capital gains tax and keep compounding",
+          "It’s required by law",
+          "Selling stocks is illegal"
+        ],
+        "answer": 1,
+        "explain": "A loan isn’t income. Selling realizes a gain and triggers tax."
+      }
+    ]
+  },
+  "small-business": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Employees earn, get taxed, then spend what’s left. Business owners earn, spend on legitimate business expenses, then get taxed on what’s left. That ordering is one of the biggest structural advantages the wealthy have."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "A real side business (freelancing, consulting, reselling, content) can deduct ordinary and necessary expenses: equipment, software, a portion of phone/internet, business mileage, a qualifying home office.",
+          "Self-employed retirement accounts (Solo 401(k), SEP-IRA) can allow far larger contributions than an IRA.",
+          "A dedicated business credit card keeps expenses clean for taxes and earns rewards on costs you’d deduct anyway.",
+          "As profits grow, an LLC taxed as an S-corp may reduce self-employment tax — get a CPA before doing this."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "The legal line",
+        "text": "Deductions must be genuinely for the business, with records to prove it. Writing off personal vacations, family meals or a car you don’t use for business is tax fraud, not a “rich person hack.” The IRS also expects a business to be pursued with a profit motive, not a hobby."
+      },
+      {
+        "kind": "compare",
+        "typical": "Hears “write it off” on social media and deducts personal expenses until an audit.",
+        "wealthy": "Builds a real business, keeps receipts, pays a good CPA, and uses every deduction the law actually allows."
+      }
+    ],
+    "takeaway": "A real business lets you spend pre-tax on legitimate costs and save more for retirement. Keep receipts and stay legal.",
+    "quiz": [
+      {
+        "q": "Which is a legitimate deduction for a freelance designer?",
+        "options": [
+          "A family beach vacation",
+          "Design software used for client work",
+          "Their kid’s birthday party",
+          "Personal groceries"
+        ],
+        "answer": 1,
+        "explain": "Ordinary and necessary business expenses qualify. Personal costs don’t, no matter how they’re labeled."
+      }
+    ]
+  },
+  "capital-gains-depreciation": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Wages are taxed at ordinary income rates. Investments held over a year get long-term capital gains rates, which are lower — 0%, 15% or 20% at the federal level depending on income. That’s a big reason the wealthy prefer owning assets to earning paychecks."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Hold investments more than one year before selling to qualify for long-term rates. Short-term gains are taxed like wages.",
+          "The 0% bracket: if your taxable income is below a threshold (roughly $48K single / $97K married filing jointly for 2025, adjusted yearly), long-term gains in that range can be taxed at 0% federally.",
+          "Tax-loss harvesting: sell losing investments to offset gains (and up to $3,000 of ordinary income per year), then reinvest in something similar — watch the 30-day wash-sale rule.",
+          "Depreciation: residential rental buildings (not land) are generally depreciated over 27.5 years. That “paper expense” can offset much of the rental income, even while the property rises in value.",
+          "When you sell a rental, depreciation is generally “recaptured” and taxed. A 1031 exchange into another property can defer that."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "Earns all income as wages, sells winners within months, and pays the highest rates.",
+        "wealthy": "Shifts income toward long-term gains and rental income, harvests losses, and uses depreciation to keep taxable income low."
+      }
+    ],
+    "takeaway": "How you earn matters as much as how much. Long-term gains and depreciation are taxed far more gently than wages.",
+    "quiz": [
+      {
+        "q": "You bought a stock 8 months ago with a big gain. What happens if you wait until after 12 months to sell?",
+        "options": [
+          "The gain may be taxed at lower long-term rates",
+          "You owe more tax",
+          "Nothing changes",
+          "The gain becomes tax-free forever"
+        ],
+        "answer": 0,
+        "explain": "Assets held over one year qualify for long-term capital gains rates (0/15/20% federally)."
+      }
+    ]
+  },
+  "trusts-explained": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "A trust is a legal arrangement where one person (the trustee) holds and manages assets for someone else (the beneficiaries), following written rules you set. Wealthy families use trusts to control how and when money is handed down, long after they’re gone."
+      },
+      {
+        "kind": "math",
+        "title": "Revocable vs. irrevocable",
+        "rows": [
+          [
+            "Revocable living trust",
+            "You control it and can change it any time"
+          ],
+          [
+            "  Avoids probate, keeps things private",
+            "Yes"
+          ],
+          [
+            "  Cuts estate taxes or protects from creditors",
+            "No — it’s still your money"
+          ],
+          [
+            "Irrevocable trust",
+            "Generally can’t be changed once set up"
+          ],
+          [
+            "  Can remove assets from your taxable estate",
+            "Often yes"
+          ],
+          [
+            "  Can protect assets from creditors",
+            "Often yes, within limits"
+          ]
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "What trusts can do"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Control timing: release money at ages like 25, 30 and 35 instead of all at 18.",
+          "Incentives: match what a beneficiary earns, or pay for education and a first home.",
+          "Spendthrift clause: keeps a beneficiary’s creditors (or a divorcing spouse, in many cases) from reaching money still in the trust.",
+          "Special needs trust: provides for a disabled family member without disqualifying them from benefits like SSI or Medicaid.",
+          "Blended families: support a surviving spouse for life, then pass what’s left to your children.",
+          "For the very wealthy: irrevocable life insurance trusts (ILITs) and dynasty trusts that hold wealth for several generations."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "The #1 trust mistake: never funding it",
+        "text": "A trust only controls assets that are actually titled in its name. Many people pay for a trust and never retitle their house or accounts into it, so everything goes through probate anyway. After signing, re-deed the home and retitle or re-designate accounts, and use a “pour-over will” to catch anything you missed."
+      },
+      {
+        "kind": "h",
+        "text": "Choosing a trustee"
+      },
+      {
+        "kind": "p",
+        "text": "Pick someone organized, honest, and willing to say no to family. Many families name a trusted relative together with a professional or corporate trustee for larger trusts. Always name a successor trustee."
+      },
+      {
+        "kind": "compare",
+        "typical": "Leaves a lump sum to an 18-year-old, who often spends it within a few years.",
+        "wealthy": "Uses a trust that pays for education and a home, releases money in stages, and protects it from creditors and bad decisions."
+      },
+      {
+        "kind": "callout",
+        "tone": "tip",
+        "title": "Watch out for “trust mills”",
+        "text": "The FTC has warned about free seminars and door-to-door sellers pushing overpriced living-trust packages, sometimes as a way to sell annuities. Work with a licensed estate-planning attorney in your state."
+      }
+    ],
+    "takeaway": "A revocable trust avoids probate; an irrevocable trust can also save taxes and protect assets. Either way, it only works if you move assets into it.",
+    "quiz": [
+      {
+        "q": "You signed a revocable living trust but never retitled your house. What happens to the house at your death?",
+        "options": [
+          "It passes through the trust automatically",
+          "It likely goes through probate, because the trust doesn’t own it",
+          "The state takes it",
+          "It’s tax-free"
+        ],
+        "answer": 1,
+        "explain": "A trust controls only what it owns. An unfunded trust doesn’t avoid probate for that asset."
+      },
+      {
+        "q": "Which trust is designed to support a disabled family member without cutting off their government benefits?",
+        "options": [
+          "Dynasty trust",
+          "Special needs trust",
+          "Revocable living trust",
+          "Spendthrift card"
+        ],
+        "answer": 1,
+        "explain": "A properly drafted special needs trust supplements benefits instead of replacing them."
+      }
+    ]
+  },
+  "life-insurance": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "If anyone depends on your income, your death is the single biggest threat to their financial future. Life insurance turns that risk into a fixed, small monthly cost. The death benefit is generally income-tax-free to your beneficiaries."
+      },
+      {
+        "kind": "h",
+        "text": "How much? The DIME method"
+      },
+      {
+        "kind": "math",
+        "title": "Add up:",
+        "rows": [
+          [
+            "D — Debts",
+            "Car loans, cards, other debts"
+          ],
+          [
+            "I — Income",
+            "Your income × years your family would need it"
+          ],
+          [
+            "M — Mortgage",
+            "The remaining balance"
+          ],
+          [
+            "E — Education",
+            "What you want to cover for each child"
+          ],
+          [
+            "Subtract",
+            "Savings and existing coverage"
+          ]
+        ],
+        "note": "A common shortcut is 10–12× annual income. DIME is more precise."
+      },
+      {
+        "kind": "math",
+        "title": "Term vs. permanent",
+        "rows": [
+          [
+            "Term (10, 20, 30 years)",
+            "Pure protection, lowest cost"
+          ],
+          [
+            "Permanent (whole, universal)",
+            "Lifelong coverage plus a cash value"
+          ],
+          [
+            "Cost for the same death benefit",
+            "Permanent is often many times more"
+          ],
+          [
+            "Best for most families",
+            "Term, sized to cover the years kids depend on you"
+          ]
+        ]
+      },
+      {
+        "kind": "p",
+        "text": "“Buy term and invest the difference” is the standard advice for good reason: the cash value inside permanent policies usually grows slowly, comes with high fees, and agents often earn a large share of the first year’s premium as commission."
+      },
+      {
+        "kind": "h",
+        "text": "When the wealthy use permanent insurance"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Estate liquidity: cash for heirs to pay estate taxes or buy out siblings without selling the family business or land.",
+          "Held in an irrevocable life insurance trust (ILIT) so the payout stays outside the taxable estate.",
+          "Funding a business buy-sell agreement, or a special needs trust that must last a lifetime.",
+          "After maxing out every other tax-advantaged account."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "risk",
+        "title": "Be skeptical of sales pitches",
+        "text": "“Be your own bank,” “infinite banking,” and indexed universal life sold as a retirement plan are common pitches. They can work in narrow situations, but they are complex and expensive, and policies can lapse if funded poorly. Get a second opinion from a fee-only fiduciary advisor who doesn’t earn commissions."
+      },
+      {
+        "kind": "callout",
+        "tone": "tip",
+        "title": "Ladder it",
+        "text": "Instead of one big policy, buy two or three term policies that end at different times, for example as the mortgage shrinks and kids finish school. You pay for coverage only while you need it."
+      }
+    ],
+    "takeaway": "Buy enough term coverage to carry your family through the years they depend on you. Permanent insurance is a specialized estate tool, not a savings account.",
+    "quiz": [
+      {
+        "q": "A 32-year-old parent with two young kids and a mortgage wants maximum protection for the money. What usually fits best?",
+        "options": [
+          "A small whole life policy",
+          "A 20–30 year term policy sized with DIME",
+          "No insurance",
+          "An annuity"
+        ],
+        "answer": 1,
+        "explain": "Term gives the most death benefit per dollar during the years the family depends on that income."
+      }
+    ]
+  },
+  "head-start-accounts": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "The biggest advantage you can give a child is time. Money invested at birth has decades to compound, and the earlier it starts, the less it takes."
+      },
+      {
+        "kind": "math",
+        "title": "$100 a month from birth, at an assumed 7% a year",
+        "rows": [
+          [
+            "You contribute by age 18",
+            "$21,600"
+          ],
+          [
+            "Account value at 18",
+            "≈ $43,000"
+          ],
+          [
+            "Left untouched until 65",
+            "≈ $1.1 million"
+          ],
+          [
+            "…in today’s dollars (3% inflation)",
+            "≈ $168,000"
+          ]
+        ],
+        "note": "Illustration only. Returns aren’t guaranteed."
+      },
+      {
+        "kind": "tool",
+        "toolId": "headstart",
+        "text": "Try your own numbers in the Head Start calculator."
+      },
+      {
+        "kind": "h",
+        "text": "The accounts"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "529 plan: tax-free growth when used for qualified education, including college and some K–12 tuition and apprenticeships. Many states give a deduction. Since 2024, up to $35,000 of unused money can roll into the child’s Roth IRA over time, if the account is at least 15 years old (other rules apply).",
+          "Custodial Roth IRA: for a child with real earned income (babysitting, lawn mowing, a family business). Contributions can go up to what they earned that year, within the annual limit. Decades of tax-free growth.",
+          "UTMA/UGMA custodial account: a regular investment account for a minor. Flexible, but it becomes the child’s money outright at 18–21 depending on the state, and it counts heavily against financial aid.",
+          "“Trump Accounts” (created by 2025 law): IRA-style accounts for children. Many children born 2025–2028 can get a one-time $1,000 federal deposit, and families and employers can add to them. Rules are new; check current details."
+        ]
+      },
+      {
+        "kind": "callout",
+        "tone": "tip",
+        "title": "The financial-aid angle",
+        "text": "A 529 owned by a parent counts lightly in federal aid formulas. Money in the child’s own name (UTMA) counts much more heavily. Retirement accounts, including the child’s Roth IRA, generally don’t count as assets at all."
+      },
+      {
+        "kind": "h",
+        "text": "Moves wealthy families use"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Grandparents “superfund” a 529, using a special election to spread five years of annual gift exclusions over one big gift.",
+          "Business owners hire their kids for real work at fair pay, funding a custodial Roth. Kids under 18 working for a parent’s sole proprietorship are generally exempt from Social Security and Medicare tax, and income up to the standard deduction is usually tax-free to them. Keep timesheets.",
+          "Birthday and holiday money goes into the account, with the child watching it grow."
+        ]
+      }
+    ],
+    "takeaway": "Start early, use the account that fits the goal (529 for school, Roth for life), and let compounding do the heavy lifting.",
+    "quiz": [
+      {
+        "q": "Your 15-year-old earned $3,000 mowing lawns this year. How much can go into a custodial Roth IRA for them?",
+        "options": [
+          "$0, kids can’t have IRAs",
+          "Up to $3,000",
+          "Unlimited",
+          "Only $500"
+        ],
+        "answer": 1,
+        "explain": "Roth contributions are capped at earned income for the year (and the annual IRA limit). Anyone can give them the money to contribute."
+      },
+      {
+        "q": "Which account counts most heavily against need-based college aid?",
+        "options": [
+          "Parent-owned 529",
+          "Child’s Roth IRA",
+          "UTMA account in the child’s name",
+          "Parent’s 401(k)"
+        ],
+        "answer": 2,
+        "explain": "Assets in the student’s own name are assessed at a much higher rate than parental assets."
+      }
+    ]
+  },
+  "teaching-kids-money": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Research for the UK’s Money Advice Service by the University of Cambridge suggested that many core money habits are formed by around age 7. Wealthy families start early and talk about money openly. Most families don’t talk about it at all."
+      },
+      {
+        "kind": "h",
+        "text": "Ages 3–6: money is real and limited"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Use cash and clear jars: Spend, Save, Give.",
+          "Let them pay at the store and wait for something they want.",
+          "Talk out loud about choices: “We’re not buying that today because we’re saving for the trip.”"
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "Ages 7–12: earning, saving and interest"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "An allowance tied to extra jobs, so effort connects to money.",
+          "Pay “parent interest”: match 10–50% of what they save each month so they feel compounding.",
+          "Let them make small mistakes, like spending everything on day one, and live with the result.",
+          "Compare prices together and show them a receipt."
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "Ages 13–17: real accounts, real decisions"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "A checking account with a debit card, and a budget for clothes or phone costs they manage themselves.",
+          "A first job, and a custodial Roth IRA funded with part of what they earn (you can match it).",
+          "Add them as an authorized user on an old, well-managed card, and show them the statement and autopay.",
+          "Show them how a credit card float and rewards work, and how much 24% interest costs.",
+          "Let them pick a few index funds and watch them go up and down."
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "18 and up: the handoff"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Their own credit card on autopay for the full statement balance.",
+          "Family money meetings: what the family owns, the estate plan, and the values behind it.",
+          "Gradual responsibility, such as helping manage a rental or a piece of the family portfolio.",
+          "Give them this app."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "“We don’t talk about money.” Kids learn about credit from the first card offer they get in the mail.",
+        "wealthy": "Kids grow up hearing how money decisions are made, practicing with small sums, and understanding the family plan before they inherit any of it."
+      }
+    ],
+    "takeaway": "Start before age 7, let kids practice with real money and small mistakes, and bring them into the family plan before they inherit it.",
+    "quiz": [
+      {
+        "q": "Your 10-year-old saved $40. What’s a good way to teach compounding?",
+        "options": [
+          "Spend it for them",
+          "Match part of what they save, like “parent interest”",
+          "Take it to keep it safe",
+          "Tell them saving doesn’t matter at their age"
+        ],
+        "answer": 1,
+        "explain": "A small match makes the reward for saving visible and immediate."
+      }
+    ]
+  },
+  "family-home-and-business": {
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "For many families, the home or a small business is the biggest asset they’ll ever pass down. They’re also the hardest to pass down well: you can’t split a house in thirds, and a business needs someone who can run it."
+      },
+      {
+        "kind": "h",
+        "text": "The heirs’ property trap"
+      },
+      {
+        "kind": "p",
+        "text": "When someone dies without a will and the property isn’t transferred properly, every heir can inherit a fractional share. After a few generations, dozens of relatives may co-own one house or farm. Any one of them, or an investor who buys a single share, can ask a court to force a sale, often below market value. This “heirs’ property” problem has been a major cause of land loss for Black families in the South and for many rural families."
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Prevent it: a will, a TOD deed where allowed, or a trust that holds the property.",
+          "Already in it: get the title cleared with the help of legal aid or a heirs’-property assistance program.",
+          "Many states have adopted the Uniform Partition of Heirs Property Act, which gives co-owners more protection before a forced sale."
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "Leaving a home to several children"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Decide in advance: will one child buy out the others, or will it be sold and split?",
+          "Life insurance can give the other siblings an equal share while one keeps the house.",
+          "Leaving it through a trust or an LLC with written rules (who lives there, who pays taxes and repairs, how to exit) prevents fights.",
+          "Inherited homes generally get a step-up in basis, so selling soon after death often means little or no capital gains tax."
+        ]
+      },
+      {
+        "kind": "h",
+        "text": "Family business succession"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Choose and train a successor years before you step back, and write the plan down.",
+          "A buy-sell agreement sets the price and terms if an owner dies, becomes disabled or leaves. It’s often funded with life insurance.",
+          "Key-person insurance covers the business if someone essential dies.",
+          "Treat children fairly, not necessarily equally: the child running the business may get the business, while others get other assets or insurance.",
+          "Get a business valuation and talk to an estate-planning attorney and a CPA. The transfer has tax consequences either way."
+        ]
+      },
+      {
+        "kind": "compare",
+        "typical": "Assumes the kids will “work it out,” leaving a house co-owned by siblings who disagree, or a business nobody can run.",
+        "wealthy": "Writes down who gets what and how decisions are made, funds buyouts with insurance, and transfers ownership while still alive to guide it."
+      }
+    ],
+    "takeaway": "Never let property pass without paperwork. Decide in advance who keeps what, and use insurance to make the shares fair.",
+    "quiz": [
+      {
+        "q": "What is “heirs’ property”?",
+        "options": [
+          "Property held in a trust",
+          "Land or a home inherited without a will or clear title, so many relatives co-own fractional shares",
+          "A house bought by a child",
+          "A type of mortgage"
+        ],
+        "answer": 1,
+        "explain": "Fractional co-ownership makes the property vulnerable to forced sales and blocks loans and repairs."
+      }
+    ]
+  }
+}

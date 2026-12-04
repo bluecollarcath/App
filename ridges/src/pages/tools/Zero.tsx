@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { simulatePayoff, simulateTransfer } from '../../lib/finance'
 import { money, months } from '../../lib/format'
+import { zeroArbitrage } from '../../lib/calculators'
 
 export default function Zero() {
   const [mode, setMode] = useState<'debt' | 'arb'>('debt')
@@ -70,13 +71,7 @@ function Arb() {
   const [apy, setApy] = useState(4)
   const [tax, setTax] = useState(22)
 
-  // Pay down evenly from savings each month: savings balance falls with the card balance.
-  let even = 0
-  for (let m = 0; m < promo; m++) even += amount * (1 - m / promo) * (apy / 100 / 12)
-  // Keep it all in savings and pay it off in one lump at the end (minimums are tiny but still owed — assume from income).
-  const lump = amount * (apy / 100) * (promo / 12)
-  const feeCost = amount * (fee / 100)
-  const afterTax = (x: number) => x * (1 - tax / 100) - feeCost
+  const arb = zeroArbitrage({ amount, promoMonths: promo, feePct: fee, apyPct: apy, taxPct: tax })
 
   return (
     <>
@@ -92,8 +87,8 @@ function Arb() {
       </div>
       <NumberField label="Your tax rate on interest" suffix="%" value={tax} onChange={setTax} hint="Savings interest is taxed as ordinary income." />
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Pay down evenly" value={money(afterTax(even))} tone={afterTax(even) > 0 ? 'good' : 'bad'} sub="net, after tax & fee" />
-        <Stat label="Lump sum at the end" value={money(afterTax(lump))} tone={afterTax(lump) > 0 ? 'good' : 'bad'} sub="net, after tax & fee" />
+        <Stat label="Pay down evenly" value={money(arb.netEven)} tone={arb.netEven > 0 ? 'good' : 'bad'} sub="net, after tax & fee" />
+        <Stat label="Lump sum at the end" value={money(arb.netLump)} tone={arb.netLump > 0 ? 'good' : 'bad'} sub="net, after tax & fee" />
       </div>
       <Notice tone="example" title="Is it worth it?">
         Compare the net gain to the risks: a higher reported balance can lower your score while it’s outstanding, a

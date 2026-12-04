@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { money } from '../../lib/format'
+import { floatEdge } from '../../lib/calculators'
 
 export default function Float() {
   const [spend, setSpend] = useState(2500)
@@ -9,11 +10,13 @@ export default function Float() {
   const [apy, setApy] = useState(4)
   const [rewards, setRewards] = useState(2)
 
-  const annualSpend = spend * 12
-  const avgFloat = cycle / 2 + grace
-  const avgFloatBalance = (annualSpend * avgFloat) / 365
-  const interest = avgFloatBalance * (apy / 100)
-  const reward = annualSpend * (rewards / 100)
+  const { avgFloatDays: avgFloat, avgFloatBalance, interest, rewards: reward } = floatEdge({
+    monthlySpend: spend,
+    cycleDays: cycle,
+    graceDays: grace,
+    apyPct: apy,
+    rewardsPct: rewards,
+  })
 
   return (
     <div className="space-y-4">

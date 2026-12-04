@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Notice } from '../components/ui'
 import { readinessQuestions, scoreReadiness, stages } from '../data/readiness'
-import { modules } from '../data/modules'
+import { modules } from '../data/catalog'
 import { useProgress } from '../lib/progress'
 
 export default function Readiness() {

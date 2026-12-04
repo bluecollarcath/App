@@ -15,6 +15,8 @@ import {
 import { rateLimited } from './rateLimit.js'
 import { sendMail } from './mailer.js'
 import { emptyProgress, mergeProgress, parseProgress, type Progress } from './progress.js'
+import { clearEntitlementCache, hasPremium } from './entitlement.js'
+import { premiumLessons } from './content.js'
 
 const app = express()
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY)
@@ -220,6 +222,23 @@ app.delete('/api/progress', requireAuth, (req: AuthedRequest, res) => {
   res.json(emptyProgress)
 })
 
+// ───────────────────────────── Premium lessons
+
+// Premium lesson text is never shipped in the app bundle; it's served here to subscribers only.
+app.get('/api/lessons/:id', requireAuth, async (req: AuthedRequest, res) => {
+  const body = premiumLessons[String(req.params.id)]
+  if (!body) {
+    res.status(404).json({ error: 'Lesson not found' })
+    return
+  }
+  if (!(await hasPremium(req.userId!))) {
+    res.status(403).json({ error: 'This lesson is part of Ridges Premium.' })
+    return
+  }
+  res.set('Cache-Control', 'private, no-store')
+  res.json(body)
+})
+
 // ───────────────────────────── RevenueCat
 
 // RevenueCat calls this after every entitlement change (purchase, renewal,
@@ -236,7 +255,10 @@ app.post('/api/revenuecat/webhook', (req, res) => {
     return
   }
   // Ignore events for accounts that no longer exist (e.g. deleted).
-  if (findUserById.get(event.app_user_id)) applyRevenueCatEvent(event)
+  if (findUserById.get(event.app_user_id)) {
+    applyRevenueCatEvent(event)
+    clearEntitlementCache(event.app_user_id)
+  }
   res.status(200).json({ received: true })
 })
 

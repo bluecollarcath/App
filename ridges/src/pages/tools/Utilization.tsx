@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { money, pct } from '../../lib/format'
-
-type CardRow = { id: number; name: string; limit: number; balance: number }
+import { utilizationPlan, type CardInput as CardRow } from '../../lib/calculators'
 
 export default function Utilization() {
   const [cards, setCards] = useState<CardRow[]>([
@@ -17,20 +16,7 @@ export default function Utilization() {
   const add = () => setCards((cs) => [...cs, { id: Date.now(), name: `Card ${cs.length + 1}`, limit: 2000, balance: 0 }])
   const remove = (id: number) => setCards((cs) => cs.filter((c) => c.id !== id))
 
-  const totalLimit = cards.reduce((s, c) => s + c.limit, 0)
-  const totalBal = cards.reduce((s, c) => s + c.balance, 0)
-  const overall = totalLimit ? (totalBal / totalLimit) * 100 : 0
-
-  // AZEO: keep a small balance (~1–3% of limit, at most what's there) on the card with the largest limit.
-  const azeoCard = [...cards].sort((a, b) => b.limit - a.limit)[0]
-  const plan = cards.map((c) => {
-    let report: number
-    if (azeo) report = c.id === azeoCard?.id ? Math.min(c.balance, Math.max(10, Math.round(c.limit * 0.02))) : 0
-    else report = Math.min(c.balance, Math.floor((c.limit * target) / 100))
-    return { ...c, report, pay: Math.max(0, c.balance - report) }
-  })
-  const payTotal = plan.reduce((s, p) => s + p.pay, 0)
-  const newOverall = totalLimit ? ((totalBal - payTotal) / totalLimit) * 100 : 0
+  const { plan, utilizationNow: overall, utilizationAfter: newOverall } = utilizationPlan(cards, target, azeo)
 
   return (
     <div className="space-y-4">

@@ -74,12 +74,23 @@ Emmaus app in this repo:
 Users create an account (email + password) and their account id is the RevenueCat `app_user_id`, so
 Premium follows them across devices. "Manage or cancel subscription" appears on the Premium screen
 once subscribed. Without `VITE_REVENUECAT_API_KEY` the app still runs and shows a "not configured"
-notice where plans would be. For local testing only, `VITE_DEV_PREMIUM=true` unlocks everything in
-`npm run dev` (ignored in production builds).
+notice where plans would be.
 
-> Note: lesson content ships in the app bundle, so the gate is a UI gate. That matches the Emmaus
-> app; if you need hard protection, move premium lesson text behind an API route that checks the
-> entitlement with RevenueCat's REST API (`fetchSubscriberFromRevenueCat` in `server/src/revenuecat.ts`).
+Premium lesson text is **not** in the app bundle. Lesson content lives in `content/`, and
+`npm run content` (also run before every build) splits it into:
+
+- `src/data/catalog.generated.json`: shipped in the app. Every module and lesson's title, summary
+  and opening paragraph, plus full text of free lessons only.
+- `server/content/lessons.json`: premium lessons, served by `GET /api/lessons/:id` only to
+  signed-in users with an active Premium entitlement. The server checks the webhook-maintained
+  subscriptions table, falls back to RevenueCat's REST API right after a purchase, and caches briefly.
+
+Both generated files are committed (the server deploys on its own), and a test fails if they're out
+of date. Edit lessons in `content/`, never in the generated files. Premium *calculators* are gated in
+the app only; their code is in the bundle.
+
+To preview premium content locally without RevenueCat, set `VITE_DEV_PREMIUM=true` for the app
+**and** `DEV_PREMIUM=true` for the server (both ignored in production), and sign in.
 
 ## Develop
 
@@ -94,8 +105,13 @@ npm run dev            # http://localhost:8787
 cd ridges
 npm install
 npm run dev            # http://localhost:5173, proxies /api to :8787
-npm run build          # type-check + production build to dist/
+npm run build          # regenerate content, type-check, production build to dist/
+npm run content        # regenerate the catalog + premium lessons after editing content/
+npm test               # calculator, lesson-claim and content tests
 npm run lint
+
+# Server tests (progress sync validation and merging)
+cd ridges/server && npm test
 ```
 
 Deploy `dist/` to a static host (Netlify, Vercel, Cloudflare Pages) with an SPA fallback to
@@ -109,6 +125,9 @@ Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
 
 ## Content notes
 
+`src/lib/lessonClaims.test.ts` re-derives numbers quoted in lessons (e.g. "$5,000 at 24% on
+minimum payments takes ~19 years") with the calculators, so lesson text and math can't drift apart.
+
 Content is educational, not financial advice. Figures that change over time (savings rates,
 capital-gains thresholds, contribution limits) are either user-editable inputs or labeled with the
-year they apply to. Review `src/data/modules.ts` periodically.
+year they apply to. Review `content/` periodically.

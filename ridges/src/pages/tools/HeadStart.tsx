@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { money } from '../../lib/format'
-
-/** Value at each age, contributing monthly from `startAge` until `stopAge`, then letting it grow. */
-function projection(initial: number, monthly: number, startAge: number, stopAge: number, ratePct: number, toAge: number) {
-  const r = ratePct / 100 / 12
-  const values: Record<number, number> = {}
-  let v = initial
-  for (let age = startAge; age < toAge; age++) {
-    for (let m = 0; m < 12; m++) v = v * (1 + r) + (age < stopAge ? monthly : 0)
-    values[age + 1] = v
-  }
-  return values
-}
+import { headStart, inTodaysDollars } from '../../lib/calculators'
 
 const MILESTONES = [18, 25, 35, 50, 65]
 
@@ -25,11 +14,11 @@ export default function HeadStart() {
   const [inflation, setInflation] = useState(3)
 
   const start = Math.max(0, Math.min(startAge, 64))
-  const values = projection(initial, monthly, start, Math.max(start, stopAge), rate, 65)
+  const values = headStart(initial, monthly, start, Math.max(start, stopAge), rate, 65)
   const contributed = initial + monthly * 12 * Math.max(0, stopAge - start)
   const milestones = MILESTONES.filter((a) => a > start)
   const max = Math.max(...milestones.map((a) => values[a] ?? 0), 1)
-  const real = (v: number, age: number) => v / Math.pow(1 + inflation / 100, age - start)
+  const real = (v: number, age: number) => inTodaysDollars(v, age - start, inflation)
 
   return (
     <div className="space-y-4">

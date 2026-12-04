@@ -2,16 +2,16 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Card, Disclaimer, SectionLabel } from '../components/ui'
-import { allLessons, modules } from '../data/modules'
+import { allLessons, modules } from '../data/catalog'
 import { stages } from '../data/readiness'
 import { tools } from '../data/tools'
 import { useProgress } from '../lib/progress'
 import { useSubscription } from '../lib/subscription'
 
-/** One “typical vs wealthy” contrast per day, pulled from the lessons. */
+/** One “typical vs wealthy” contrast per day, pulled from the free lessons. */
 function insightOfTheDay() {
   const compares = modules.flatMap((m) =>
-    m.lessons.flatMap((l) => l.blocks.filter((b) => b.kind === 'compare').map((b) => ({ lesson: l, block: b }))),
+    m.lessons.flatMap((l) => (l.body?.blocks ?? []).filter((b) => b.kind === 'compare').map((b) => ({ lesson: l, block: b }))),
   )
   const day = Math.floor(Date.now() / 86_400_000)
   return compares[day % compares.length]

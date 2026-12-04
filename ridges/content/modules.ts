@@ -1,3 +1,7 @@
+/**
+ * Source of truth for all lesson content. Not imported by the app directly: run `npm run content`
+ * to regenerate the app's catalog (free content + previews) and the server's premium lessons.
+ */
 import type { Module } from './types'
 import { usuryModule } from './usury'
 import { generationalModule } from './generational'
@@ -968,18 +972,3 @@ export const modules: Module[] = [
     ],
   },
 ]
-
-export const allLessons = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleId: m.id })))
-
-export function findLesson(id: string) {
-  for (const m of modules) {
-    const lesson = m.lessons.find((l) => l.id === id)
-    if (lesson) return { module: m, lesson }
-  }
-  return null
-}
-
-export function nextLessonAfter(id: string) {
-  const i = allLessons.findIndex((l) => l.id === id)
-  return i >= 0 ? allLessons[i + 1] ?? null : null
-}

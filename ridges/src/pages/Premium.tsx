@@ -7,7 +7,7 @@ import { Card, Notice } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useSubscription } from '../lib/subscription'
 import { ApiError } from '../lib/api'
-import { allLessons } from '../data/modules'
+import { allLessons } from '../data/catalog'
 import { tools } from '../data/tools'
 import { isLessonFree } from '../lib/access'
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { money, pct } from '../../lib/format'
+import { trueApr } from '../../lib/calculators'
 
 const benchmarks: [string, number][] = [
   ['Federal credit union PAL cap', 28],
@@ -14,9 +15,7 @@ export default function TrueApr() {
   const [days, setDays] = useState(14)
   const [rollovers, setRollovers] = useState(0)
 
-  const apr = amount > 0 && days > 0 ? (fee / amount) * (365 / days) * 100 : NaN
-  const totalFees = fee * (1 + rollovers)
-  const totalDays = days * (1 + rollovers)
+  const { apr, totalFees, totalDays } = trueApr({ amount, fee, days, rollovers })
   const tone = apr > 36 ? 'bad' : apr > 18 ? 'gold' : 'good'
 
   return (

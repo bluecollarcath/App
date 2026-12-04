@@ -1,0 +1,1367 @@
+[
+  {
+    "id": "mindset",
+    "title": "The Money Mindset Shift",
+    "tagline": "Why “just save every paycheck” keeps people stuck — and what replaces it.",
+    "risk": "foundation",
+    "stage": 1,
+    "free": true,
+    "lessons": [
+      {
+        "id": "saving-isnt-a-plan",
+        "title": "“Just save” isn’t a plan",
+        "minutes": 4,
+        "summary": "Cash sitting still is quietly losing value. Saving is step one, not the strategy.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Most money advice stops at “put some away every paycheck.” That’s a good habit — but money parked in a regular savings account usually earns less than inflation, which means it buys a little less every year."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Most money advice stops at “put some away every paycheck.” That’s a good habit — but money parked in a regular savings account usually earns less than inflation, which means it buys a little less every year."
+            },
+            {
+              "kind": "math",
+              "title": "The Rule of 72",
+              "rows": [
+                [
+                  "Divide 72 by a yearly rate…",
+                  "72 ÷ rate = years to double (or halve)"
+                ],
+                [
+                  "Inflation at 3%",
+                  "Cash loses half its buying power in ~24 years"
+                ],
+                [
+                  "Big-bank savings at 0.5%",
+                  "Takes ~144 years to double"
+                ],
+                [
+                  "Broad stock index at a historical ~7% real",
+                  "Doubles in ~10 years (not guaranteed)"
+                ]
+              ],
+              "note": "Historical returns are not promises. The point is the gap between “parked” money and “working” money."
+            },
+            {
+              "kind": "compare",
+              "typical": "Saves whatever is left over into a checking or low-yield savings account and hopes it adds up.",
+              "wealthy": "Asks of every dollar: “What is this dollar doing for me?” Cash has a job (safety, opportunity), everything else gets put to work."
+            },
+            {
+              "kind": "p",
+              "text": "Wealthy people do save — they just don’t stop there. They think in terms of what their money earns, what borrowed money costs, and what the tax code lets them keep. That’s what this app teaches."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Quick win",
+              "text": "If your savings are in an account paying under 1%, look at high-yield savings accounts, money market funds, or Treasury bills. Same safety, often many times the yield."
+            }
+          ],
+          "takeaway": "Saving is a habit. Putting saved money to work is the strategy.",
+          "quiz": [
+            {
+              "q": "Using the Rule of 72, how long until 3% inflation cuts your cash’s buying power in half?",
+              "options": [
+                "About 7 years",
+                "About 24 years",
+                "About 72 years",
+                "It never does"
+              ],
+              "answer": 1,
+              "explain": "72 ÷ 3 = 24 years. Cash that earns less than inflation is shrinking in real terms."
+            }
+          ]
+        }
+      },
+      {
+        "id": "price-of-money",
+        "title": "Money has a price tag",
+        "minutes": 5,
+        "summary": "An interest rate is just the price of using money. The rich buy money cheap and put it where it earns more.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "When you borrow, you’re renting money. The interest rate is the rent. When you save or invest, someone is renting your money and paying you. Once you see it this way, every financial decision becomes a comparison of two prices."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "When you borrow, you’re renting money. The interest rate is the rent. When you save or invest, someone is renting your money and paying you. Once you see it this way, every financial decision becomes a comparison of two prices."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Credit card balance carried month to month: often 20–30% a year — the most expensive money most people ever touch.",
+                "Car loan: maybe 5–12%.",
+                "Mortgage: often 5–8%.",
+                "Credit card used and paid in full: 0%. Free money for weeks.",
+                "Promotional 0% APR offer: 0% for a set number of months.",
+                "Loan against an investment portfolio (for the already-wealthy): often a few points above benchmark rates."
+              ]
+            },
+            {
+              "kind": "compare",
+              "typical": "Pays the highest prices for money (credit card interest, payday loans) and earns the lowest (0.5% savings).",
+              "wealthy": "Pays the lowest prices for money (0% float, low-rate secured loans) and earns more than that rate. The difference is called the spread."
+            },
+            {
+              "kind": "callout",
+              "tone": "example",
+              "title": "The spread in one sentence",
+              "text": "If you can borrow at 5% and reliably earn 9%, the 4% gap is yours — paid for with someone else’s money. If you borrow at 24% to buy dinner, the spread is −24%."
+            },
+            {
+              "kind": "tool",
+              "toolId": "spread",
+              "text": "Play with the Leverage Spread calculator to see how borrowing magnifies both gains and losses."
+            }
+          ],
+          "takeaway": "Every dollar has a cost and a return. Your job is to buy money cheap and never rent it at 24% for things that don’t pay you back.",
+          "quiz": [
+            {
+              "q": "Which is the cheapest money for most people?",
+              "options": [
+                "A carried credit card balance",
+                "A car loan",
+                "A credit card paid in full by the due date",
+                "A personal loan"
+              ],
+              "answer": 2,
+              "explain": "Pay the full statement balance by the due date and the bank charges you 0% for using its money."
+            },
+            {
+              "q": "What is “the spread”?",
+              "options": [
+                "The gap between what borrowed money costs and what it earns",
+                "Your credit limit minus your balance",
+                "The number of credit cards you have",
+                "The fee for a balance transfer"
+              ],
+              "answer": 0,
+              "explain": "Positive spread = borrowed money makes you money. Negative spread = it costs you."
+            }
+          ]
+        }
+      },
+      {
+        "id": "build-the-floor",
+        "title": "Build the floor before the ladder",
+        "minutes": 4,
+        "summary": "Rich people take risks from a position of safety. Leverage without a cushion is how people go broke.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Here’s the part social media skips: wealthy people can use debt aggressively because they have liquidity — cash and assets they can reach if something goes wrong. A job loss doesn’t force them to sell at the bottom or miss a payment."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Here’s the part social media skips: wealthy people can use debt aggressively because they have liquidity — cash and assets they can reach if something goes wrong. A job loss doesn’t force them to sell at the bottom or miss a payment."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Starter cushion: one month of essential expenses in a high-yield account.",
+                "Kill high-interest debt: anything above ~10% (credit cards, payday, many personal loans). No strategy beats a guaranteed 24% “return” from paying it off.",
+                "Grab free money: employer retirement match, if you have one.",
+                "Full cushion: 3–6 months of expenses.",
+                "Now use credit cards as a tool, then gradually add OPM strategies."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "Non-negotiable",
+              "text": "If you are carrying a credit card balance right now, the rewards and float strategies in this app will lose you money. Interest wipes out rewards many times over. Fix that first — the Debt Payoff tool will show you how fast."
+            },
+            {
+              "kind": "tool",
+              "toolId": "payoff",
+              "text": "See exactly how long your current balances take to pay off — and what it costs to pay only the minimum."
+            }
+          ],
+          "takeaway": "Safety first is not timid — it is what lets you play offense later without getting wiped out.",
+          "quiz": [
+            {
+              "q": "You carry a $3,000 credit card balance at 24% and earn 2% cash back. What’s the smartest first move?",
+              "options": [
+                "Spend more on the card to earn more cash back",
+                "Pay down the balance — it’s costing far more than any reward earns",
+                "Open three new reward cards",
+                "Invest in stocks first"
+              ],
+              "answer": 1,
+              "explain": "Paying off 24% debt is a guaranteed 24% return. 2% rewards can’t compete."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "usury",
+    "title": "Usury: When Borrowing Becomes a Trap",
+    "tagline": "The 4,000-year fight over how much interest is too much — and how it still shaves people today.",
+    "risk": "foundation",
+    "stage": 1,
+    "free": true,
+    "lessons": [
+      {
+        "id": "what-is-usury",
+        "title": "What usury is, and why it was banned",
+        "minutes": 5,
+        "summary": "For most of history, charging too much interest wasn’t just bad business. It was a crime and a sin.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Usury means charging interest that is unfair or illegal — high enough to trap the borrower instead of helping them. In older usage it meant charging any interest at all. Societies have fought over where to draw that line for about 4,000 years."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Usury means charging interest that is unfair or illegal — high enough to trap the borrower instead of helping them. In older usage it meant charging any interest at all. Societies have fought over where to draw that line for about 4,000 years."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Ancient Babylon: the Code of Hammurabi (around 1750 BC) capped interest — commonly cited as about 33⅓% a year on loans of grain and 20% on silver.",
+                "The Hebrew Bible forbids charging interest to a fellow member of the community who is in need (Exodus 22:25, Leviticus 25:35–37, Deuteronomy 23:19–20).",
+                "Medieval Christianity treated usury as a serious sin; for centuries the Church banned lending at interest. Dante placed usurers in the seventh circle of Hell.",
+                "Islam prohibits riba (interest). Islamic finance instead uses profit-sharing and lease-style arrangements so lender and borrower share risk.",
+                "In America, the colonies and then the states passed usury laws capping interest rates — many of them around 6–10% for much of U.S. history."
+              ]
+            },
+            {
+              "kind": "p",
+              "text": "The reason these rules kept appearing is the same everywhere: people who borrow out of desperation can’t bargain. Without limits, the lender can set terms that keep the borrower paying forever — profiting from the borrower’s failure rather than their success."
+            },
+            {
+              "kind": "callout",
+              "tone": "example",
+              "title": "The real test",
+              "text": "Healthy lending makes money when the borrower succeeds and repays. Usurious lending makes the most money when the borrower struggles — through rollovers, late fees and penalty rates. Ask which kind of lender you’re dealing with."
+            }
+          ],
+          "takeaway": "Usury is lending designed to profit from the borrower staying stuck. Nearly every civilization has tried to limit it.",
+          "quiz": [
+            {
+              "q": "What best describes a usurious loan?",
+              "options": [
+                "Any loan with interest",
+                "A loan priced so the lender profits most when the borrower stays stuck",
+                "A mortgage",
+                "A loan from a family member"
+              ],
+              "answer": 1,
+              "explain": "The defining feature is a structure that profits from the borrower failing to get free — rollovers, penalty rates and fees on top of extreme interest."
+            }
+          ]
+        }
+      },
+      {
+        "id": "how-30-percent-became-legal",
+        "title": "How 30% credit cards became legal",
+        "minutes": 5,
+        "summary": "Your state may have a usury law. Your credit card probably doesn’t have to follow it.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "If most states capped interest, how can a credit card charge 25–30%? The answer is a 1978 Supreme Court case and a few states that decided to change their laws."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "If most states capped interest, how can a credit card charge 25–30%? The answer is a 1978 Supreme Court case and a few states that decided to change their laws."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Marquette National Bank v. First of Omaha (1978): the Supreme Court ruled that a national bank may charge the interest rate allowed in the state where it is based — even to customers in other states. This is called rate “exportation.”",
+                "Around 1980–1981, South Dakota and Delaware removed or loosened their interest-rate caps to attract banks. Major card issuers moved their card operations there.",
+                "From those states, banks could lend nationwide at rates that would be illegal for a local lender in many borrowers’ home states.",
+                "Smiley v. Citibank (1996): the Supreme Court let banks export late fees and similar charges the same way."
+              ]
+            },
+            {
+              "kind": "p",
+              "text": "State usury laws still exist and still apply to many lenders — but banks, and some lenders that partner with banks, can often get around them. Some critics call those partnerships “rent-a-bank” arrangements, and states have challenged them in court."
+            },
+            {
+              "kind": "compare",
+              "typical": "Assumes “if it were too expensive, it would be illegal,” and carries a 28% card balance for years.",
+              "wealthy": "Knows the law permits very expensive credit, so treats high-interest debt as something to never hold — and uses cards only for the float and rewards."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "A legal cap you may be able to use",
+              "text": "Federal credit unions are generally limited to 18% APR on most loans and cards. If you need to borrow, a credit union is often far cheaper than a bank card or a storefront lender."
+            }
+          ],
+          "takeaway": "Usury caps haven’t disappeared — banks found a legal route around them. Don’t assume “legal” means “fair.”",
+          "quiz": [
+            {
+              "q": "Why can a bank card charge 29% to someone in a state with a lower usury cap?",
+              "options": [
+                "Usury laws were abolished nationwide",
+                "National banks can “export” the interest rate allowed in their home state",
+                "Credit cards don’t charge interest",
+                "The borrower agreed to waive state law"
+              ],
+              "answer": 1,
+              "explain": "Since Marquette (1978), national banks can charge the rate permitted where they’re based — which is why card issuers moved to states like South Dakota and Delaware."
+            }
+          ]
+        }
+      },
+      {
+        "id": "modern-usury",
+        "title": "Modern usury in disguise",
+        "minutes": 7,
+        "summary": "Payday loans, title loans, rent-to-own, and “fees” that are really 300–400% interest.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Today’s most expensive credit rarely says “interest rate.” It says “fee,” “tip,” “rental,” or “membership.” Convert it to an APR and the shaving becomes obvious."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Today’s most expensive credit rarely says “interest rate.” It says “fee,” “tip,” “rental,” or “membership.” Convert it to an APR and the shaving becomes obvious."
+            },
+            {
+              "kind": "math",
+              "title": "What the “small fee” really costs",
+              "rows": [
+                [
+                  "Payday loan: $15 per $100 for two weeks",
+                  "≈ 391% APR"
+                ],
+                [
+                  "Car title loan: 25% fee for one month",
+                  "≈ 300% APR"
+                ],
+                [
+                  "“Expedite fee” of $5 on a $100 cash advance app, 7 days",
+                  "≈ 261% APR"
+                ],
+                [
+                  "Credit card at 24%",
+                  "24% APR"
+                ],
+                [
+                  "Federal credit union Payday Alternative Loan (PAL)",
+                  "max 28% APR"
+                ]
+              ],
+              "note": "APR = (fee ÷ amount borrowed) × (365 ÷ days) × 100. The calculator below does it for you."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Rollovers: can’t repay the payday loan in two weeks? Pay another fee to extend. The CFPB has found most payday loan fees come from borrowers stuck in long sequences of loans.",
+                "Title loans: miss payments and you can lose the car you need to get to work.",
+                "Rent-to-own: weekly payments that can add up to two or three times the item’s store price.",
+                "Buy now, pay later: often 0% if every payment is on time — but late fees, and stacking several plans at once, can sink a budget.",
+                "Cash advance apps with “tips” or “instant transfer” fees: small dollars, very high effective APRs when the advance is short."
+              ]
+            },
+            {
+              "kind": "compare",
+              "typical": "Pays 400% to borrow $300 because the fee “is only $45.”",
+              "wealthy": "Never pays usurious rates — and is often on the other side of lending, earning interest through bank deposits, bonds and shares of financial companies."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Protections worth knowing",
+              "text": "The Military Lending Act caps most consumer credit to active-duty servicemembers and their dependents at a 36% “all-in” APR. Many states cap payday loans or ban them outright. If a lender broke your state’s rules, the loan may be unenforceable — contact legal aid, your state attorney general, or file a complaint with the CFPB."
+            },
+            {
+              "kind": "tool",
+              "toolId": "apr",
+              "text": "Turn any fee into a true APR with the True APR calculator."
+            }
+          ],
+          "takeaway": "Any fee for borrowing is interest. Convert it to an APR — if it’s in the triple digits, walk away.",
+          "quiz": [
+            {
+              "q": "A lender charges $30 to borrow $200 for 14 days. Roughly what APR is that?",
+              "options": [
+                "15%",
+                "36%",
+                "About 390%",
+                "It’s a fee, not interest"
+              ],
+              "answer": 2,
+              "explain": "$30 ÷ $200 = 15% for 14 days. × (365 ÷ 14) ≈ 391% APR."
+            },
+            {
+              "q": "What’s the main way payday lenders make most of their money?",
+              "options": [
+                "One-time loans repaid on time",
+                "Borrowers who roll over or re-borrow repeatedly",
+                "Credit card rewards",
+                "Government grants"
+              ],
+              "answer": 1,
+              "explain": "Repeat borrowing is the business model — exactly the “profit from the borrower staying stuck” pattern that defines usury."
+            }
+          ]
+        }
+      },
+      {
+        "id": "escaping-usury",
+        "title": "Escaping usurious debt",
+        "minutes": 5,
+        "summary": "Cheaper replacements, negotiation, and where to get free help.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "If you’re already in a high-cost loan, the goal is to replace it with cheaper money as fast as possible and never roll it over again."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "If you’re already in a high-cost loan, the goal is to replace it with cheaper money as fast as possible and never roll it over again."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "List every debt with its true APR (use the calculator). Attack the highest APR first.",
+                "Replace it: a credit union PAL (capped at 28% APR), a credit union personal loan, or a 0% balance transfer if your credit allows.",
+                "Ask the lender for an extended payment plan. Some states require payday lenders to offer one — and it usually stops new fees.",
+                "Ask other creditors for a hardship plan to free up cash. Card issuers often lower rates temporarily if you ask.",
+                "Get free help from a nonprofit credit counselor (look for NFCC membership). Avoid “debt settlement” companies that charge big upfront fees.",
+                "Build even a $500 buffer afterward. Most payday borrowing starts with a small emergency."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "Know your rights",
+              "text": "Lenders and collectors can’t threaten arrest for an unpaid payday loan, and you can revoke permission for them to debit your bank account. If you’re harassed or a lender may be breaking state law, contact legal aid, your state attorney general, or the CFPB."
+            },
+            {
+              "kind": "tool",
+              "toolId": "payoff",
+              "text": "Once you’ve refinanced, map your payoff in the Debt Payoff tool."
+            }
+          ],
+          "takeaway": "Swap usurious debt for cheaper debt, stop the rollovers, and build a small buffer so it never happens again.",
+          "quiz": [
+            {
+              "q": "You owe a 390% payday loan. Which move helps most?",
+              "options": [
+                "Roll it over one more time",
+                "Replace it with a credit union PAL capped at 28% APR",
+                "Take a title loan to pay it off",
+                "Ignore it"
+              ],
+              "answer": 1,
+              "explain": "Replacing 390% money with 28% money stops the shaving immediately."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "credit-cards",
+    "title": "Credit Cards as a Tool",
+    "tagline": "Use the bank’s money for free, get paid to spend, and never pay a cent of interest.",
+    "risk": "low",
+    "stage": 2,
+    "lessons": [
+      {
+        "id": "how-cards-work",
+        "title": "How a credit card actually works",
+        "minutes": 5,
+        "summary": "Statement date, due date, and grace period — the three dates that decide whether a card pays you or bleeds you.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "A credit card is a short-term loan that renews every month. If you pay the full statement balance by the due date, most cards charge zero interest on purchases. That’s the deal wealthy people take advantage of — and the deal most people break."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "A credit card is a short-term loan that renews every month. If you pay the full statement balance by the due date, most cards charge zero interest on purchases. That’s the deal wealthy people take advantage of — and the deal most people break."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Billing cycle: usually ~30 days. Every purchase lands in a cycle.",
+                "Statement closing date: the cycle ends, your balance is tallied, and that number is usually what gets reported to the credit bureaus.",
+                "Due date: in the U.S., at least 21 days after the statement is sent. Pay the full statement balance by then and you pay no interest on purchases.",
+                "Grace period: the window between statement and due date. You keep it only as long as you pay in full every month."
+              ]
+            },
+            {
+              "kind": "compare",
+              "typical": "Pays the “minimum payment due” because it’s the number in bold. Interest starts compounding at 20%+.",
+              "wealthy": "Sets autopay to “statement balance” and never thinks about it again. The card becomes a free 30–55 day loan with rewards on top."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Do this today",
+              "text": "Log in to each card and set autopay to the FULL statement balance (not minimum, not a fixed amount). It’s the single most important credit card setting you will ever choose."
+            }
+          ],
+          "takeaway": "Statement balance paid in full by the due date = 0% interest. Everything else in this module builds on that one rule.",
+          "quiz": [
+            {
+              "q": "Which autopay setting lets you use a card interest-free?",
+              "options": [
+                "Minimum payment",
+                "A fixed $100",
+                "Full statement balance",
+                "No autopay"
+              ],
+              "answer": 2,
+              "explain": "Paying the full statement balance keeps your grace period, so purchases never accrue interest."
+            }
+          ]
+        }
+      },
+      {
+        "id": "the-float",
+        "title": "The float: the bank’s money, interest-free",
+        "minutes": 5,
+        "summary": "Pay with the card, keep your cash earning interest, pay the bill on the due date.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "A purchase made the day after your statement closes won’t be due until the next statement’s due date — up to ~55 days later. A purchase made the day before closing is due in ~21–25 days. On average, everyday spending floats for around 40 days."
+          }
+        ]
+      },
+      {
+        "id": "rewards",
+        "title": "Getting paid to spend money you’d spend anyway",
+        "minutes": 6,
+        "summary": "Cash back, points, and sign-up bonuses — and the one rule that keeps them profitable.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Merchants pay a fee (often around 2–3%) every time you swipe a card. Card issuers share part of that with you as rewards. Pay cash or debit and you get none of it — you’re effectively subsidizing the people who use rewards cards."
+          }
+        ]
+      },
+      {
+        "id": "card-traps",
+        "title": "The traps that eat people alive",
+        "minutes": 6,
+        "summary": "Minimum payments, lost grace periods, deferred interest, and cash advances.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Banks make their real money from people who make mistakes. Know the traps and you get all the benefits without funding someone else’s rewards."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "credit-score",
+    "title": "Credit Score Engineering",
+    "tagline": "Your score is the price tag on every dollar you’ll ever borrow. Learn to move it.",
+    "risk": "low",
+    "stage": 1,
+    "lessons": [
+      {
+        "id": "score-ingredients",
+        "title": "What your score is really made of",
+        "minutes": 5,
+        "summary": "Five ingredients, and two of them are most of the recipe.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "A strong score is what gets you cheap money: lower mortgage rates, 0% offers, the best reward cards, lower insurance in many states. Over a lifetime, the difference between a fair and an excellent score can be tens of thousands of dollars in interest."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "A strong score is what gets you cheap money: lower mortgage rates, 0% offers, the best reward cards, lower insurance in many states. Over a lifetime, the difference between a fair and an excellent score can be tens of thousands of dollars in interest."
+            },
+            {
+              "kind": "math",
+              "title": "FICO score weights (general guide)",
+              "rows": [
+                [
+                  "Payment history",
+                  "35%"
+                ],
+                [
+                  "Amounts owed (utilization)",
+                  "30%"
+                ],
+                [
+                  "Length of credit history",
+                  "15%"
+                ],
+                [
+                  "New credit (recent applications)",
+                  "10%"
+                ],
+                [
+                  "Credit mix (cards, loans)",
+                  "10%"
+                ]
+              ],
+              "note": "Published by FICO as general importance. Your own mix may weigh differently."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Payment history: never be 30+ days late. Autopay at least the minimum on every account as a safety net.",
+                "Utilization: how much of your available credit you’re using. This one moves fast — and you can control it month to month.",
+                "Age: the average age of your accounts. Old accounts are gold.",
+                "New credit: each application is a hard inquiry, usually a small, temporary dip.",
+                "Mix: having both cards and an installment loan helps a little. Never take a loan just for this."
+              ]
+            }
+          ],
+          "takeaway": "Pay on time, keep reported balances low, and let accounts age. That covers ~80% of the score.",
+          "quiz": [
+            {
+              "q": "Which factor can you change the fastest — often within a single month?",
+              "options": [
+                "Length of history",
+                "Credit utilization",
+                "Payment history",
+                "Credit mix"
+              ],
+              "answer": 1,
+              "explain": "Utilization is recalculated whenever new balances are reported. Pay it down and your score can jump next month."
+            }
+          ]
+        }
+      },
+      {
+        "id": "utilization-hacks",
+        "title": "Utilization hacks",
+        "minutes": 5,
+        "summary": "Pay before the statement closes, AZEO, and asking for higher limits.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Most cards report the balance on your statement closing date — not your due date. So you can spend $2,000 on a $5,000 limit, pay in full on time, and still have 40% utilization reported every month."
+          }
+        ]
+      },
+      {
+        "id": "age-and-mix",
+        "title": "Borrowing age and keeping it",
+        "minutes": 4,
+        "summary": "Authorized users, keeping old cards alive, and product changes.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Wealthy families pass down credit history the same way they pass down assets. A parent with a 20-year-old card and perfect payments can add a child as an authorized user — and that account’s history may then appear on the child’s report."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "opm",
+    "title": "OPM: Other People’s Money",
+    "tagline": "How the wealthy use borrowed money to buy assets — and keep their own cash working.",
+    "risk": "medium",
+    "stage": 3,
+    "lessons": [
+      {
+        "id": "good-vs-bad-debt",
+        "title": "Good debt vs bad debt",
+        "minutes": 5,
+        "summary": "The test is simple: does what you bought pay you more than the loan costs?",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Debt isn’t good or bad by itself. Debt is good when it buys something that produces more income or growth than the interest costs — and when you can survive if that income stops for a while. Debt is bad when it buys things that lose value and produce nothing."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Debt isn’t good or bad by itself. Debt is good when it buys something that produces more income or growth than the interest costs — and when you can survive if that income stops for a while. Debt is bad when it buys things that lose value and produce nothing."
+            },
+            {
+              "kind": "compare",
+              "typical": "Borrows for things that depreciate: a car stretched to 84 months, vacations, furniture on store credit. The debt outlives the purchase.",
+              "wealthy": "Borrows for things that pay: rental property, a business, education with a clear return. Pays cash (or a card paid in full) for consumption."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Does this asset produce income or reliably grow? If no → it’s consumption. Don’t borrow for it.",
+                "Is the expected return clearly above the after-tax cost of the loan? A thin spread is not worth the risk.",
+                "Can you make every payment for 6+ months if the asset earns nothing? If no → the loan is too big.",
+                "Is the rate fixed? Variable rates can turn a good deal into a bad one."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "Leverage is a magnifier",
+              "text": "Borrowing makes good outcomes better and bad outcomes worse. That’s the whole deal. People who only hear the first half are the ones who get wiped out."
+            },
+            {
+              "kind": "tool",
+              "toolId": "spread",
+              "text": "Stress-test a borrowing idea in the Leverage Spread calculator."
+            }
+          ],
+          "takeaway": "Borrow for assets with a clear positive spread and a survivable downside. Pay cash for everything else.",
+          "quiz": [
+            {
+              "q": "Which is closest to “good debt”?",
+              "options": [
+                "An 84-month car loan on a luxury car",
+                "A store card for a new couch",
+                "A fixed-rate mortgage on a duplex where rent covers the payment",
+                "A personal loan for a vacation"
+              ],
+              "answer": 2,
+              "explain": "The duplex produces income that services the debt, and the rate is fixed. The others buy things that lose value."
+            }
+          ]
+        }
+      },
+      {
+        "id": "zero-percent",
+        "title": "0% APR: borrowing for free",
+        "minutes": 6,
+        "summary": "Intro 0% offers and balance transfers — the best use, and the risky “arbitrage” version.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Many cards offer 0% APR on purchases and/or balance transfers for an intro period — often 12 to 21 months. That’s an interest-free loan. Balance transfers usually charge a one-time fee of about 3–5%."
+          }
+        ]
+      },
+      {
+        "id": "real-estate-opm",
+        "title": "Real estate: the original OPM machine",
+        "minutes": 7,
+        "summary": "Mortgages, house hacking, and why tenants paying your loan builds wealth.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Real estate is the most common way ordinary people use other people’s money to buy a large, income-producing asset. A mortgage lets you control a property worth 5–30 times your down payment, and if it’s a rental, someone else’s rent helps pay the loan."
+          }
+        ]
+      },
+      {
+        "id": "borrow-dont-sell",
+        "title": "Borrow against it, don’t sell it",
+        "minutes": 6,
+        "summary": "“Buy, borrow, die”: how the very wealthy get cash without paying tax — and the scaled-down versions.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "When you sell an investment for a gain, you owe capital gains tax. When you borrow against it, you don’t — a loan isn’t income. The very wealthy use this: they keep assets growing and borrow against them for cash, often at low rates."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "taxes",
+    "title": "Play the Tax Game",
+    "tagline": "The tax code is a list of incentives. The wealthy read it as a menu.",
+    "risk": "low",
+    "stage": 1,
+    "lessons": [
+      {
+        "id": "free-money-accounts",
+        "title": "Free money first: match & tax-advantaged accounts",
+        "minutes": 6,
+        "summary": "Employer match, the HSA’s triple tax break, and Roth vs traditional.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Before any clever strategy, collect the guaranteed returns the system hands you. Wealthy people max these out; most people leave them on the table."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Before any clever strategy, collect the guaranteed returns the system hands you. Wealthy people max these out; most people leave them on the table."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Employer 401(k) match: if your employer matches 50% of what you put in up to a limit, that’s an instant 50% return. Nothing else on this app beats it.",
+                "HSA (with a qualifying high-deductible health plan): contributions are tax-deductible, growth is tax-free, and withdrawals for medical expenses are tax-free — a triple tax advantage. You can invest the balance, pay medical bills out of pocket now, keep receipts, and reimburse yourself years later.",
+                "Traditional (pre-tax) accounts: deduct now, pay tax on withdrawal. Usually better if you’re in a high bracket today.",
+                "Roth accounts: pay tax now, withdrawals in retirement are tax-free. Usually better when your bracket is low today.",
+                "Contribution limits change yearly — check the IRS’s current numbers."
+              ]
+            },
+            {
+              "kind": "compare",
+              "typical": "Skips the 401(k) match because “money is tight right now.”",
+              "wealthy": "Treats the match and HSA as mandatory, and pays everyday bills with a rewards card while that cash goes into tax-advantaged accounts."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "The rich-person HSA move",
+              "text": "Pay small medical bills with a rewards credit card (paid in full), invest your HSA, save every receipt, and reimburse yourself tax-free years from now. Rewards today, tax-free growth for decades."
+            }
+          ],
+          "takeaway": "Capture the match, use the HSA as an investment account, and pick Roth vs traditional based on today’s bracket.",
+          "quiz": [
+            {
+              "q": "What makes the HSA “triple tax-advantaged”?",
+              "options": [
+                "Three different banks hold it",
+                "Deductible going in, tax-free growth, tax-free out for medical costs",
+                "It triples your contribution",
+                "It’s taxed three times"
+              ],
+              "answer": 1,
+              "explain": "No other common account gets all three tax breaks."
+            }
+          ]
+        }
+      },
+      {
+        "id": "small-business",
+        "title": "Own a business, even a small one",
+        "minutes": 6,
+        "summary": "Why business owners keep more of what they earn — and where the legal line is.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Employees earn, get taxed, then spend what’s left. Business owners earn, spend on legitimate business expenses, then get taxed on what’s left. That ordering is one of the biggest structural advantages the wealthy have."
+          }
+        ]
+      },
+      {
+        "id": "capital-gains-depreciation",
+        "title": "Capital gains & depreciation",
+        "minutes": 6,
+        "summary": "Hold for over a year, harvest losses, and let depreciation shelter rental income.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Wages are taxed at ordinary income rates. Investments held over a year get long-term capital gains rates, which are lower — 0%, 15% or 20% at the federal level depending on income. That’s a big reason the wealthy prefer owning assets to earning paychecks."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "generational",
+    "title": "Generational Wealth",
+    "tagline": "Pass down money, property and know-how, and break the “three generations” curse.",
+    "risk": "foundation",
+    "stage": 2,
+    "lessons": [
+      {
+        "id": "generational-wealth",
+        "title": "What generational wealth really is",
+        "minutes": 8,
+        "summary": "How wealthy families pass down money, assets and know-how — and why most fortunes still disappear by the third generation.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Generational wealth is money, assets and know-how that outlive you and give your children a head start instead of a debt. It isn’t only for the rich. A paid-off home, a funded retirement account with the right beneficiary, a small family business, or simply kids who know how money works — each one changes where the next generation starts."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Generational wealth is money, assets and know-how that outlive you and give your children a head start instead of a debt. It isn’t only for the rich. A paid-off home, a funded retirement account with the right beneficiary, a small family business, or simply kids who know how money works — each one changes where the next generation starts."
+            },
+            {
+              "kind": "compare",
+              "typical": "Leaves whatever happens to be left, with no will, outdated beneficiaries, and children who never talked about money at home.",
+              "wealthy": "Plans the handoff decades early: owns assets that grow, structures them to pass efficiently, and trains the next generation to manage them."
+            },
+            {
+              "kind": "callout",
+              "tone": "example",
+              "title": "“Shirtsleeves to shirtsleeves in three generations”",
+              "text": "An old saying, with versions in many languages: the first generation builds, the second maintains, the third spends it. An often-cited estimate says about 70% of wealthy families lose their wealth by the second generation and 90% by the third. The usual cause isn’t taxes or bad markets — it’s heirs who were never taught and families who never planned."
+            },
+            {
+              "kind": "p",
+              "text": "Wealthy families build on four pillars. You can use every one of them at any income."
+            },
+            {
+              "kind": "h",
+              "text": "1. Own things that grow and pay"
+            },
+            {
+              "kind": "math",
+              "title": "Generational assets vs. not",
+              "rows": [
+                [
+                  "Broad index funds held for decades",
+                  "Growth that compounds across lifetimes"
+                ],
+                [
+                  "A home or rental property",
+                  "Equity, and shelter the family can use"
+                ],
+                [
+                  "A business",
+                  "Income, jobs for family, something to hand down"
+                ],
+                [
+                  "Cash and cars",
+                  "Not generational assets — they lose value"
+                ]
+              ]
+            },
+            {
+              "kind": "h",
+              "text": "2. Pass it on efficiently"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Step-up in basis: heirs who inherit appreciated assets (stocks, real estate) generally get the cost basis reset to the value at death, so the lifetime gain can escape capital gains tax. That’s why the wealthy often hold appreciated assets until death rather than selling them late in life.",
+                "Gifting has a catch: give appreciated stock while you’re alive and the recipient takes over your original, low cost basis. Cash or low-gain assets are often better gifts; highly appreciated assets are often better inherited.",
+                "The annual gift exclusion (about $19,000 per recipient per year in recent years, adjusted for inflation) lets you give that much to anyone without even filing a gift tax return.",
+                "Federal estate tax only applies to very large estates — the exemption is around $15 million per person as of 2026. Some states have their own estate or inheritance taxes with much lower thresholds, so check yours.",
+                "Inherited IRAs and 401(k)s: most non-spouse heirs must empty them within 10 years, paying income tax on traditional (pre-tax) accounts. Roth accounts pass to heirs tax-free, which makes Roth money especially valuable to leave behind."
+              ]
+            },
+            {
+              "kind": "h",
+              "text": "3. Protect it with paperwork"
+            },
+            {
+              "kind": "p",
+              "text": "A will, up-to-date beneficiary designations, the right insurance, and (as assets grow) a trust. This is cheap and boring, and it’s exactly where most families fail. The next three lessons cover each piece."
+            },
+            {
+              "kind": "h",
+              "text": "4. Teach it"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Talk about money at home: what things cost, how interest works, why you use a card the way you do.",
+                "Let kids earn, save and invest their own money — and make small mistakes while the stakes are small.",
+                "Hold family money meetings as they get older. Heirs who understand the plan protect it; heirs who are surprised by it often spend it.",
+                "The “Teaching kids about money” lesson breaks this down by age."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "Don’t trade your future for theirs",
+              "text": "Fund your own retirement first. Your kids can borrow for college; nobody lends for retirement. A parent who is financially secure in old age is itself a gift to the next generation."
+            },
+            {
+              "kind": "h",
+              "text": "Start this year"
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Make a will and name guardians. Online tools or a local attorney can do this affordably.",
+                "Check every beneficiary designation — retirement accounts, life insurance, bank and brokerage accounts.",
+                "Get term life insurance if anyone depends on your income.",
+                "Open one growth account for each child (529, custodial Roth IRA if they earn, or custodial brokerage) and automate even a small monthly amount.",
+                "Have one money conversation with your kids this month.",
+                "Once your assets grow, meet with an estate-planning attorney about a trust."
+              ]
+            }
+          ],
+          "takeaway": "Generational wealth is assets that grow, passed down efficiently, protected by paperwork, and handed to heirs who were taught how to keep it.",
+          "quiz": [
+            {
+              "q": "You hold stock bought for $10,000 that’s now worth $100,000. For tax purposes, what usually benefits your child most?",
+              "options": [
+                "Sell it now and give them the cash",
+                "Gift the stock to them today",
+                "Leave it to them at death, so the cost basis steps up to $100,000",
+                "It makes no difference"
+              ],
+              "answer": 2,
+              "explain": "Inherited assets generally get a step-up in basis, erasing the $90,000 gain. A lifetime gift carries over your $10,000 basis, and selling triggers tax now."
+            },
+            {
+              "q": "Your will leaves everything to your spouse, but your 401(k) beneficiary is still your ex. Who usually gets the 401(k)?",
+              "options": [
+                "Your spouse, because of the will",
+                "Your ex, because beneficiary designations override the will",
+                "The state",
+                "It’s split evenly"
+              ],
+              "answer": 1,
+              "explain": "Retirement accounts and life insurance pass by beneficiary designation, not by will. Review them after every major life event."
+            },
+            {
+              "q": "According to the “three generations” saying, what most often destroys family wealth?",
+              "options": [
+                "Estate taxes",
+                "Stock market crashes",
+                "Heirs who were never taught and families that never planned",
+                "Inflation"
+              ],
+              "answer": 2,
+              "explain": "Planning and teaching are what keep wealth in a family. That pillar costs nothing."
+            }
+          ]
+        }
+      },
+      {
+        "id": "wills-and-beneficiaries",
+        "title": "Wills, beneficiaries & skipping probate",
+        "minutes": 7,
+        "summary": "The handful of documents that decide who gets your money, who raises your kids, and who speaks for you.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Most families don’t lose wealth to taxes. They lose it to missing paperwork: no will, an ex-spouse still listed as a beneficiary, a house stuck in court for a year. Wealthy families treat these documents as basic infrastructure. They cost little, and anyone can have them."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Most families don’t lose wealth to taxes. They lose it to missing paperwork: no will, an ex-spouse still listed as a beneficiary, a house stuck in court for a year. Wealthy families treat these documents as basic infrastructure. They cost little, and anyone can have them."
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "If you die without a will",
+              "text": "Your state’s “intestacy” law decides who inherits, usually in a fixed order of relatives that may not match your wishes. Unmarried partners and stepchildren can get nothing. And if you have minor children, a court picks their guardian."
+            },
+            {
+              "kind": "h",
+              "text": "The core documents"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Will: says who gets what, names an executor to settle things, and names guardians for minor children.",
+                "Durable financial power of attorney: lets someone you trust manage your money if you can’t.",
+                "Health care proxy and living will (advance directive): who makes medical decisions for you, and what you want.",
+                "HIPAA authorization: lets your chosen people talk to your doctors.",
+                "Letter of instruction (not legally binding): where accounts are, passwords, what bills to pay, your wishes for the funeral."
+              ]
+            },
+            {
+              "kind": "h",
+              "text": "Beneficiaries beat wills"
+            },
+            {
+              "kind": "p",
+              "text": "Retirement accounts, life insurance and annuities go to whoever is named on the beneficiary form, no matter what your will says. Bank and brokerage accounts can do the same with payable-on-death (POD) or transfer-on-death (TOD) designations, and many states allow a TOD deed for your home. Anything that passes this way skips probate."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Always name a contingent (backup) beneficiary.",
+                "Don’t name minor children directly: they can’t legally control the money, so a court may have to appoint someone. Name a trust, or a custodian under your state’s UTMA law, instead.",
+                "Review every designation after marriage, divorce, a birth or a death."
+              ]
+            },
+            {
+              "kind": "h",
+              "text": "Why skip probate?"
+            },
+            {
+              "kind": "p",
+              "text": "Probate is the court process of settling an estate. It can take months to more than a year, can cost a few percent of the estate in legal and court fees, and is public record. Beneficiary designations, TOD/POD accounts and trusts let assets go straight to your heirs."
+            },
+            {
+              "kind": "compare",
+              "typical": "Plans to “get around to a will someday” and hasn’t looked at a beneficiary form since their first job.",
+              "wealthy": "Has a full set of documents, reviews them every few years, and keeps a letter of instruction so heirs aren’t left searching."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Cost",
+              "text": "Online will services can cost under a couple of hundred dollars for simple situations. An estate-planning attorney costs more but is worth it if you have children from different relationships, a business, real estate in several states, or a family member with special needs."
+            }
+          ],
+          "takeaway": "A will names guardians; beneficiary forms move money. Get both right and your family avoids court, delay and fights.",
+          "quiz": [
+            {
+              "q": "You want your 8-year-old to inherit your life insurance. What’s the better beneficiary setup?",
+              "options": [
+                "Name the child directly",
+                "Name a trust or a UTMA custodian for the child",
+                "Leave it blank so the will decides",
+                "Name the child’s school"
+              ],
+              "answer": 1,
+              "explain": "Minors can’t control the money themselves. Naming a trust or custodian avoids a court-appointed guardian and puts someone you chose in charge."
+            },
+            {
+              "q": "Which of these usually skips probate?",
+              "options": [
+                "Assets left by a will",
+                "An account with a transfer-on-death beneficiary",
+                "Property of someone who died without a will",
+                "All of them"
+              ],
+              "answer": 1,
+              "explain": "TOD/POD accounts, beneficiary-designated retirement accounts and trust assets pass outside probate."
+            }
+          ]
+        }
+      },
+      {
+        "id": "trusts-explained",
+        "title": "Trusts, explained",
+        "minutes": 7,
+        "summary": "Revocable vs. irrevocable, what a trust can actually do, and the mistake that makes many trusts worthless.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "A trust is a legal arrangement where one person (the trustee) holds and manages assets for someone else (the beneficiaries), following written rules you set. Wealthy families use trusts to control how and when money is handed down, long after they’re gone."
+          }
+        ]
+      },
+      {
+        "id": "life-insurance",
+        "title": "Life insurance: term vs. permanent",
+        "minutes": 7,
+        "summary": "How much you need, why most families should buy term, and when the wealthy use permanent policies.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "If anyone depends on your income, your death is the single biggest threat to their financial future. Life insurance turns that risk into a fixed, small monthly cost. The death benefit is generally income-tax-free to your beneficiaries."
+          }
+        ]
+      },
+      {
+        "id": "head-start-accounts",
+        "title": "Head-start accounts for kids",
+        "minutes": 7,
+        "summary": "529s, custodial Roth IRAs, UTMA accounts and the new “Trump Accounts”, and what $100 a month from birth can become.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "The biggest advantage you can give a child is time. Money invested at birth has decades to compound, and the earlier it starts, the less it takes."
+          }
+        ]
+      },
+      {
+        "id": "teaching-kids-money",
+        "title": "Teaching kids about money, by age",
+        "minutes": 6,
+        "summary": "The pillar that keeps wealth in a family, broken down from preschool to young adult.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Research for the UK’s Money Advice Service by the University of Cambridge suggested that many core money habits are formed by around age 7. Wealthy families start early and talk about money openly. Most families don’t talk about it at all."
+          }
+        ]
+      },
+      {
+        "id": "family-home-and-business",
+        "title": "Passing down a home or business",
+        "minutes": 7,
+        "summary": "Heirs’ property, sibling co-ownership, and succession plans that keep family assets in the family.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "For many families, the home or a small business is the biggest asset they’ll ever pass down. They’re also the hardest to pass down well: you can’t split a house in thirds, and a business needs someone who can run it."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "guardrails",
+    "title": "Leverage Without Getting Wrecked",
+    "tagline": "The rules that separate people who get rich with debt from people who go broke with it.",
+    "risk": "foundation",
+    "stage": 1,
+    "free": true,
+    "lessons": [
+      {
+        "id": "how-leverage-kills",
+        "title": "How leverage kills",
+        "minutes": 5,
+        "summary": "Margin calls, forced selling, variable rates, and income shocks.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Leverage rarely ruins people because the idea was bad. It ruins them because of timing: they were forced to sell, or forced to stop paying, at the worst moment."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Leverage rarely ruins people because the idea was bad. It ruins them because of timing: they were forced to sell, or forced to stop paying, at the worst moment."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Margin calls: borrow against investments, prices fall, the lender demands cash or sells your assets at the bottom.",
+                "Variable rates: a loan that made sense at 5% can be a disaster at 10%.",
+                "Income shocks: job loss, illness, a vacancy. Payments don’t pause.",
+                "Liquidity mismatch: you can’t pay a bill with a duplex. Assets that are hard to sell need a cash buffer next to them.",
+                "Stacking: several “safe” loans at once turn small surprises into big ones."
+              ]
+            },
+            {
+              "kind": "math",
+              "title": "Leverage magnifies both ways",
+              "rows": [
+                [
+                  "Your cash",
+                  "$10,000"
+                ],
+                [
+                  "Borrowed at 8%",
+                  "$10,000"
+                ],
+                [
+                  "Investment rises 15%",
+                  "You make $2,200 (22% on your cash)"
+                ],
+                [
+                  "Investment falls 15%",
+                  "You lose $3,800 (38% of your cash)"
+                ]
+              ]
+            },
+            {
+              "kind": "tool",
+              "toolId": "spread",
+              "text": "Try your own numbers and a bad-year scenario in the Leverage Spread calculator."
+            }
+          ],
+          "takeaway": "Ask “what forces me to sell or default?” before every loan. If the answer is “one bad month,” the loan is too big.",
+          "quiz": [
+            {
+              "q": "What’s a margin call?",
+              "options": [
+                "A bonus from your broker",
+                "A lender demanding more collateral (or selling your assets) after prices drop",
+                "A phone call about rewards",
+                "A tax form"
+              ],
+              "answer": 1,
+              "explain": "It can force you to sell at a loss at exactly the wrong time."
+            }
+          ]
+        }
+      },
+      {
+        "id": "personal-rules",
+        "title": "Your personal leverage rules",
+        "minutes": 5,
+        "summary": "A simple rulebook you can actually follow.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Wealthy people who last don’t improvise with debt. They have rules. Here’s a starter set — adjust to your situation."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Wealthy people who last don’t improvise with debt. They have rules. Here’s a starter set — adjust to your situation."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Never carry a credit card balance. Cards are for float and rewards only.",
+                "Never borrow for consumption. Cars are the one common exception — keep them short-term and modest.",
+                "Keep 3–6 months of expenses liquid before taking investment debt; more per rental property.",
+                "Total debt payments (housing included) stay under roughly 36% of gross income.",
+                "Prefer fixed rates. If variable, stress-test at +3 percentage points.",
+                "Only borrow against investments at a small fraction of their value, so a 40–50% crash doesn’t trigger a forced sale.",
+                "Write down the exit: how and when this loan gets paid off."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "The test of a good plan",
+              "text": "Imagine you lose your income for 6 months starting tomorrow. If your plan survives that without selling assets at a loss or missing payments, you’re using leverage like the wealthy. If it doesn’t, you’re gambling."
+            }
+          ],
+          "takeaway": "Rules beat willpower. Write yours down and check every new loan against them.",
+          "quiz": [
+            {
+              "q": "Which rule best protects against a margin call?",
+              "options": [
+                "Borrow the maximum the lender allows",
+                "Borrow only a small fraction of the collateral’s value",
+                "Use a variable rate",
+                "Keep no cash"
+              ],
+              "answer": 1,
+              "explain": "A low loan-to-value ratio means prices can fall a lot before the lender can demand anything."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

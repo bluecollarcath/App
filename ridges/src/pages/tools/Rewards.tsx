@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Notice, Stat } from '../../components/ui'
 import { money } from '../../lib/format'
+import { rewardCategories, rewardsValue, type RewardCard, type RewardCategory } from '../../lib/calculators'
 
-const categories = ['Groceries', 'Dining', 'Gas', 'Travel', 'Online shopping', 'Everything else'] as const
-type Cat = (typeof categories)[number]
-type CardCfg = { name: string; fee: number; rates: Record<Cat, number> }
+const categories = rewardCategories
+type Cat = RewardCategory
+type CardCfg = RewardCard
 
 const flat = (r: number) => Object.fromEntries(categories.map((c) => [c, r])) as Record<Cat, number>
 
@@ -24,11 +25,7 @@ export default function Rewards() {
     rates: { Groceries: 4, Dining: 4, Gas: 2, Travel: 2, 'Online shopping': 1, 'Everything else': 1 },
   })
 
-  const value = (card: CardCfg) => categories.reduce((s, c) => s + spend[c] * 12 * (card.rates[c] / 100), 0) - card.fee
-  const combo =
-    categories.reduce((s, c) => s + spend[c] * 12 * (Math.max(a.rates[c], b.rates[c]) / 100), 0) - a.fee - b.fee
-  const va = value(a)
-  const vb = value(b)
+  const { a: va, b: vb, combo } = rewardsValue(spend, a, b)
   const best = Math.max(va, vb, combo)
 
   const cell = 'w-full rounded-lg border border-line bg-white px-2 py-1.5 text-right tabular-nums outline-none focus:border-emerald'

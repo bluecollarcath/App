@@ -356,7 +356,7 @@ const kidsAccounts: Lesson = {
         ['You contribute by age 18', '$21,600'],
         ['Account value at 18', '≈ $43,000'],
         ['Left untouched until 65', '≈ $1.1 million'],
-        ['…in today’s dollars (3% inflation)', '≈ $167,000'],
+        ['…in today’s dollars (3% inflation)', '≈ $168,000'],
       ],
       note: 'Illustration only. Returns aren’t guaranteed.',
     },

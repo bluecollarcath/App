@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NumberField, Notice, Stat } from '../../components/ui'
 import { money, pct } from '../../lib/format'
+import { leverage } from '../../lib/calculators'
 
 export default function Spread() {
   const [cash, setCash] = useState(10000)
@@ -9,11 +10,7 @@ export default function Spread() {
   const [expected, setExpected] = useState(9)
   const [bad, setBad] = useState(-20)
 
-  const total = cash + borrowed
-  const interest = borrowed * (rate / 100)
-  const roe = (r: number) => ((total * r) / 100 - interest) / Math.max(1, cash) * 100
-  const breakeven = total ? (interest / total) * 100 : 0
-  const wipeout = total ? ((interest - cash) / total) * 100 : 0
+  const { returnOnCash: roe, breakevenPct: breakeven, wipeoutPct: wipeout } = leverage({ cash, borrowed, ratePct: rate })
   const scenarios = Array.from(new Set([bad, -10, 0, breakeven, expected, expected + 6])).sort((a, b) => a - b)
   const maxAbs = Math.max(...scenarios.map((r) => Math.max(Math.abs(r), Math.abs(roe(r)))), 1)
 
