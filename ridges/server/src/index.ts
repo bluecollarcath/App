@@ -18,6 +18,7 @@ import { emptyProgress, mergeProgress, parseProgress, type Progress } from './pr
 import { clearEntitlementCache, hasPremium } from './entitlement.js'
 import { premiumLessons } from './content.js'
 import { ownerStats, publicUser, requireOwner } from './owner.js'
+import { serveApp } from './static.js'
 
 const app = express()
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY)
@@ -25,7 +26,8 @@ app.use(cors())
 app.use(express.json({ limit: '100kb' }))
 
 const PORT = process.env.PORT ?? 8787
-const APP_URL = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, '')
+// Render sets RENDER_EXTERNAL_URL, so a Render deploy works without setting APP_URL by hand.
+const APP_URL = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/$/, '')
 const RESET_TTL_MS = 60 * 60 * 1000 // 1 hour
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 
@@ -326,6 +328,14 @@ app.post('/api/revenuecat/webhook', (req, res) => {
   }
   res.status(200).json({ received: true })
 })
+
+// Unknown API routes get JSON, never the app's HTML.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found.' })
+})
+
+// In production the same service serves the built app (../dist), so app and API share one address.
+serveApp(app)
 
 app.listen(PORT, () => {
   console.log(`Ridges API listening on :${PORT}`)

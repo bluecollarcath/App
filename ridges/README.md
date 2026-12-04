@@ -127,12 +127,45 @@ npm run lint
 cd ridges/server && npm test
 ```
 
-Deploy `dist/` to a static host (Netlify, Vercel, Cloudflare Pages) with an SPA fallback to
-`index.html` and `/api/*` routed to the server, and deploy `server/` to any Node host (Render,
-Fly.io, Railway) with a persistent disk for the SQLite database. In production set `NODE_ENV=production`
-(the server then refuses to start without `JWT_SECRET` and rejects RevenueCat webhooks without
-`REVENUECAT_WEBHOOK_SECRET`), `APP_URL` to the app's public URL, and `TRUST_PROXY=1` behind a proxy.
-Rate limiting is in-memory, so it assumes a single server process. On iPhone, open the site in Safari → Share → *Add to Home Screen*.
+## Deploy (Render, one service)
+
+`render.yaml` is a Render Blueprint: one web service builds the app, then the server serves both
+the app and `/api` from the same address. There's no cross-site setup, and links in emails point
+at the right place automatically.
+
+1. Sign in at render.com with GitHub and give Render access to this repository.
+2. **New → Blueprint**, pick the repo and branch, and set **Blueprint path** to `ridges/render.yaml`.
+3. Render asks for the values marked `sync: false`. Only `OWNER_EMAILS` (your email) matters for a
+   first test; leave the rest blank until you set up RevenueCat and Resend.
+   `JWT_SECRET` and `REVENUECAT_WEBHOOK_SECRET` are generated for you.
+4. **Apply.** The first build takes a few minutes. Then open the `https://ridges-xxxx.onrender.com`
+   address Render shows.
+5. Sign up with your owner email, then **Me → Verify email**. Until `RESEND_API_KEY` is set, emails
+   aren't sent: the link appears in the service's **Logs** tab (`[mail:dev]`). Open it and you
+   have owner access to everything.
+6. On iPhone: open the address in Safari → Share → *Add to Home Screen*. On Android: Chrome → ⋮ →
+   *Install app*.
+
+Pushing to the deployed branch redeploys automatically. Cost: the Starter plan ($7/mo) plus a 1 GB
+disk (about $0.25/mo) that keeps the SQLite database across deploys. The free plan works for a quick
+look (change `plan: starter` to `plan: free` and delete the `disk:` block), but it sleeps after 15
+idle minutes, takes ~1 min to wake, and **erases all accounts** whenever it restarts.
+
+To go live with payments, set on the service's **Environment** tab:
+
+- `VITE_REVENUECAT_API_KEY` (Web Billing public key; it's built into the app, so redeploy after
+  setting it) and `REVENUECAT_SECRET_KEY`.
+- In RevenueCat → Integrations → Webhooks: URL `https://<your address>/api/revenuecat/webhook`,
+  authorization header = the service's `REVENUECAT_WEBHOOK_SECRET` value.
+- `RESEND_API_KEY` and `MAIL_FROM` (an address on a domain you verified in Resend) for real
+  password-reset and verification emails.
+- A custom domain under **Settings → Custom Domains**; then set `APP_URL` to it so email links use it.
+
+Other hosts: any Node host with a persistent disk works. Build with the same `buildCommand`, start
+with `node server/dist/index.js`, and set `NODE_ENV=production`, `JWT_SECRET`, `DATABASE_PATH` (on
+the disk), `APP_URL`, and `TRUST_PROXY=1` behind a proxy. In production the server refuses to start
+without `JWT_SECRET` and rejects RevenueCat webhooks without `REVENUECAT_WEBHOOK_SECRET`. Rate
+limiting is in-memory, so run a single instance.
 
 Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
 

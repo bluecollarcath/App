@@ -1,0 +1,43 @@
+# Render Blueprint: one web service that serves the Ridges app and its API from the same address.
+# Render dashboard → New → Blueprint → pick this repo. Set "Blueprint path" to ridges/render.yaml.
+services:
+  - type: web
+    name: ridges
+    runtime: node
+    rootDir: ridges
+    # Starter ($7/mo) is needed for the disk below. The free plan works for a quick look, but it
+    # sleeps when idle and loses every account and subscription record each time it restarts.
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build && cd server && npm ci --include=dev && npm run build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_PATH
+        value: /var/data/ridges.sqlite
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REVENUECAT_WEBHOOK_SECRET
+        generateValue: true
+      - key: REVENUECAT_ENTITLEMENT_ID
+        value: premium
+      # Filled in on the dashboard when you create the Blueprint (sync: false = asked for, never in git).
+      - key: OWNER_EMAILS
+        sync: false
+      - key: VITE_REVENUECAT_API_KEY
+        sync: false
+      - key: REVENUECAT_SECRET_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
