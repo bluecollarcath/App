@@ -199,7 +199,7 @@ way the website does: every change ships as a new store version, after bumping t
 (Xcode: Version/Build; `android/app/build.gradle`: `versionName`/`versionCode`). Server
 and lesson-content changes reach the apps right away, since premium lessons come from the server.
 
-No Mac? A cloud build service such as Codemagic or Ionic Appflow can build and upload the iOS app.
+No Mac? Use the cloud builds below.
 
 Icons and splash screens come from `assets/` (made by `python3 scripts/gen_icons.py`). After changing
 them run `npm run native:assets`.
@@ -221,6 +221,71 @@ Store setup and review:
   non-exempt encryption.
 
 Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
+
+## Cloud builds (Codemagic, no Mac needed)
+
+`codemagic.yaml` (at the repository root) has two workflows that build the store apps on Codemagic's
+Macs and upload them:
+
+| Workflow | Builds | Uploads to |
+|---|---|---|
+| **iOS → TestFlight** | signed `.ipa` | App Store Connect / TestFlight |
+| **Android → Play internal testing** | signed `.aab` | Google Play internal testing (as a draft) |
+
+Both run the tests, build the app with `npm run native:build`, give each build a new build number,
+and keep the file as a downloadable artifact. Builds run only when you start them. Bump
+`APP_VERSION` in `codemagic.yaml` for each new store release. Codemagic's free plan includes
+monthly Mac build minutes; one build takes roughly 10–20 of them.
+
+### One-time setup
+
+**Codemagic**
+
+1. Sign up at codemagic.io with GitHub, **Add application** → this repository → *codemagic.yaml*.
+2. In the app's **Environment variables**, create a group named `ridges_app` holding
+   `VITE_API_URL`, `VITE_REVENUECAT_IOS_KEY`, `VITE_REVENUECAT_ANDROID_KEY` and `VITE_SUPPORT_EMAIL`
+   (the same values as `.env.native`). A build stops at its first step if one is missing.
+
+**iPhone** (Apple Developer Program, $99/yr)
+
+3. developer.apple.com → Identifiers → **+** → App ID with bundle ID `app.ridges.money`
+   (In-App Purchase is on by default). Then App Store Connect → **My Apps → +** → New App with
+   that bundle ID.
+4. App Store Connect → Users and Access → Integrations → **App Store Connect API** → **+**, access
+   *App Manager*. Download the `.p8` file (it's offered only once), and note the Issuer ID and Key ID.
+5. Codemagic → Team settings → Team integrations → Developer Portal → **Add key**. Name it
+   **`Ridges`** (the workflow looks for that name) and enter the IDs and `.p8` file.
+6. Codemagic → Team settings → codemagic.yaml settings → Code signing identities:
+   - **iOS certificates → Generate certificate**, type *Apple Distribution*, using that key. Download it
+     and upload it back in the same tab, as Codemagic prompts.
+   - On developer.apple.com → Profiles → **+** → *App Store Connect*, pick the `app.ridges.money` App
+     ID and that certificate. Then in Codemagic **iOS provisioning profiles → Fetch profiles**, and select it.
+7. Start **iOS → TestFlight**. When Apple finishes processing (about 15 minutes), the build appears in
+   TestFlight. Add yourself as an internal tester and install it with the TestFlight app. You submit
+   for App Store review from App Store Connect.
+
+**Android** (Google Play Console, $25 once)
+
+8. Create the **upload keystore** that signs every Android release. Android Studio → Build → Generate
+   Signed App Bundle → *Create new*, or:
+   `keytool -genkey -v -keystore ridges-upload.jks -alias ridges -keyalg RSA -keysize 2048 -validity 10000`.
+   **Back it up and keep its passwords.** It can't be downloaded from Codemagic later.
+9. Codemagic → Code signing identities → **Android keystores**: upload it with the reference name
+   **`ridges_upload`**.
+10. Play Console → **Create app**. Google requires the very first bundle to be uploaded by hand:
+    - Create a `google_play` variable group in Codemagic with a placeholder secret
+      `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS`.
+    - Run **Android → Play internal testing**. The build succeeds, but the upload step fails.
+    - Download the `.aab` from the build's artifacts and upload it in Play Console → Testing →
+      Internal testing → Create release.
+11. Automatic uploads after that: in Google Cloud, create a service account and a JSON key. In Play
+    Console → Users and permissions, invite the service account's email with release permissions
+    for Ridges. Paste the JSON into `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` and mark it **Secret**.
+    RevenueCat needs the same kind of service account to verify Play purchases.
+12. Later builds land in Internal testing as drafts. Roll them out from Play Console. New personal
+    accounts then need a closed test with 12+ testers for 14 days before production.
+
+If you change the app ID, update `bundle_identifier` in `codemagic.yaml` too.
 
 ## Content notes
 

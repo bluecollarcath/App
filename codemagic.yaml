@@ -1,0 +1,109 @@
+# Cloud builds for the Ridges iPhone and Android apps (no Mac needed). Codemagic reads this file
+# from the repository root; the app lives in ridges/. Setup steps: ridges/README.md → "Cloud builds".
+#
+# Builds start by hand: Codemagic → Ridges → Start new build → pick a workflow.
+# Each build gets a new build number automatically; bump APP_VERSION below for each store release.
+
+definitions:
+  vars: &vars
+    APP_VERSION: "1.0.0"
+
+  # Web build for the apps + copy into ios/ and android/. Reads VITE_API_URL, the RevenueCat keys
+  # and VITE_SUPPORT_EMAIL from the "ridges_app" variable group.
+  scripts:
+    - &check_settings
+      name: Check app settings
+      script: |
+        for v in VITE_API_URL VITE_REVENUECAT_IOS_KEY VITE_REVENUECAT_ANDROID_KEY VITE_SUPPORT_EMAIL; do
+          if [ -z "$(printenv $v)" ]; then echo "Missing $v: add it to the ridges_app variable group."; exit 1; fi
+        done
+    - &install
+      name: Install dependencies
+      script: npm ci
+    - &test
+      name: Test
+      script: npm test
+    - &web_build
+      name: Build the app and copy it into the native projects
+      script: npm run native:build
+
+workflows:
+  ios-release:
+    name: iOS → TestFlight
+    working_directory: ridges
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The name you gave the App Store Connect API key in Codemagic → Team integrations.
+      app_store_connect: Ridges
+    environment:
+      groups:
+        - ridges_app
+      vars:
+        <<: *vars
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        # Must match capacitor.config.ts → appId.
+        bundle_identifier: app.ridges.money
+    scripts:
+      - *check_settings
+      - *install
+      - *test
+      - *web_build
+      - name: Set version and build number
+        script: |
+          PBX=ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' -e "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $APP_VERSION;/" \
+                    -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" "$PBX"
+      - name: Use the signing profiles
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Build the .ipa
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Uploads to TestFlight: your internal testers get it once Apple finishes processing.
+        # Submitting for App Store review stays a manual step in App Store Connect.
+        submit_to_testflight: false
+        submit_to_app_store: false
+
+  android-release:
+    name: Android → Play internal testing
+    working_directory: ridges
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - ridges_app
+        # GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (secret): the Play service account's JSON key.
+        - google_play
+      vars:
+        <<: *vars
+      android_signing:
+        # The reference name you gave the upload keystore in Codemagic → Code signing identities.
+        - ridges_upload
+      node: 22
+      java: 21
+    scripts:
+      - *check_settings
+      - *install
+      - *test
+      - *web_build
+      - name: Point Gradle at the Android SDK
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Build the .aab
+        script: cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        # Google keeps a new app's releases as drafts until its store listing is complete;
+        # roll the draft out from Play Console → Testing → Internal testing.
+        submit_as_draft: true
