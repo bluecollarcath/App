@@ -1,4 +1,4 @@
-package app.ridges.money;
+package money.ridges.app;
 
 import com.getcapacitor.BridgeActivity;
 

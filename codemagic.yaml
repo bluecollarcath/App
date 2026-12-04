@@ -46,7 +46,7 @@ workflows:
       ios_signing:
         distribution_type: app_store
         # Must match capacitor.config.ts → appId.
-        bundle_identifier: app.ridges.money
+        bundle_identifier: money.ridges.app
     scripts:
       - *check_settings
       - *install

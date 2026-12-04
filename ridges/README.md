@@ -181,9 +181,8 @@ One-time setup:
 2. `cp .env.native.example .env.native` and fill in `VITE_API_URL`, the RevenueCat **Apple** and
    **Google** public app keys (RevenueCat → Project settings → API keys, after adding the App Store
    and Play Store apps there), and `VITE_SUPPORT_EMAIL`.
-3. Decide the app ID in `capacitor.config.ts` (`app.ridges.money`). **It's permanent after the first
-   upload**; if you own a domain, use its reverse form. Change it in `capacitor.config.ts`, in
-   `android/app/build.gradle` (`applicationId`), and in Xcode (Signing & Capabilities → Bundle Identifier).
+3. The app ID is `money.ridges.app` (ridges.money reversed). **It's permanent once the app is created
+   in either store.**
 
 Each build:
 
@@ -248,7 +247,7 @@ monthly Mac build minutes; one build takes roughly 10–20 of them.
 
 **iPhone** (Apple Developer Program, $99/yr)
 
-3. developer.apple.com → Identifiers → **+** → App ID with bundle ID `app.ridges.money`
+3. developer.apple.com → Identifiers → **+** → App ID with bundle ID `money.ridges.app`
    (In-App Purchase is on by default). Then App Store Connect → **My Apps → +** → New App with
    that bundle ID.
 4. App Store Connect → Users and Access → Integrations → **App Store Connect API** → **+**, access
@@ -258,7 +257,7 @@ monthly Mac build minutes; one build takes roughly 10–20 of them.
 6. Codemagic → Team settings → codemagic.yaml settings → Code signing identities:
    - **iOS certificates → Generate certificate**, type *Apple Distribution*, using that key. Download it
      and upload it back in the same tab, as Codemagic prompts.
-   - On developer.apple.com → Profiles → **+** → *App Store Connect*, pick the `app.ridges.money` App
+   - On developer.apple.com → Profiles → **+** → *App Store Connect*, pick the `money.ridges.app` App
      ID and that certificate. Then in Codemagic **iOS provisioning profiles → Fetch profiles**, and select it.
 7. Start **iOS → TestFlight**. When Apple finishes processing (about 15 minutes), the build appears in
    TestFlight. Add yourself as an internal tester and install it with the TestFlight app. You submit

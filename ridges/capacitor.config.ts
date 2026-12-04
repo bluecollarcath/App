@@ -1,9 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  // The store ID. It can't be changed after the first upload to either store, so if you own a domain,
-  // switch this to its reverse form (yourdomain.com → com.yourdomain.ridges) before that.
-  appId: 'app.ridges.money',
+  // The store ID: ridges.money reversed. Permanent once the app is created in either store.
+  appId: 'money.ridges.app',
   appName: 'Ridges',
   webDir: 'dist-native',
   backgroundColor: '#f6f5f0',
