@@ -8,7 +8,7 @@ import { ApiError } from '../lib/api'
 
 export default function DeleteAccount() {
   const { user, ready, deleteAccount } = useAuth()
-  const { willRenew, managementUrl } = useSubscription()
+  const { willRenew, manage } = useSubscription()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirmText, setConfirmText] = useState('')
@@ -45,11 +45,9 @@ export default function DeleteAccount() {
           <Notice tone="example" title="Cancel your subscription first">
             Your Premium subscription is still set to renew. Deleting your account doesn’t stop billing, so cancel it
             first, then come back here.{' '}
-            {managementUrl && (
-              <a href={managementUrl} target="_blank" rel="noreferrer" className="font-semibold underline">
-                Manage subscription
-              </a>
-            )}
+            <button type="button" onClick={() => manage()} className="font-semibold underline">
+              Manage subscription
+            </button>
           </Notice>
         ) : (
           <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-white p-4">

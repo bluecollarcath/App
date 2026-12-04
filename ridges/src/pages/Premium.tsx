@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, ShieldCheck } from 'lucide-react'
-import type { Package } from '@revenuecat/purchases-js'
 import { Screen } from '../components/Screen'
 import { Card, Notice } from '../components/ui'
 import { useAuth } from '../lib/auth'
@@ -10,6 +9,7 @@ import { ApiError } from '../lib/api'
 import { allLessons } from '../data/catalog'
 import { tools } from '../data/tools'
 import { isLessonFree } from '../lib/access'
+import { isNative, storeName } from '../lib/platform'
 
 const premiumLessons = allLessons.filter((l) => !isLessonFree(l.id)).length
 const premiumTools = tools.filter((t) => !t.free).length
@@ -47,7 +47,7 @@ export default function Premium() {
 }
 
 function Active() {
-  const { managementUrl } = useSubscription()
+  const { managementUrl, manage } = useSubscription()
   const { user } = useAuth()
   if (user?.role === 'owner')
     return (
@@ -65,63 +65,91 @@ function Active() {
           <div className="text-sm text-ink-soft">Every lesson and calculator is unlocked.</div>
         </div>
       </div>
-      {managementUrl && (
-        <a href={managementUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-emerald">
+      {(managementUrl || isNative) && (
+        <button onClick={() => manage()} className="mt-3 inline-block text-sm font-semibold text-emerald">
           Manage or cancel subscription
-        </a>
+        </button>
       )}
     </Card>
   )
 }
 
 function Plans() {
-  const { offering, purchasePackage, configured, loading } = useSubscription()
+  const { plans, purchase, restore, configured, loading } = useSubscription()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
 
-  async function buy(pkg: Package) {
+  async function run(action: () => Promise<void>, failure: string) {
     setError(null)
+    setNote(null)
     setBusy(true)
     try {
-      await purchasePackage(pkg)
+      await action()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The purchase could not be completed.')
+      setError(err instanceof Error && err.message ? err.message : failure)
     } finally {
       setBusy(false)
     }
   }
+  const buy = (planId: string) => run(async () => void (await purchase(planId)), 'The purchase could not be completed.')
+  const restorePurchases = () =>
+    run(async () => {
+      if (!(await restore())) setNote(`No active subscription was found for this ${storeName ? `${storeName} account` : 'account'}.`)
+    }, 'Purchases could not be restored. Please try again.')
 
   if (!configured)
     return (
       <Notice tone="example" title="Subscriptions aren’t configured yet">
-        Set VITE_REVENUECAT_API_KEY to your RevenueCat Web Billing public key to enable purchases.
+        {isNative
+          ? 'Set the RevenueCat app key for this platform (VITE_REVENUECAT_IOS_KEY or VITE_REVENUECAT_ANDROID_KEY) and rebuild.'
+          : 'Set VITE_REVENUECAT_API_KEY to your RevenueCat Web Billing public key to enable purchases.'}
       </Notice>
     )
   if (loading) return <p className="text-sm text-ink-soft">Loading plans…</p>
-  if (!offering?.availablePackages.length) return <p className="text-sm text-ink-soft">No plans are available right now — please check back soon.</p>
 
   return (
     <div className="space-y-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Choose a plan</h2>
-      {offering.availablePackages.map((pkg) => {
-        const p = pkg.webBillingProduct
-        return (
-          <button
-            key={pkg.identifier}
-            onClick={() => buy(pkg)}
-            disabled={busy}
-            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-left active:scale-[0.99] disabled:opacity-60"
-          >
-            <div>
-              <div className="font-semibold">{p.title}</div>
-              {p.description && <div className="text-xs text-ink-soft">{p.description}</div>}
-            </div>
-            <span className="shrink-0 font-semibold text-emerald">{p.price.formattedPrice}</span>
-          </button>
-        )
-      })}
+      {plans.length ? (
+        <>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Choose a plan</h2>
+          {plans.map((plan) => (
+            <button
+              key={plan.id}
+              onClick={() => buy(plan.id)}
+              disabled={busy}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-left active:scale-[0.99] disabled:opacity-60"
+            >
+              <div>
+                <div className="font-semibold">{plan.title}</div>
+                {plan.description && <div className="text-xs text-ink-soft">{plan.description}</div>}
+              </div>
+              <span className="shrink-0 text-right">
+                <span className="block font-semibold text-emerald">{plan.price}</span>
+                {plan.period && <span className="block text-xs text-ink-soft">{plan.period}</span>}
+              </span>
+            </button>
+          ))}
+        </>
+      ) : (
+        <p className="text-sm text-ink-soft">No plans are available right now — please check back soon.</p>
+      )}
       {error && <p className="text-sm text-risk">{error}</p>}
-      <p className="pt-1 text-center text-xs text-ink-soft">Renews automatically. Cancel any time.</p>
+      {note && <p className="text-sm text-ink-soft">{note}</p>}
+      <p className="pt-1 text-center text-xs leading-relaxed text-ink-soft">
+        {storeName
+          ? `Payment is charged to your ${storeName} account. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel it in your ${storeName} settings.`
+          : 'Renews automatically. Cancel any time.'}
+      </p>
+      <div className="flex items-center justify-center gap-4 pt-1 text-xs font-medium text-emerald">
+        {isNative && (
+          <button onClick={restorePurchases} disabled={busy} className="disabled:opacity-60">
+            Restore purchases
+          </button>
+        )}
+        <Link to="/terms">Terms</Link>
+        <Link to="/privacy">Privacy</Link>
+      </div>
     </div>
   )
 }

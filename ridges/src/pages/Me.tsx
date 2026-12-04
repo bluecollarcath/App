@@ -145,6 +145,10 @@ export default function Me() {
             <ChevronRight size={18} className="text-ink-soft" />
           </Card>
         </Link>
+        <div className="flex justify-center gap-5 py-1 text-sm font-medium text-emerald">
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/terms">Terms of Use</Link>
+        </div>
         <button
           onClick={() => {
             const where = user ? 'on every device signed in to your account' : 'on this device'

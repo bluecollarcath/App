@@ -1,71 +1,68 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Purchases, type Offering, type Package } from '@revenuecat/purchases-js'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from './auth'
+import { platform } from './platform'
+import type { Billing, Plan, Status } from './billing/types'
 
-const RC_API_KEY = import.meta.env.VITE_REVENUECAT_API_KEY as string | undefined
+/**
+ * RevenueCat public keys. The website uses Web Billing (Stripe); the store apps must use Apple's and
+ * Google's own billing, which RevenueCat wraps. All three unlock the same "premium" entitlement, and
+ * the server learns about every purchase through the same webhook.
+ */
+const KEYS = {
+  web: import.meta.env.VITE_REVENUECAT_API_KEY as string | undefined,
+  ios: import.meta.env.VITE_REVENUECAT_IOS_KEY as string | undefined,
+  android: import.meta.env.VITE_REVENUECAT_ANDROID_KEY as string | undefined,
+}
+const API_KEY = KEYS[platform]
 /** Local-dev escape hatch to preview premium content without RevenueCat. Ignored in production builds. */
 const DEV_PREMIUM = import.meta.env.DEV && import.meta.env.VITE_DEV_PREMIUM === 'true'
-export const ENTITLEMENT_ID = 'premium'
+
+async function loadBilling(): Promise<Billing> {
+  if (platform === 'web') return (await import('./billing/web')).webBilling(API_KEY!)
+  return (await import('./billing/native')).nativeBilling(API_KEY!)
+}
 
 type SubscriptionContextValue = {
   premium: boolean
   loading: boolean
   configured: boolean
-  offering: Offering | null
+  plans: Plan[]
   managementUrl: string | null
   /** Active premium entitlement that will auto-renew (so the customer will be charged again). */
   willRenew: boolean
-  purchasePackage: (pkg: Package) => Promise<void>
+  /** Resolves false if the customer cancelled. */
+  purchase: (planId: string) => Promise<boolean>
+  restore: () => Promise<boolean>
+  manage: () => Promise<void>
   refresh: () => Promise<void>
 }
 
 const SubscriptionContext = createContext<SubscriptionContextValue | null>(null)
+const NONE: Status = { premium: false, willRenew: false, managementUrl: null }
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
-  const [premium, setPremium] = useState(false)
-  const [offering, setOffering] = useState<Offering | null>(null)
-  const [managementUrl, setManagementUrl] = useState<string | null>(null)
-  const [willRenew, setWillRenew] = useState(false)
+  const [status, setStatus] = useState<Status>(NONE)
+  const [plans, setPlans] = useState<Plan[]>([])
   const [loading, setLoading] = useState(false)
-  const configured = Boolean(RC_API_KEY)
-
-  const refresh = useCallback(async () => {
-    if (!configured || !user || !Purchases.isConfigured()) return
-    try {
-      const info = await Purchases.getSharedInstance().getCustomerInfo()
-      setPremium(Boolean(info.entitlements.active[ENTITLEMENT_ID]))
-      setWillRenew(Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew))
-      setManagementUrl(info.managementURL)
-    } catch {
-      // network hiccup — keep the last known status rather than locking the user out
-    }
-  }, [configured, user])
+  const billing = useRef<Billing | null>(null)
+  const configured = Boolean(API_KEY)
 
   useEffect(() => {
     let cancelled = false
     if (!configured || !user) {
-      setPremium(false)
-      setWillRenew(false)
-      setOffering(null)
-      setManagementUrl(null)
+      setStatus(NONE)
+      setPlans([])
       return
     }
     setLoading(true)
     ;(async () => {
       try {
-        if (!Purchases.isConfigured()) {
-          Purchases.configure({ apiKey: RC_API_KEY!, appUserId: user.id })
-        } else {
-          await Purchases.getSharedInstance().changeUser(user.id)
-        }
-        const purchases = Purchases.getSharedInstance()
-        const [offerings, info] = await Promise.all([purchases.getOfferings(), purchases.getCustomerInfo()])
+        billing.current ??= await loadBilling()
+        const result = await billing.current.start(user.id)
         if (cancelled) return
-        setOffering(offerings.current)
-        setPremium(Boolean(info.entitlements.active[ENTITLEMENT_ID]))
-        setWillRenew(Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew))
-        setManagementUrl(info.managementURL)
+        setPlans(result.plans)
+        setStatus(result.status)
       } catch {
         // RevenueCat unreachable/misconfigured — free tier still works
       } finally {
@@ -77,16 +74,47 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     }
   }, [configured, user])
 
-  const purchasePackage = useCallback(async (pkg: Package) => {
-    const result = await Purchases.getSharedInstance().purchase({ rcPackage: pkg })
-    setPremium(Boolean(result.customerInfo.entitlements.active[ENTITLEMENT_ID]))
-    setWillRenew(Boolean(result.customerInfo.entitlements.active[ENTITLEMENT_ID]?.willRenew))
-    setManagementUrl(result.customerInfo.managementURL)
+  const refresh = useCallback(async () => {
+    if (!billing.current || !user) return
+    try {
+      setStatus(await billing.current.status())
+    } catch {
+      // network hiccup — keep the last known status rather than locking the user out
+    }
+  }, [user])
+
+  const purchase = useCallback(async (planId: string) => {
+    if (!billing.current) throw new Error('Purchases are still loading. Please try again.')
+    const result = await billing.current.purchase(planId)
+    if (result) setStatus(result)
+    return result !== null
   }, [])
+
+  const restore = useCallback(async () => {
+    if (!billing.current) throw new Error('Purchases are still loading. Please try again.')
+    const result = await billing.current.restore()
+    setStatus(result)
+    return result.premium
+  }, [])
+
+  const manage = useCallback(async () => {
+    await billing.current?.manage(status.managementUrl)
+  }, [status.managementUrl])
 
   return (
     <SubscriptionContext.Provider
-      value={{ premium: premium || DEV_PREMIUM || user?.role === 'owner', willRenew, loading, configured, offering, managementUrl, purchasePackage, refresh }}
+      value={{
+        premium: status.premium || DEV_PREMIUM || user?.role === 'owner',
+        willRenew: status.willRenew,
+        managementUrl: status.managementUrl,
+        loading,
+        configured,
+        plans,
+        purchase,
+        restore,
+        manage,
+        refresh,
+      }}
     >
       {children}
     </SubscriptionContext.Provider>

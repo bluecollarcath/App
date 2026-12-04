@@ -41,3 +41,5 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: VITE_SUPPORT_EMAIL
+        sync: false

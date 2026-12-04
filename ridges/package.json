@@ -9,9 +9,19 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "content": "tsx scripts/build-content.ts"
+    "content": "tsx scripts/build-content.ts",
+    "native:build": "npm run content && tsc -b && vite build --mode native && cap sync",
+    "native:assets": "capacitor-assets generate --ios --android --assetPath assets --iconBackgroundColor \"#063a2c\" --splashBackgroundColor \"#063a2c\" --iconBackgroundColorDark \"#063a2c\" --splashBackgroundColorDark \"#063a2c\"",
+    "ios": "cap open ios",
+    "android": "cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@revenuecat/purchases-capacitor": "^15.1.0",
     "@revenuecat/purchases-js": "^1.80.0",
     "lucide-react": "^1.31.0",
     "react": "^19.2.8",
@@ -19,6 +29,8 @@
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.17",

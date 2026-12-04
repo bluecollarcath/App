@@ -1,5 +1,11 @@
 const TOKEN_KEY = 'ridges_token'
 
+/**
+ * Where the API lives. Empty on the web (same address as the app). The store apps load the app from
+ * the phone itself, so their builds set VITE_API_URL to the deployed server, e.g. https://ridges.onrender.com.
+ */
+export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/$/, '')
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
 }
@@ -19,7 +25,7 @@ export class ApiError extends Error {
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken()
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_URL}/api${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

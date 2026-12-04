@@ -28,3 +28,9 @@ server/data.sqlite
 server/data.sqlite-*
 server/.env
 .env
+.env.*
+!.env.example
+!.env.native.example
+
+# Capacitor: the web build copied into the native apps
+dist-native

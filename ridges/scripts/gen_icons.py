@@ -16,16 +16,28 @@ def geometry(s):
     return c, 22 * s, 18.5 * s, 15.5 * s  # center, outer radius, ridge inner radius, face radius
 
 
-def make_png(size, name):
-    scale = 4  # supersample for smooth edges
-    S = size * scale
-    s = S / 64
+def gradient(S):
     img = Image.new("RGB", (S, S))
     d = ImageDraw.Draw(img)
     for y in range(S):
         t = y / S
         d.line([(0, y), (S, y)], fill=tuple(int(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3)))
+    return img
+
+
+def make_png(size, name, out=OUT, background=True, coin_scale=1.0):
+    """coin_scale < 1 shrinks the coin, e.g. to fit Android's adaptive-icon safe zone or a splash screen."""
+    scale = 4  # supersample for smooth edges
+    S = size * scale
+    img = gradient(S) if background else Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    if coin_scale:
+        draw_coin(ImageDraw.Draw(img), S / 64 * coin_scale, S / 2)
+    img.resize((size, size), Image.LANCZOS).save(os.path.join(out, name))
+
+
+def draw_coin(d, s, center):
     c, ro, ri, rf = geometry(s)
+    c = center
     d.ellipse([c - ro, c - ro, c + ro, c + ro], fill=GOLD)
     for k in range(RIDGES):
         a = 2 * math.pi * k / RIDGES
@@ -35,7 +47,6 @@ def make_png(size, name):
     # rising chevron on the face
     w = max(1, int(3.2 * s))
     d.line([(c - 8 * s, c + 5 * s), (c, c - 4 * s), (c + 8 * s, c + 5 * s)], fill=BOTTOM, width=w, joint="curve")
-    img.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name))
 
 
 def make_svg():
@@ -53,3 +64,12 @@ make_png(192, "icon-192.png")
 make_png(512, "icon-512.png")
 make_png(180, "apple-touch-icon.png")
 make_svg()
+
+# Sources for the iOS/Android app icons and splash screens (npm run native:assets).
+ASSETS = os.path.join(os.path.dirname(__file__), "..", "assets")
+os.makedirs(ASSETS, exist_ok=True)
+make_png(1024, "icon-only.png", ASSETS)  # opaque: the App Store rejects icons with transparency
+make_png(1024, "icon-foreground.png", ASSETS, background=False, coin_scale=0.8)  # Android adaptive safe zone
+make_png(1024, "icon-background.png", ASSETS, coin_scale=0)
+make_png(2732, "splash.png", ASSETS, coin_scale=0.35)
+make_png(2732, "splash-dark.png", ASSETS, coin_scale=0.35)

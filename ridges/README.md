@@ -167,6 +167,59 @@ the disk), `APP_URL`, and `TRUST_PROXY=1` behind a proxy. In production the serv
 without `JWT_SECRET` and rejects RevenueCat webhooks without `REVENUECAT_WEBHOOK_SECRET`. Rate
 limiting is in-memory, so run a single instance.
 
+## iPhone and Android apps (Capacitor)
+
+`ios/` and `android/` are Capacitor 8 projects that wrap the same app. Inside them the app loads from
+the phone, talks to the deployed server at `VITE_API_URL`, and sells Premium through **Apple in-app
+purchase / Google Play Billing** (RevenueCat's native SDK) instead of Stripe. Each store requires its
+own billing. All three platforms unlock the same `premium` entitlement for the same account, and
+the server hears about every purchase through the one RevenueCat webhook.
+
+One-time setup:
+
+1. Deploy the server first (above). The apps need its `https://` address.
+2. `cp .env.native.example .env.native` and fill in `VITE_API_URL`, the RevenueCat **Apple** and
+   **Google** public app keys (RevenueCat → Project settings → API keys, after adding the App Store
+   and Play Store apps there), and `VITE_SUPPORT_EMAIL`.
+3. Decide the app ID in `capacitor.config.ts` (`app.ridges.money`). **It's permanent after the first
+   upload**; if you own a domain, use its reverse form. Change it in `capacitor.config.ts`, in
+   `android/app/build.gradle` (`applicationId`), and in Xcode (Signing & Capabilities → Bundle Identifier).
+
+Each build:
+
+```bash
+cd ridges
+npm run native:build   # web build for the apps (dist-native/) + copy into ios/ and android/
+npm run ios            # opens Xcode (Mac only): pick your Team, then Product → Archive → upload
+npm run android        # opens Android Studio: Build → Generate Signed App Bundle → upload the .aab
+```
+
+Re-run `npm run native:build` after any app change. The store apps don't update themselves the
+way the website does: every change ships as a new store version, after bumping the version
+(Xcode: Version/Build; `android/app/build.gradle`: `versionName`/`versionCode`). Server
+and lesson-content changes reach the apps right away, since premium lessons come from the server.
+
+No Mac? A cloud build service such as Codemagic or Ionic Appflow can build and upload the iOS app.
+
+Icons and splash screens come from `assets/` (made by `python3 scripts/gen_icons.py`). After changing
+them run `npm run native:assets`.
+
+Store setup and review:
+
+- **App Store Connect:** create the app with the same bundle ID, an auto-renewing subscription group
+  with your plans, and the App Store Connect API / shared secret in RevenueCat. Put the same products
+  in a RevenueCat offering marked *current*.
+- **Google Play Console:** create the app, then the subscriptions, and link the Play service account
+  in RevenueCat. New personal developer accounts must run a closed test with 12+ testers for
+  14 days before production.
+- Privacy Policy and Terms are in the app at `/privacy` and `/terms`. Use
+  `https://<your address>/privacy` and `/terms` in both store listings. **Have both reviewed before launch.**
+- The paywall in the apps shows price, billing period, auto-renewal terms, Restore purchases,
+  and Terms/Privacy links, as Apple requires. Give App Review a demo account. An owner account
+  would show everything unlocked, so give them a plain account so they can see the paywall.
+- The iOS app is iPhone-only and portrait (no iPad screenshots needed) and declares no
+  non-exempt encryption.
+
 Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
 
 ## Content notes
