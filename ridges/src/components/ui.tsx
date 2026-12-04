@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { RiskLevel } from '../data/types'
+import { NumberInput } from './NumberInput'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-2xl border border-line bg-white p-4 shadow-sm ${className}`}>{children}</div>
@@ -27,7 +28,6 @@ export function NumberField({
   onChange,
   prefix,
   suffix,
-  step = 1,
   hint,
 }: {
   label: string
@@ -35,6 +35,7 @@ export function NumberField({
   onChange: (n: number) => void
   prefix?: string
   suffix?: string
+  /** Kept for callers; typing is free-form now, so it no longer changes anything. */
   step?: number
   hint?: string
 }) {
@@ -43,13 +44,11 @@ export function NumberField({
       <span className="text-sm font-medium text-ink">{label}</span>
       <div className="mt-1 flex items-center rounded-xl border border-line bg-white px-3 focus-within:border-emerald">
         {prefix && <span className="text-ink-soft">{prefix}</span>}
-        <input
-          type="number"
-          inputMode="decimal"
-          step={step}
+        <NumberInput
           className="w-full bg-transparent px-1 py-2.5 text-base outline-none"
-          value={Number.isFinite(value) ? value : ''}
-          onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))}
+          value={value}
+          onChange={onChange}
+          aria-label={label}
         />
         {suffix && <span className="whitespace-nowrap text-sm text-ink-soft">{suffix}</span>}
       </div>

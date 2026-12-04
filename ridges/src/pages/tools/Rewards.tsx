@@ -1,3 +1,4 @@
+import { NumberInput } from '../../components/NumberInput'
 import { useState } from 'react'
 import { Notice, Stat } from '../../components/ui'
 import { money } from '../../lib/format'
@@ -30,7 +31,7 @@ export default function Rewards() {
 
   const cell = 'w-full rounded-lg border border-line bg-white px-2 py-1.5 text-right tabular-nums outline-none focus:border-emerald'
   const num = (v: number, set: (n: number) => void) => (
-    <input type="number" inputMode="decimal" className={cell} value={v} onChange={(e) => set(Number(e.target.value) || 0)} />
+    <NumberInput className={cell} value={v} onChange={set} />
   )
 
   return (
