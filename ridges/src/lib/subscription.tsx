@@ -13,6 +13,8 @@ type SubscriptionContextValue = {
   configured: boolean
   offering: Offering | null
   managementUrl: string | null
+  /** Active premium entitlement that will auto-renew (so the customer will be charged again). */
+  willRenew: boolean
   purchasePackage: (pkg: Package) => Promise<void>
   refresh: () => Promise<void>
 }
@@ -24,6 +26,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [premium, setPremium] = useState(false)
   const [offering, setOffering] = useState<Offering | null>(null)
   const [managementUrl, setManagementUrl] = useState<string | null>(null)
+  const [willRenew, setWillRenew] = useState(false)
   const [loading, setLoading] = useState(false)
   const configured = Boolean(RC_API_KEY)
 
@@ -32,6 +35,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     try {
       const info = await Purchases.getSharedInstance().getCustomerInfo()
       setPremium(Boolean(info.entitlements.active[ENTITLEMENT_ID]))
+      setWillRenew(Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew))
       setManagementUrl(info.managementURL)
     } catch {
       // network hiccup — keep the last known status rather than locking the user out
@@ -42,6 +46,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     if (!configured || !user) {
       setPremium(false)
+      setWillRenew(false)
       setOffering(null)
       setManagementUrl(null)
       return
@@ -59,6 +64,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
         setOffering(offerings.current)
         setPremium(Boolean(info.entitlements.active[ENTITLEMENT_ID]))
+        setWillRenew(Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew))
         setManagementUrl(info.managementURL)
       } catch {
         // RevenueCat unreachable/misconfigured — free tier still works
@@ -74,12 +80,13 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const purchasePackage = useCallback(async (pkg: Package) => {
     const result = await Purchases.getSharedInstance().purchase({ rcPackage: pkg })
     setPremium(Boolean(result.customerInfo.entitlements.active[ENTITLEMENT_ID]))
+    setWillRenew(Boolean(result.customerInfo.entitlements.active[ENTITLEMENT_ID]?.willRenew))
     setManagementUrl(result.customerInfo.managementURL)
   }, [])
 
   return (
     <SubscriptionContext.Provider
-      value={{ premium: premium || DEV_PREMIUM, loading, configured, offering, managementUrl, purchasePackage, refresh }}
+      value={{ premium: premium || DEV_PREMIUM, willRenew, loading, configured, offering, managementUrl, purchasePackage, refresh }}
     >
       {children}
     </SubscriptionContext.Provider>

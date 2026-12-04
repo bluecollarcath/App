@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
-import { BookA, ChevronRight, LogOut, ShieldCheck, RotateCcw, Sparkles } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { BookA, ChevronRight, Cloud, CloudOff, LogOut, ShieldCheck, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
 import { Screen } from '../components/Screen'
-import { Card, Disclaimer, SectionLabel, Stat } from '../components/ui'
+import { Card, Disclaimer, Notice, SectionLabel, Stat } from '../components/ui'
 import { allLessons, modules } from '../data/modules'
 import { stages } from '../data/readiness'
 import { useProgress } from '../lib/progress'
@@ -9,7 +9,9 @@ import { useAuth } from '../lib/auth'
 import { useSubscription } from '../lib/subscription'
 
 export default function Me() {
-  const { lessons, readiness, reset } = useProgress()
+  const { lessons, readiness, reset, syncStatus } = useProgress()
+  const location = useLocation()
+  const justDeleted = Boolean((location.state as { deleted?: boolean } | null)?.deleted)
   const { user, logout } = useAuth()
   const { premium } = useSubscription()
   const records = Object.values(lessons)
@@ -18,7 +20,14 @@ export default function Me() {
   const modulesDone = modules.filter((m) => m.lessons.every((l) => lessons[l.id])).length
 
   return (
-    <Screen title="Me" subtitle="Your progress is saved on this device only.">
+    <Screen title="Me" subtitle={user ? undefined : 'Sign in to save your progress to your account.'}>
+      {justDeleted && (
+        <div className="mb-4">
+          <Notice tone="tip" title="Your account was deleted">
+            Your account and synced progress have been removed.
+          </Notice>
+        </div>
+      )}
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Lessons" value={`${records.length}/${allLessons.length}`} />
         <Stat label="Modules" value={`${modulesDone}/${modules.length}`} />
@@ -39,9 +48,22 @@ export default function Me() {
         </Card>
       </Link>
       {user && (
-        <button onClick={logout} className="mt-2 flex items-center gap-1.5 px-1 text-sm font-medium text-emerald">
-          <LogOut size={15} /> Sign out
-        </button>
+        <>
+          <div className="mt-2 flex items-center gap-1.5 px-1 text-xs text-ink-soft">
+            {syncStatus === 'offline' ? <CloudOff size={14} /> : <Cloud size={14} className="text-emerald" />}
+            {
+              {
+                local: 'Progress saved on this device',
+                syncing: 'Syncing progress…',
+                synced: 'Progress synced to your account',
+                offline: 'Offline — progress will sync when you reconnect',
+              }[syncStatus]
+            }
+          </div>
+          <button onClick={logout} className="mt-2 flex items-center gap-1.5 px-1 text-sm font-medium text-emerald">
+            <LogOut size={15} /> Sign out
+          </button>
+        </>
       )}
 
       <SectionLabel>Readiness</SectionLabel>
@@ -89,13 +111,20 @@ export default function Me() {
         </Link>
         <button
           onClick={() => {
-            if (confirm('Erase all lessons and your readiness result on this device?')) reset()
+            const where = user ? 'on every device signed in to your account' : 'on this device'
+            if (confirm(`Erase all lessons and your readiness result ${where}?`)) void reset()
           }}
           className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left text-risk"
         >
           <RotateCcw size={20} />
           <span className="font-medium">Reset progress</span>
         </button>
+        {user && (
+          <Link to="/account/delete" className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-risk">
+            <Trash2 size={20} />
+            <span className="font-medium">Delete account</span>
+          </Link>
+        )}
       </div>
       <Disclaimer />
     </Screen>

@@ -6,7 +6,8 @@ const RC_WEBHOOK_SECRET = process.env.REVENUECAT_WEBHOOK_SECRET
 const PREMIUM_ENTITLEMENT = process.env.REVENUECAT_ENTITLEMENT_ID ?? 'premium'
 
 export function verifyWebhookAuth(req: Request): boolean {
-  if (!RC_WEBHOOK_SECRET) return true // allow through in local dev if unset
+  // Unset secret: accept in local dev only, never in production.
+  if (!RC_WEBHOOK_SECRET) return process.env.NODE_ENV !== 'production'
   const header = req.headers.authorization
   return header === `Bearer ${RC_WEBHOOK_SECRET}`
 }
@@ -80,4 +81,42 @@ export function getLocalSubscription(userId: string) {
     .prepare('SELECT premium, expires_at as expiresAt FROM subscriptions WHERE user_id = ?')
     .get(userId) as { premium: number; expiresAt: string | null } | undefined
   return { premium: Boolean(row?.premium), expiresAt: row?.expiresAt ?? null }
+}
+
+/**
+ * True if RevenueCat reports a subscription that is still set to renew. Used to stop an account
+ * from being deleted while the customer would keep being billed. Returns null when it can't tell
+ * (no secret key configured, or RevenueCat unreachable).
+ */
+export async function hasRenewingSubscription(appUserId: string): Promise<boolean | null> {
+  if (!RC_SECRET_KEY) return null
+  try {
+    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, {
+      headers: { Authorization: `Bearer ${RC_SECRET_KEY}` },
+    })
+    if (res.status === 404) return false
+    if (!res.ok) return null
+    const data = (await res.json()) as {
+      subscriber: { subscriptions: Record<string, { expires_date: string | null; unsubscribe_detected_at: string | null }> }
+    }
+    const now = Date.now()
+    return Object.values(data.subscriber.subscriptions ?? {}).some(
+      (s) => !s.unsubscribe_detected_at && (!s.expires_date || Date.parse(s.expires_date) > now),
+    )
+  } catch {
+    return null
+  }
+}
+
+/** Removes the customer's record from RevenueCat (data deletion). Best effort. */
+export async function deleteRevenueCatCustomer(appUserId: string) {
+  if (!RC_SECRET_KEY) return
+  try {
+    await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${RC_SECRET_KEY}` },
+    })
+  } catch (err) {
+    console.error('RevenueCat customer deletion failed', err)
+  }
 }

@@ -26,8 +26,26 @@ paycheck." Every strategy is paired with the guardrails that keep it from breaki
   and Leverage Spread (gains *and* losses, break-even and wipe-out points).
 - **Glossary** of 45+ terms, daily "today's shift" insight, progress tracking.
 
-Learning progress is stored in `localStorage` on the device. Accounts and subscriptions use the
-small API in `server/`.
+Accounts, subscriptions and progress sync use the small API in `server/`.
+
+## Accounts
+
+- **Email + password accounts.** Passwords are bcrypt-hashed. Sign-in, sign-up and reset requests are
+  rate-limited.
+- **Password reset by email.** `POST /api/auth/forgot` emails a single-use link valid for 1 hour (only
+  a hash of the token is stored) and gives the same answer whether or not the email has an account.
+  Resetting signs out every other session.
+- **Account deletion** (Me → Delete account): requires the password and typing DELETE. Removes the
+  user, synced progress and reset tokens, and asks RevenueCat to delete the customer record. It's
+  blocked while a subscription is still set to renew, so nobody keeps getting billed for a deleted
+  account (checked in the app, and on the server when `REVENUECAT_SECRET_KEY` is set).
+- **Progress sync.** Progress is kept on the device (works signed out and offline) and, when signed
+  in, merged with the account's copy: lessons are combined keeping the best quiz score, and the newest
+  readiness result wins. Changes upload automatically. Signing out, or a session ending, clears that
+  account's progress from the device.
+
+Email is sent through [Resend](https://resend.com) when `RESEND_API_KEY` is set. Without it (local
+development) the email, including the reset link, is printed in the server console.
 
 ## Subscription model
 
@@ -69,7 +87,7 @@ notice where plans would be. For local testing only, `VITE_DEV_PREMIUM=true` unl
 # API (accounts + RevenueCat webhook)
 cd ridges/server
 npm install
-cp .env.example .env   # set JWT_SECRET at minimum
+cp .env.example .env   # JWT_SECRET; APP_URL + RESEND_API_KEY + MAIL_FROM for reset emails
 npm run dev            # http://localhost:8787
 
 # App
@@ -82,7 +100,10 @@ npm run lint
 
 Deploy `dist/` to a static host (Netlify, Vercel, Cloudflare Pages) with an SPA fallback to
 `index.html` and `/api/*` routed to the server, and deploy `server/` to any Node host (Render,
-Fly.io, Railway). On iPhone, open the site in Safari → Share → *Add to Home Screen*.
+Fly.io, Railway) with a persistent disk for the SQLite database. In production set `NODE_ENV=production`
+(the server then refuses to start without `JWT_SECRET` and rejects RevenueCat webhooks without
+`REVENUECAT_WEBHOOK_SECRET`), `APP_URL` to the app's public URL, and `TRUST_PROXY=1` behind a proxy.
+Rate limiting is in-memory, so it assumes a single server process. On iPhone, open the site in Safari → Share → *Add to Home Screen*.
 
 Regenerate icons with `python3 scripts/gen_icons.py` (needs Pillow).
 

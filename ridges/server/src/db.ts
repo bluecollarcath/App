@@ -7,6 +7,7 @@ const dbPath = process.env.DATABASE_PATH ?? path.join(__dirname, '..', 'data.sql
 
 export const db = new Database(dbPath)
 db.pragma('journal_mode = WAL')
+db.pragma('foreign_keys = ON')
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -23,4 +24,23 @@ db.exec(`
     expires_at TEXT,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS password_resets (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL,
+    used_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS progress (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `)
+
+// Migration: token_version lets a password reset (or account deletion) sign out every existing session.
+const userColumns = db.prepare('PRAGMA table_info(users)').all() as { name: string }[]
+if (!userColumns.some((c) => c.name === 'token_version')) {
+  db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0')
+}

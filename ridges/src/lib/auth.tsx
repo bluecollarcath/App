@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, setToken } from './api'
 
 export type User = { id: string; email: string }
@@ -9,51 +9,80 @@ type AuthContextValue = {
   signup: (email: string, password: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
   logout: () => void
+  requestPasswordReset: (email: string) => Promise<string>
+  resetPassword: (token: string, password: string) => Promise<void>
+  deleteAccount: (password: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(() => !getToken())
 
   useEffect(() => {
-    if (!getToken()) {
-      setReady(true)
-      return
-    }
+    if (!getToken()) return
     api<{ user: User }>('/me')
       .then(({ user }) => setUser(user))
       .catch(() => setToken(null))
       .finally(() => setReady(true))
   }, [])
 
-  async function signup(email: string, password: string) {
-    const { token, user } = await api<{ token: string; user: User }>('/auth/signup', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
+  const signIn = useCallback((token: string, user: User) => {
     setToken(token)
     setUser(user)
-  }
+  }, [])
 
-  async function login(email: string, password: string) {
-    const { token, user } = await api<{ token: string; user: User }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
-    setToken(token)
-    setUser(user)
-  }
+  const signup = useCallback(
+    async (email: string, password: string) => {
+      const r = await api<{ token: string; user: User }>('/auth/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+      signIn(r.token, r.user)
+    },
+    [signIn],
+  )
 
-  function logout() {
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const r = await api<{ token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+      signIn(r.token, r.user)
+    },
+    [signIn],
+  )
+
+  const logout = useCallback(() => {
     setToken(null)
     setUser(null)
-  }
+  }, [])
 
-  return <AuthContext.Provider value={{ user, ready, signup, login, logout }}>{children}</AuthContext.Provider>
+  const requestPasswordReset = useCallback(async (email: string) => {
+    const r = await api<{ message: string }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) })
+    return r.message
+  }, [])
+
+  const resetPassword = useCallback(
+    async (token: string, password: string) => {
+      const r = await api<{ token: string; user: User }>('/auth/reset', { method: 'POST', body: JSON.stringify({ token, password }) })
+      signIn(r.token, r.user)
+    },
+    [signIn],
+  )
+
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await api('/account', { method: 'DELETE', body: JSON.stringify({ password }) })
+      logout()
+    },
+    [logout],
+  )
+
+  return (
+    <AuthContext.Provider value={{ user, ready, signup, login, logout, requestPasswordReset, resetPassword, deleteAccount }}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used within AuthProvider')

@@ -1,67 +1,226 @@
 import 'dotenv/config'
-import express from 'express'
+import express, { type Request } from 'express'
 import cors from 'cors'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db.js'
 import { signToken, requireAuth, type AuthedRequest } from './auth.js'
-import { applyRevenueCatEvent, getLocalSubscription, verifyWebhookAuth } from './revenuecat.js'
+import {
+  applyRevenueCatEvent,
+  deleteRevenueCatCustomer,
+  getLocalSubscription,
+  hasRenewingSubscription,
+  verifyWebhookAuth,
+} from './revenuecat.js'
+import { rateLimited } from './rateLimit.js'
+import { sendMail } from './mailer.js'
+import { emptyProgress, mergeProgress, parseProgress, type Progress } from './progress.js'
 
 const app = express()
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY)
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '100kb' }))
 
 const PORT = process.env.PORT ?? 8787
+const APP_URL = (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, '')
+const RESET_TTL_MS = 60 * 60 * 1000 // 1 hour
+
+type UserRow = { id: string; email: string; passwordHash: string; tokenVersion: number }
+const findUserByEmail = db.prepare(
+  'SELECT id, email, password_hash AS passwordHash, token_version AS tokenVersion FROM users WHERE email = ?',
+)
+const findUserById = db.prepare(
+  'SELECT id, email, password_hash AS passwordHash, token_version AS tokenVersion FROM users WHERE id = ?',
+)
+
+const normEmail = (e: unknown) => (typeof e === 'string' ? e.trim().toLowerCase() : '')
+const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
+const ip = (req: Request) => req.ip ?? 'unknown'
+
+/** bcrypt only uses the first 72 bytes, so cap there rather than silently ignoring the rest. */
+function passwordProblem(password: unknown): string | null {
+  if (typeof password !== 'string' || password.length < 8) return 'Use a password of at least 8 characters.'
+  if (Buffer.byteLength(password) > 72) return 'Use a password of at most 72 characters.'
+  return null
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true })
 })
 
+// ───────────────────────────── Accounts
+
 app.post('/api/auth/signup', async (req, res) => {
-  const { email, password } = req.body ?? {}
-  if (typeof email !== 'string' || typeof password !== 'string' || password.length < 8) {
-    res.status(400).json({ error: 'Email and a password of at least 8 characters are required.' })
+  const email = normEmail(req.body?.email)
+  const problem = passwordProblem(req.body?.password)
+  if (!email.includes('@') || problem) {
+    res.status(400).json({ error: problem ?? 'Enter a valid email address.' })
     return
   }
-  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase())
-  if (existing) {
+  if (rateLimited(`signup:${ip(req)}`, 10, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many attempts. Please try again later.' })
+    return
+  }
+  if (findUserByEmail.get(email)) {
     res.status(409).json({ error: 'An account with that email already exists.' })
     return
   }
   const id = randomUUID()
-  const passwordHash = await bcrypt.hash(password, 10)
-  db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)').run(id, email.toLowerCase(), passwordHash)
-  res.status(201).json({ token: signToken(id), user: { id, email: email.toLowerCase() } })
+  const passwordHash = await bcrypt.hash(req.body.password, 10)
+  db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)').run(id, email, passwordHash)
+  res.status(201).json({ token: signToken(id, 0), user: { id, email } })
 })
 
 app.post('/api/auth/login', async (req, res) => {
-  const { email, password } = req.body ?? {}
-  if (typeof email !== 'string' || typeof password !== 'string') {
+  const email = normEmail(req.body?.email)
+  const password = req.body?.password
+  if (!email || typeof password !== 'string') {
     res.status(400).json({ error: 'Email and password are required.' })
     return
   }
-  const user = db
-    .prepare('SELECT id, email, password_hash as passwordHash FROM users WHERE email = ?')
-    .get(email.toLowerCase()) as { id: string; email: string; passwordHash: string } | undefined
+  if (rateLimited(`login:${ip(req)}:${email}`, 10, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many sign-in attempts. Please wait a few minutes or reset your password.' })
+    return
+  }
+  const user = findUserByEmail.get(email) as UserRow | undefined
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     res.status(401).json({ error: 'Invalid email or password.' })
     return
   }
-  res.json({ token: signToken(user.id), user: { id: user.id, email: user.email } })
+  res.json({ token: signToken(user.id, user.tokenVersion), user: { id: user.id, email: user.email } })
+})
+
+// Always answers the same way, so it can't be used to discover which emails have accounts.
+app.post('/api/auth/forgot', async (req, res) => {
+  const email = normEmail(req.body?.email)
+  const ok = { ok: true, message: 'If an account exists for that email, a reset link is on its way.' }
+  if (!email) {
+    res.status(400).json({ error: 'Enter your email address.' })
+    return
+  }
+  if (rateLimited(`forgot-ip:${ip(req)}`, 10, 15 * 60 * 1000) || rateLimited(`forgot:${email}`, 3, 60 * 60 * 1000)) {
+    res.json(ok)
+    return
+  }
+  const user = findUserByEmail.get(email) as UserRow | undefined
+  if (user) {
+    const token = randomBytes(32).toString('base64url')
+    db.prepare('DELETE FROM password_resets WHERE user_id = ? OR expires_at < ?').run(user.id, Date.now())
+    db.prepare('INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(
+      sha256(token),
+      user.id,
+      Date.now() + RESET_TTL_MS,
+    )
+    const link = `${APP_URL}/reset-password?token=${token}`
+    try {
+      await sendMail(
+        user.email,
+        'Reset your Ridges password',
+        `Someone asked to reset the password for your Ridges account.\n\nReset it here (the link works for 1 hour):\n${link}\n\nIf this wasn't you, you can ignore this email; your password won't change.`,
+        `<p>Someone asked to reset the password for your Ridges account.</p><p><a href="${link}">Reset your password</a> (the link works for 1 hour).</p><p>If this wasn't you, you can ignore this email; your password won't change.</p>`,
+      )
+    } catch (err) {
+      console.error(err)
+    }
+  }
+  res.json(ok)
+})
+
+app.post('/api/auth/reset', async (req, res) => {
+  const token = req.body?.token
+  const problem = passwordProblem(req.body?.password)
+  if (typeof token !== 'string' || !token) {
+    res.status(400).json({ error: 'This reset link is invalid.' })
+    return
+  }
+  if (problem) {
+    res.status(400).json({ error: problem })
+    return
+  }
+  if (rateLimited(`reset:${ip(req)}`, 20, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many attempts. Please try again later.' })
+    return
+  }
+  const row = db
+    .prepare('SELECT user_id AS userId, expires_at AS expiresAt, used_at AS usedAt FROM password_resets WHERE token_hash = ?')
+    .get(sha256(token)) as { userId: string; expiresAt: number; usedAt: number | null } | undefined
+  if (!row || row.usedAt || row.expiresAt < Date.now()) {
+    res.status(400).json({ error: 'This reset link has expired or was already used. Request a new one.' })
+    return
+  }
+  const passwordHash = await bcrypt.hash(req.body.password, 10)
+  db.transaction(() => {
+    // Bumping token_version signs out every other session.
+    db.prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?').run(passwordHash, row.userId)
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(row.userId)
+  })()
+  const user = findUserById.get(row.userId) as UserRow
+  res.json({ token: signToken(user.id, user.tokenVersion), user: { id: user.id, email: user.email } })
 })
 
 app.get('/api/me', requireAuth, (req: AuthedRequest, res) => {
   const user = db.prepare('SELECT id, email FROM users WHERE id = ?').get(req.userId)
-  if (!user) {
-    res.status(404).json({ error: 'User not found' })
-    return
-  }
   res.json({ user, subscription: getLocalSubscription(req.userId!) })
 })
 
-app.get('/api/subscription/status', requireAuth, (req: AuthedRequest, res) => {
-  res.json(getLocalSubscription(req.userId!))
+app.delete('/api/account', requireAuth, async (req: AuthedRequest, res) => {
+  const user = findUserById.get(req.userId) as UserRow
+  if (typeof req.body?.password !== 'string' || !(await bcrypt.compare(req.body.password, user.passwordHash))) {
+    res.status(401).json({ error: 'That password is incorrect.' })
+    return
+  }
+  if (await hasRenewingSubscription(user.id)) {
+    res.status(409).json({
+      error: 'You still have a subscription that will renew. Cancel it first so you aren’t charged again, then delete your account.',
+    })
+    return
+  }
+  db.transaction(() => {
+    db.prepare('DELETE FROM progress WHERE user_id = ?').run(user.id)
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(user.id)
+    db.prepare('DELETE FROM subscriptions WHERE user_id = ?').run(user.id)
+    db.prepare('DELETE FROM users WHERE id = ?').run(user.id)
+  })()
+  await deleteRevenueCatCustomer(user.id)
+  res.json({ deleted: true })
 })
+
+// ───────────────────────────── Progress sync
+
+const readProgress = (userId: string): Progress => {
+  const row = db.prepare('SELECT data FROM progress WHERE user_id = ?').get(userId) as { data: string } | undefined
+  return (row && parseProgress(JSON.parse(row.data))) || emptyProgress
+}
+const writeProgress = db.prepare(`
+  INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, datetime('now'))
+  ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
+`)
+
+app.get('/api/progress', requireAuth, (req: AuthedRequest, res) => {
+  res.json(readProgress(req.userId!))
+})
+
+// Merges the device's progress into the account's and returns the combined result.
+app.put('/api/progress', requireAuth, (req: AuthedRequest, res) => {
+  const incoming = parseProgress(req.body)
+  if (!incoming) {
+    res.status(400).json({ error: 'Invalid progress data' })
+    return
+  }
+  const merged = db.transaction(() => {
+    const m = mergeProgress(readProgress(req.userId!), incoming)
+    writeProgress.run(req.userId, JSON.stringify(m))
+    return m
+  })()
+  res.json(merged)
+})
+
+app.delete('/api/progress', requireAuth, (req: AuthedRequest, res) => {
+  db.prepare('DELETE FROM progress WHERE user_id = ?').run(req.userId)
+  res.json(emptyProgress)
+})
+
+// ───────────────────────────── RevenueCat
 
 // RevenueCat calls this after every entitlement change (purchase, renewal,
 // cancellation, expiration...). Configure the same URL + secret in the
@@ -76,7 +235,8 @@ app.post('/api/revenuecat/webhook', (req, res) => {
     res.status(400).json({ error: 'Malformed webhook payload' })
     return
   }
-  applyRevenueCatEvent(event)
+  // Ignore events for accounts that no longer exist (e.g. deleted).
+  if (findUserById.get(event.app_user_id)) applyRevenueCatEvent(event)
   res.status(200).json({ received: true })
 })
 

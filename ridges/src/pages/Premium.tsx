@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { CheckCircle2, ShieldCheck } from 'lucide-react'
 import type { Package } from '@revenuecat/purchases-js'
 import { Screen } from '../components/Screen'
@@ -142,7 +143,7 @@ export function AuthForms() {
   const input = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none focus:border-emerald'
   return (
     <div>
-      <p className="mb-3 text-sm text-ink-soft">Create an account so your subscription works on every device.</p>
+      <p className="mb-3 text-sm text-ink-soft">Create an account so your subscription and progress follow you to every device.</p>
       <div className="mb-3 flex rounded-xl bg-paper-dim p-1 text-sm font-medium">
         {(['signup', 'login'] as const).map((m) => (
           <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-lg py-2 ${mode === m ? 'bg-white shadow-sm' : 'text-ink-soft'}`}>
@@ -161,6 +162,7 @@ export function AuthForms() {
             type="password"
             required
             minLength={8}
+            maxLength={72}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -171,6 +173,11 @@ export function AuthForms() {
         <button type="submit" disabled={busy} className="w-full rounded-xl bg-emerald py-3 font-semibold text-white disabled:opacity-60">
           {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
         </button>
+        {mode === 'login' && (
+          <Link to="/forgot-password" className="block text-center text-sm font-medium text-emerald">
+            Forgot your password?
+          </Link>
+        )}
       </form>
     </div>
   )
