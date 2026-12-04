@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Iowan Old Style", "Georgia", "Times New Roman", serif;
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --color-paper: #f6f5f0;
+  --color-paper-dim: #ecebe3;
+  --color-ink: #10201b;
+  --color-ink-soft: #55635e;
+  --color-emerald: #0b5d46;
+  --color-emerald-dark: #063a2c;
+  --color-emerald-light: #d9ece4;
+  --color-gold: #b88a2a;
+  --color-gold-light: #e7c873;
+  --color-gold-pale: #f7efd6;
+  --color-risk: #b42318;
+  --color-risk-pale: #fbe9e7;
+  --color-line: #dfddd2;
+}
+
+:root { color-scheme: light; }
+
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  min-height: 100svh;
+}
+
+#root { min-height: 100svh; display: flex; flex-direction: column; }
+
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
