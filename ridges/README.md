@@ -16,10 +16,10 @@ paycheck." Every strategy is paired with the guardrails that keep it from breaki
   3. *Leverage Ready* (0% offers, real estate, borrowing against assets)
 
   Lessons and tools are tagged by stage, so people learn ahead but are told when to *act*.
-- **23 lessons in 7 modules**, each with "typical way vs wealthy way" contrasts, worked math,
+- **24 lessons in 7 modules**, each with "typical way vs wealthy way" contrasts, worked math,
   risk callouts, a takeaway, and a quiz:
   - The Money Mindset Shift · Usury: When Borrowing Becomes a Trap · Credit Cards as a Tool · Credit Score Engineering ·
-    OPM: Other People's Money · Play the Tax Game · Leverage Without Getting Wrecked
+    OPM: Other People's Money · Play the Tax Game (incl. building generational wealth) · Leverage Without Getting Wrecked
 - **7 calculators**: Debt Payoff (minimum-payment trap), True APR (turns payday/title/app “fees”
   into an APR, with rollovers), Credit Utilization Planner (incl. AZEO),
   Float Calculator, Rewards Optimizer, 0% APR / Balance Transfer Planner (incl. after-tax arbitrage),
@@ -33,7 +33,7 @@ small API in `server/`.
 
 | Free (no account needed) | Ridges Premium |
 | --- | --- |
-| Readiness check | Every remaining lesson (credit cards, credit score, OPM, real estate, taxes) |
+| Readiness check | Every remaining lesson (credit cards, credit score, OPM, real estate, taxes, generational wealth) |
 | *Mindset*, *Usury* and *Guardrails* modules in full | Float Calculator, Rewards Optimizer, 0% APR Planner, Leverage Spread |
 | First lesson of every module | |
 | Debt Payoff, True APR, Utilization Planner, glossary | |

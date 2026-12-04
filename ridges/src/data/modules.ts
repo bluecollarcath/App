@@ -1,5 +1,6 @@
 import type { Module } from './types'
 import { usuryModule } from './usury'
+import { generationalWealthLesson } from './generational'
 
 export const modules: Module[] = [
   // ───────────────────────────────────────────── 1. MINDSET
@@ -721,7 +722,7 @@ export const modules: Module[] = [
   {
     id: 'taxes',
     title: 'Play the Tax Game',
-    tagline: 'The tax code is a list of incentives. The wealthy read it as a menu.',
+    tagline: 'The tax code is a list of incentives. The wealthy read it as a menu — and use it to pass wealth down.',
     risk: 'low',
     stage: 1,
     lessons: [
@@ -859,6 +860,7 @@ export const modules: Module[] = [
           },
         ],
       },
+      generationalWealthLesson,
     ],
   },
 

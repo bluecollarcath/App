@@ -39,4 +39,10 @@ export const glossary: { term: string; def: string }[] = [
   { term: "Rollover", def: "Paying a fee to extend a short-term loan instead of repaying it. How payday loans turn into long-term debt." },
   { term: "Title loan", def: "A short-term loan secured by your car title. Fees often equal about 300% APR, and you can lose the car." },
   { term: "Usury", def: "Charging unfair or illegal interest — lending structured to profit from the borrower staying stuck. Many states cap interest rates by law." },
+  { term: "Beneficiary designation", def: "The named heir on a retirement account, insurance policy or TOD/POD account. It overrides your will." },
+  { term: "Generational wealth", def: "Assets and know-how that pass from one generation to the next, giving heirs a head start." },
+  { term: "Revocable living trust", def: "A legal arrangement that holds your assets during life and passes them to heirs without probate. Can be changed any time; doesn’t by itself reduce taxes." },
+  { term: "Probate", def: "The court process of settling a will and distributing an estate. Can be slow, costly and public." },
+  { term: "529 plan", def: "A tax-advantaged account for education costs. Some unused money can later roll into the beneficiary’s Roth IRA." },
+  { term: "Custodial account", def: "An account (UTMA/UGMA, or a custodial IRA) an adult manages for a minor until the child reaches adulthood." },
 ]

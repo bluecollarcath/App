@@ -8,6 +8,8 @@ export function BlockView({ block }: { block: Block }) {
   switch (block.kind) {
     case 'p':
       return <p className="leading-relaxed text-ink">{block.text}</p>
+    case 'h':
+      return <h3 className="pt-2 font-serif text-lg font-semibold text-emerald-dark">{block.text}</h3>
     case 'list':
       return (
         <ul className="space-y-2">

@@ -1,5 +1,6 @@
 export type Block =
   | { kind: 'p'; text: string }
+  | { kind: 'h'; text: string }
   | { kind: 'list'; items: string[] }
   | { kind: 'steps'; items: string[] }
   | { kind: 'compare'; typical: string; wealthy: string }
