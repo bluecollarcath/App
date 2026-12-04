@@ -1,0 +1,177 @@
+import { useState, type FormEvent } from 'react'
+import { CheckCircle2, ShieldCheck } from 'lucide-react'
+import type { Package } from '@revenuecat/purchases-js'
+import { Screen } from '../components/Screen'
+import { Card, Notice } from '../components/ui'
+import { useAuth } from '../lib/auth'
+import { useSubscription } from '../lib/subscription'
+import { ApiError } from '../lib/api'
+import { allLessons } from '../data/modules'
+import { tools } from '../data/tools'
+import { isLessonFree } from '../lib/access'
+
+const premiumLessons = allLessons.filter((l) => !isLessonFree(l.id)).length
+const premiumTools = tools.filter((t) => !t.free).length
+
+const benefits = [
+  `${premiumLessons} more lessons: the float, rewards, credit-score engineering, OPM, real estate, and tax strategy`,
+  `${premiumTools} advanced calculators: Float, Rewards Optimizer, 0% APR Planner, Leverage Spread`,
+]
+
+export default function Premium() {
+  const { user, ready } = useAuth()
+  const { premium } = useSubscription()
+  return (
+    <Screen title="Ridges Premium" subtitle="The full playbook for using money like the wealthy." back="/me">
+      {premium ? (
+        <Active />
+      ) : (
+        <>
+          <ul className="mb-5 space-y-2">
+            {benefits.map((b) => (
+              <li key={b} className="flex gap-2 text-sm leading-relaxed">
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald" /> {b}
+              </li>
+            ))}
+          </ul>
+          <Notice tone="tip" title="Always free">
+            The readiness check, the Mindset and Guardrails modules, the first lesson of every module, the glossary,
+            and the Debt Payoff and Utilization tools stay free — nobody should have to pay to get out of debt.
+          </Notice>
+          <div className="mt-5">{!ready ? <p className="text-sm text-ink-soft">Loading…</p> : user ? <Plans /> : <AuthForms />}</div>
+        </>
+      )}
+    </Screen>
+  )
+}
+
+function Active() {
+  const { managementUrl } = useSubscription()
+  return (
+    <Card className="border-emerald/40 bg-emerald-light/50">
+      <div className="flex items-center gap-3">
+        <ShieldCheck size={26} className="text-emerald" />
+        <div>
+          <div className="font-semibold">Premium is active</div>
+          <div className="text-sm text-ink-soft">Every lesson and calculator is unlocked.</div>
+        </div>
+      </div>
+      {managementUrl && (
+        <a href={managementUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-emerald">
+          Manage or cancel subscription
+        </a>
+      )}
+    </Card>
+  )
+}
+
+function Plans() {
+  const { offering, purchasePackage, configured, loading } = useSubscription()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function buy(pkg: Package) {
+    setError(null)
+    setBusy(true)
+    try {
+      await purchasePackage(pkg)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The purchase could not be completed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!configured)
+    return (
+      <Notice tone="example" title="Subscriptions aren’t configured yet">
+        Set VITE_REVENUECAT_API_KEY to your RevenueCat Web Billing public key to enable purchases.
+      </Notice>
+    )
+  if (loading) return <p className="text-sm text-ink-soft">Loading plans…</p>
+  if (!offering?.availablePackages.length) return <p className="text-sm text-ink-soft">No plans are available right now — please check back soon.</p>
+
+  return (
+    <div className="space-y-2">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Choose a plan</h2>
+      {offering.availablePackages.map((pkg) => {
+        const p = pkg.webBillingProduct
+        return (
+          <button
+            key={pkg.identifier}
+            onClick={() => buy(pkg)}
+            disabled={busy}
+            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-left active:scale-[0.99] disabled:opacity-60"
+          >
+            <div>
+              <div className="font-semibold">{p.title}</div>
+              {p.description && <div className="text-xs text-ink-soft">{p.description}</div>}
+            </div>
+            <span className="shrink-0 font-semibold text-emerald">{p.price.formattedPrice}</span>
+          </button>
+        )
+      })}
+      {error && <p className="text-sm text-risk">{error}</p>}
+      <p className="pt-1 text-center text-xs text-ink-soft">Renews automatically. Cancel any time.</p>
+    </div>
+  )
+}
+
+export function AuthForms() {
+  const { login, signup } = useAuth()
+  const [mode, setMode] = useState<'signup' | 'login'>('signup')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      if (mode === 'login') await login(email, password)
+      else await signup(email, password)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const input = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none focus:border-emerald'
+  return (
+    <div>
+      <p className="mb-3 text-sm text-ink-soft">Create an account so your subscription works on every device.</p>
+      <div className="mb-3 flex rounded-xl bg-paper-dim p-1 text-sm font-medium">
+        {(['signup', 'login'] as const).map((m) => (
+          <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-lg py-2 ${mode === m ? 'bg-white shadow-sm' : 'text-ink-soft'}`}>
+            {m === 'signup' ? 'Create account' : 'Sign in'}
+          </button>
+        ))}
+      </div>
+      <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-white p-4">
+        <label className="block text-sm font-medium">
+          Email
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+        </label>
+        <label className="block text-sm font-medium">
+          Password
+          <input
+            type="password"
+            required
+            minLength={8}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={input}
+          />
+        </label>
+        {error && <p className="text-sm text-risk">{error}</p>}
+        <button type="submit" disabled={busy} className="w-full rounded-xl bg-emerald py-3 font-semibold text-white disabled:opacity-60">
+          {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
+        </button>
+      </form>
+    </div>
+  )
+}
