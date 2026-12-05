@@ -10,8 +10,10 @@ const PREMIUM_ENTITLEMENT = PREMIUM_ENTITLEMENTS[0]
 export function verifyWebhookAuth(req: Request): boolean {
   // Unset secret: accept in local dev only, never in production.
   if (!RC_WEBHOOK_SECRET) return process.env.NODE_ENV !== 'production'
-  const header = req.headers.authorization
-  return header === `Bearer ${RC_WEBHOOK_SECRET}`
+  // RevenueCat sends the dashboard's Authorization value as-is; accept it with or without "Bearer ".
+  const header = (req.headers.authorization ?? '').trim()
+  const token = header.replace(/^Bearer\s+/i, '')
+  return token === RC_WEBHOOK_SECRET.trim()
 }
 
 type RevenueCatEvent = {
