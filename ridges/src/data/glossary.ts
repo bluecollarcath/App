@@ -1,4 +1,9 @@
 export const glossary: { term: string; def: string }[] = [
+  { term: 'Arbitrage', def: 'Profiting from the gap between two rates for the same thing — e.g. borrowing at 0% on a card while your cash earns interest in savings. Only works when the borrowed money truly costs 0%.' },
+  { term: 'Intro APR', def: 'A temporary low rate (often 0%) on a new card’s purchases or balance transfers, usually for 12–21 months. Whatever is left when it ends gets the regular APR.' },
+  { term: 'Penalty APR', def: 'A higher interest rate a card can charge after a payment 60+ days late. It can also end a 0% promo.' },
+  { term: 'CD', def: 'Certificate of Deposit — a bank deposit that locks a rate until a set date, with a penalty for withdrawing early. FDIC/NCUA-insured.' },
+  { term: 'T-bill', def: 'Treasury bill — a short-term loan to the U.S. government (4 weeks to 1 year). Its interest is exempt from state and local income tax.' },
   { term: 'APR', def: 'Annual Percentage Rate — the yearly price of borrowing. Credit card interest is usually charged daily based on APR ÷ 365.' },
   { term: 'APY', def: 'Annual Percentage Yield — what a savings account or investment earns in a year, including compounding.' },
   { term: 'AZEO', def: '“All Zero Except One.” Paying every card to $0 before its statement closes except one that reports a small balance. Used to maximize your score before a big application.' },

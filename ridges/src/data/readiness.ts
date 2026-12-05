@@ -25,8 +25,8 @@ export const stages: Record<Stage, { name: string; headline: string; body: strin
   2: {
     name: 'Card Optimizer',
     headline: 'You’re ready to make credit cards pay you.',
-    body: 'Use cards for float and rewards, engineer your credit score, and capture tax-advantaged free money. Hold off on investment debt until your cushion is 3–6 months and income is steady.',
-    focus: ['credit-cards', 'credit-score', 'taxes', 'generational'],
+    body: 'Use cards for float, rewards and 0% arbitrage, engineer your credit score, and capture tax-advantaged free money. Hold off on investment debt until your cushion is 3–6 months and income is steady.',
+    focus: ['credit-cards', 'arbitrage', 'credit-score', 'taxes', 'generational'],
   },
   3: {
     name: 'Leverage Ready',

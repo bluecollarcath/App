@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { minimumPayment, simulatePayoff } from './finance'
-import { headStart, inTodaysDollars, leverage, trueApr } from './calculators'
+import { floatEdge, headStart, inTodaysDollars, leverage, trueApr, zeroArbitrage } from './calculators'
 
 describe('“The traps that eat people alive”: $5,000 at 24% APR', () => {
   it('minimum payments take ~19 years and ~$13,900', () => {
@@ -53,4 +53,31 @@ describe('“Head-start accounts”: $100/month from birth at 7%', () => {
   it('≈ $1.1 million at 65', () => expect(Math.round(v[65] / 100_000)).toBe(11))
   it('≈ $168,000 in today’s dollars at 3% inflation', () =>
     expect(Math.round(inTodaysDollars(v[65], 65, 3) / 1_000)).toBe(168))
+})
+
+describe('“The paycheck-to-HYSA system”: $3,000/month on a 2% card, 4% savings', () => {
+  const r = floatEdge({ monthlySpend: 3_000, cycleDays: 30, graceDays: 25, apyPct: 4, rewardsPct: 2 })
+  it('floats ~40 days on average', () => expect(r.avgFloatDays).toBe(40))
+  it('≈ $3,945 extra in savings', () => expect(Math.round(r.avgFloatBalance)).toBe(3_945))
+  it('≈ $158/yr float interest', () => expect(Math.round(r.interest)).toBe(158))
+  it('$720/yr rewards', () => expect(r.rewards).toBe(720))
+  it('≈ $1,000/yr total with a $3,000 checking balance moved to savings ($120)', () => {
+    const total = r.interest + r.rewards + 3_000 * 0.04
+    expect(Math.abs(total - 1_000)).toBeLessThan(5)
+  })
+})
+
+describe('“Credit card arbitrage”', () => {
+  it('$1,000/month for 15 months at 0%, cash at 4% ≈ $400, ≈ $312 after 22% tax', () => {
+    let interest = 0
+    for (let m = 1; m <= 15; m++) interest += 1_000 * m * (0.04 / 12)
+    expect(Math.round(interest)).toBe(400)
+    expect(Math.round(interest * 0.78)).toBe(312)
+  })
+  it('$10,000 balance transfer, 15 months, 3% fee: ≈ $500 interest, ≈ $90 left', () => {
+    const r = zeroArbitrage({ amount: 10_000, promoMonths: 15, feePct: 3, apyPct: 4, taxPct: 22 })
+    expect(Math.round(r.lump)).toBe(500)
+    expect(Math.round(r.lump * 0.78)).toBe(390)
+    expect(Math.round(r.netLump)).toBe(90)
+  })
 })

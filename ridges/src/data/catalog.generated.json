@@ -595,6 +595,127 @@
     ]
   },
   {
+    "id": "arbitrage",
+    "title": "Arbitrage: Make the Spread Work for You",
+    "tagline": "Borrow at 0%, earn interest on your own cash, and keep the difference — without ever paying a cent of interest.",
+    "risk": "low",
+    "stage": 2,
+    "lessons": [
+      {
+        "id": "arbitrage-basics",
+        "title": "Arbitrage: getting paid on the spread",
+        "minutes": 5,
+        "summary": "Banks borrow from you at one rate and lend at a higher one. Here’s how to do the same thing, on a small and safe scale.",
+        "free": true,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Arbitrage means profiting from the gap between two prices for the same thing. With money, the “thing” is the use of a dollar for a period of time. If you can borrow a dollar at 0% and park it somewhere paying 4%, the 4% is yours."
+          }
+        ],
+        "body": {
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "Arbitrage means profiting from the gap between two prices for the same thing. With money, the “thing” is the use of a dollar for a period of time. If you can borrow a dollar at 0% and park it somewhere paying 4%, the 4% is yours."
+            },
+            {
+              "kind": "p",
+              "text": "That is exactly how banks make money. They pay you a little on your deposits and lend the same dollars out at much more. The wealthy run the same play constantly: they keep their own cash earning while using someone else’s money to pay the bills."
+            },
+            {
+              "kind": "h",
+              "text": "Where regular people can find 0% money"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "The grace period: every purchase on a credit card is a 0% loan until the due date, as long as you pay the full statement balance.",
+                "Intro 0% APR offers: many new cards charge 0% on purchases (and sometimes balance transfers) for 12–21 months."
+              ]
+            },
+            {
+              "kind": "h",
+              "text": "Where your cash can earn in the meantime"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "High-yield savings account (HYSA): FDIC- or NCUA-insured, withdraw any time, rate can change.",
+                "Money market accounts and funds: similar idea, slightly different rules.",
+                "CDs and Treasury bills: lock a rate until a set date. T-bill interest is free of state and local income tax."
+              ]
+            },
+            {
+              "kind": "compare",
+              "typical": "Paycheck lands in a checking account paying nothing. Bills come out of it the day they arrive. The bank earns on that money; they don’t.",
+              "wealthy": "Cash sits where it earns interest until the last possible moment. Bills are paid with 0% money first, then settled in full from savings on the due date."
+            },
+            {
+              "kind": "callout",
+              "tone": "risk",
+              "title": "The one rule that makes it arbitrage",
+              "text": "The money you borrow must cost 0%. Card debt at 20–30% and savings at 4% is the reverse: a guaranteed loss of 16–26% a year. If you carry any balance today, paying it off IS your best “investment” — come back to this module after."
+            }
+          ],
+          "takeaway": "Arbitrage = borrow at 0%, earn on your own cash, pay back in full on time. Any interest charged and it stops being arbitrage.",
+          "quiz": [
+            {
+              "q": "You carry $3,000 on a card at 24% and have $3,000 in a 4% savings account. What’s the best move?",
+              "options": [
+                "Keep both — the savings is earning interest",
+                "Pay off the card with the savings",
+                "Open a second savings account",
+                "Pay only the minimum to keep cash available"
+              ],
+              "answer": 1,
+              "explain": "You’re paying 24% to earn 4% — losing about $600 a year. Paying it off is a guaranteed 24% return. (Keep a small cushion if that $3,000 is your only emergency money.)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "paycheck-hysa",
+        "title": "The paycheck-to-HYSA system",
+        "minutes": 7,
+        "summary": "Send your paycheck straight to high-yield savings, run your spending through cards, and pay the cards in full from savings on the due date.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Most people’s money takes a detour through a checking account that pays close to nothing. This system cuts out the detour: your pay goes straight to where it earns, and it leaves only when a bill is actually due."
+          }
+        ]
+      },
+      {
+        "id": "zero-apr-arbitrage",
+        "title": "Credit card arbitrage: 0% intro APR into savings",
+        "minutes": 7,
+        "summary": "Use a card’s 0% intro period as a free loan, keep the cash earning, and pay it off before the promo ends.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Some cards charge 0% on new purchases for 12–21 months. Instead of paying those purchases off each month, you can pay just the minimum, keep the rest of the money in savings or T-bills, and pay the whole balance off before the promo ends. The interest your cash earns in the meantime is the profit."
+          }
+        ]
+      },
+      {
+        "id": "arbitrage-system",
+        "title": "Running it like a business: 10 minutes a month",
+        "minutes": 5,
+        "summary": "The setup, the monthly check-in, and the red lines that tell you to stop.",
+        "free": false,
+        "preview": [
+          {
+            "kind": "p",
+            "text": "Arbitrage is boring on purpose. The money is made by a system that runs on autopilot and a short monthly check-in — not by watching rates every day."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "credit-score",
     "title": "Credit Score Engineering",
     "tagline": "Your score is the price tag on every dollar you’ll ever borrow. Learn to move it.",

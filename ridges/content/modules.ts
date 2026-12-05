@@ -5,6 +5,7 @@
 import type { Module } from './types'
 import { usuryModule } from './usury'
 import { generationalModule } from './generational'
+import { arbitrageModule } from './arbitrage'
 
 export const modules: Module[] = [
   // ───────────────────────────────────────────── 1. MINDSET
@@ -382,6 +383,8 @@ export const modules: Module[] = [
       },
     ],
   },
+
+  arbitrageModule,
 
   // ───────────────────────────────────────────── 3. CREDIT SCORE
   {
