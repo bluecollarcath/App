@@ -26,12 +26,17 @@ type SubscriptionContextValue = {
   premium: boolean
   loading: boolean
   configured: boolean
+  /** Why billing couldn't start (plans/status unavailable), shown on the Premium page. */
+  startError: string | null
+  /** True when the web key is a RevenueCat sandbox key (test card purchases). */
+  sandbox: boolean
   plans: Plan[]
   managementUrl: string | null
   /** Active premium entitlement that will auto-renew (so the customer will be charged again). */
   willRenew: boolean
   /** Resolves false if the customer cancelled. */
-  purchase: (planId: string) => Promise<boolean>
+  /** 'cancelled' if the buyer backed out; 'not-entitled' if payment succeeded but the premium entitlement isn't active. */
+  purchase: (planId: string) => Promise<'ok' | 'cancelled' | 'not-entitled'>
   restore: () => Promise<boolean>
   manage: () => Promise<void>
   refresh: () => Promise<void>
@@ -45,6 +50,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>(NONE)
   const [plans, setPlans] = useState<Plan[]>([])
   const [loading, setLoading] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
   const billing = useRef<Billing | null>(null)
   const configured = Boolean(API_KEY)
 
@@ -56,6 +62,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       return
     }
     setLoading(true)
+    setStartError(null)
     ;(async () => {
       try {
         billing.current ??= await loadBilling()
@@ -63,8 +70,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
         setPlans(result.plans)
         setStatus(result.status)
-      } catch {
-        // RevenueCat unreachable/misconfigured — free tier still works
+      } catch (err) {
+        // RevenueCat unreachable/misconfigured — free tier still works, but say why on the Premium page.
+        if (!cancelled) setStartError(err instanceof Error && err.message ? err.message : 'Billing could not start.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -86,8 +94,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const purchase = useCallback(async (planId: string) => {
     if (!billing.current) throw new Error('Purchases are still loading. Please try again.')
     const result = await billing.current.purchase(planId)
-    if (result) setStatus(result)
-    return result !== null
+    if (!result) return 'cancelled' as const
+    setStatus(result)
+    return result.premium ? ('ok' as const) : ('not-entitled' as const)
   }, [])
 
   const restore = useCallback(async () => {
@@ -109,6 +118,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         managementUrl: status.managementUrl,
         loading,
         configured,
+        startError,
+        sandbox: Boolean(API_KEY?.startsWith('rcb_sb_')),
         plans,
         purchase,
         restore,

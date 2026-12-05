@@ -75,7 +75,8 @@ function Active() {
 }
 
 function Plans() {
-  const { plans, purchase, restore, configured, loading } = useSubscription()
+  const { plans, purchase, restore, configured, loading, startError, sandbox } = useSubscription()
+  const { user } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -92,7 +93,14 @@ function Plans() {
       setBusy(false)
     }
   }
-  const buy = (planId: string) => run(async () => void (await purchase(planId)), 'The purchase could not be completed.')
+  const buy = (planId: string) =>
+    run(async () => {
+      const result = await purchase(planId)
+      if (result === 'not-entitled')
+        setError(
+          'Your payment went through, but Premium wasn’t switched on for it. Please contact support and we’ll fix it right away.',
+        )
+    }, 'The purchase could not be completed.')
   const restorePurchases = () =>
     run(async () => {
       if (!(await restore())) setNote(`No active subscription was found for this ${storeName ? `${storeName} account` : 'account'}.`)
@@ -134,6 +142,7 @@ function Plans() {
       ) : (
         <p className="text-sm text-ink-soft">No plans are available right now — please check back soon.</p>
       )}
+      {startError && <p className="text-sm text-risk">Billing error: {startError}</p>}
       {error && <p className="text-sm text-risk">{error}</p>}
       {note && <p className="text-sm text-ink-soft">{note}</p>}
       <p className="pt-1 text-center text-xs leading-relaxed text-ink-soft">
@@ -150,6 +159,11 @@ function Plans() {
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>
       </div>
+      {sandbox && (
+        <p className="pt-1 text-center text-[11px] text-ink-soft">
+          Test mode: use card 4242 4242 4242 4242. Customer ID: {user?.id}
+        </p>
+      )}
     </div>
   )
 }
