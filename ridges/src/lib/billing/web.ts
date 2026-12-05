@@ -1,12 +1,12 @@
 import { ErrorCode, Purchases, PurchasesError, type CustomerInfo, type Package } from '@revenuecat/purchases-js'
-import { ENTITLEMENT_ID, describePeriod, type Billing, type Status } from './types'
+import { activePremium, describePeriod, type Billing, type Status } from './types'
 
 /** RevenueCat Web Billing (Stripe) for the website and home-screen installs. */
 export function webBilling(apiKey: string): Billing {
   let packages: Package[] = []
   const toStatus = (info: CustomerInfo): Status => ({
-    premium: Boolean(info.entitlements.active[ENTITLEMENT_ID]),
-    willRenew: Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew),
+    premium: Boolean(activePremium(info.entitlements.active)),
+    willRenew: Boolean(activePremium(info.entitlements.active)?.willRenew),
     managementUrl: info.managementURL,
   })
   const instance = () => Purchases.getSharedInstance()

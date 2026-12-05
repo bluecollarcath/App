@@ -26,7 +26,14 @@ export interface Billing {
   manage(managementUrl: string | null): Promise<void>
 }
 
-export const ENTITLEMENT_ID = 'premium'
+/** RevenueCat entitlement(s) that unlock Premium. The dashboard uses `ridges_premium`; `premium` is kept for safety. */
+export const ENTITLEMENT_IDS = ['ridges_premium', 'premium']
+
+/** The active Premium entitlement in a RevenueCat `entitlements.active` map, if any. */
+export function activePremium<T>(active: Record<string, T>): T | undefined {
+  for (const id of ENTITLEMENT_IDS) if (active[id]) return active[id]
+  return undefined
+}
 
 /** ISO-8601 period (P1M, P1Y, P1W, P3M) to "per month" etc. */
 export function describePeriod(iso: string | null | undefined): string | undefined {

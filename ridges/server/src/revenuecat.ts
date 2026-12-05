@@ -3,7 +3,9 @@ import { db } from './db.js'
 
 const RC_SECRET_KEY = process.env.REVENUECAT_SECRET_KEY
 const RC_WEBHOOK_SECRET = process.env.REVENUECAT_WEBHOOK_SECRET
-const PREMIUM_ENTITLEMENT = process.env.REVENUECAT_ENTITLEMENT_ID ?? 'premium'
+// The dashboard's entitlement is `ridges_premium`; the env value and `premium` are also accepted.
+const PREMIUM_ENTITLEMENTS = [...new Set([process.env.REVENUECAT_ENTITLEMENT_ID, 'ridges_premium', 'premium'].filter(Boolean))] as string[]
+const PREMIUM_ENTITLEMENT = PREMIUM_ENTITLEMENTS[0]
 
 export function verifyWebhookAuth(req: Request): boolean {
   // Unset secret: accept in local dev only, never in production.
@@ -40,7 +42,7 @@ const upsertSubscription = db.prepare(`
 `)
 
 export function applyRevenueCatEvent(event: RevenueCatEvent) {
-  const hasPremiumEntitlement = !event.entitlement_ids || event.entitlement_ids.includes(PREMIUM_ENTITLEMENT)
+  const hasPremiumEntitlement = !event.entitlement_ids || event.entitlement_ids.some((id) => PREMIUM_ENTITLEMENTS.includes(id))
   if (!hasPremiumEntitlement) return
 
   if (ACTIVATING_EVENTS.has(event.type)) {
@@ -70,7 +72,7 @@ export async function fetchSubscriberFromRevenueCat(appUserId: string) {
   const data = (await res.json()) as {
     subscriber: { entitlements: Record<string, { expires_date: string | null }> }
   }
-  const entitlement = data.subscriber.entitlements[PREMIUM_ENTITLEMENT]
+  const entitlement = PREMIUM_ENTITLEMENTS.map((id) => data.subscriber.entitlements[id]).find(Boolean)
   if (!entitlement) return { premium: false, expiresAt: null }
   const active = !entitlement.expires_date || new Date(entitlement.expires_date) > new Date()
   return { premium: active, expiresAt: entitlement.expires_date }

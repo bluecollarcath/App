@@ -29,7 +29,7 @@ services:
       - key: REVENUECAT_WEBHOOK_SECRET
         generateValue: true
       - key: REVENUECAT_ENTITLEMENT_ID
-        value: premium
+        value: ridges_premium
       # Filled in on the dashboard when you create the Blueprint (sync: false = asked for, never in git).
       - key: OWNER_EMAILS
         sync: false

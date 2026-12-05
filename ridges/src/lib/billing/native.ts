@@ -1,13 +1,13 @@
 import { Purchases, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from '@revenuecat/purchases-capacitor'
 import { platform } from '../platform'
-import { ENTITLEMENT_ID, describePeriod, type Billing, type Status } from './types'
+import { activePremium, describePeriod, type Billing, type Status } from './types'
 
 /** RevenueCat native SDK: Apple in-app purchase on iOS, Google Play Billing on Android. */
 export function nativeBilling(apiKey: string): Billing {
   let packages: PurchasesPackage[] = []
   const toStatus = (info: CustomerInfo): Status => ({
-    premium: Boolean(info.entitlements.active[ENTITLEMENT_ID]),
-    willRenew: Boolean(info.entitlements.active[ENTITLEMENT_ID]?.willRenew),
+    premium: Boolean(activePremium(info.entitlements.active)),
+    willRenew: Boolean(activePremium(info.entitlements.active)?.willRenew),
     managementUrl: info.managementURL,
   })
 
