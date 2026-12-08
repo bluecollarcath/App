@@ -317,14 +317,22 @@ app.post('/api/revenuecat/webhook', (req, res) => {
     return
   }
   const event = req.body?.event
-  if (!event?.app_user_id || !event?.type) {
+  if (!event?.type) {
     res.status(400).json({ error: 'Malformed webhook payload' })
     return
   }
-  // Ignore events for accounts that no longer exist (e.g. deleted).
-  if (findUserById.get(event.app_user_id)) {
-    applyRevenueCatEvent(event)
-    clearEntitlementCache(event.app_user_id)
+  // TRANSFER events name the receiving account in transferred_to rather than app_user_id.
+  const userIds: string[] = event.app_user_id ? [event.app_user_id] : Array.isArray(event.transferred_to) ? event.transferred_to : []
+  for (const userId of userIds) {
+    // Ignore events for accounts that don't exist (deleted, anonymous or RevenueCat test events).
+    if (typeof userId !== 'string' || !findUserById.get(userId)) continue
+    try {
+      applyRevenueCatEvent({ ...event, app_user_id: userId })
+      clearEntitlementCache(userId)
+    } catch (err) {
+      // Still answer 200: the server re-checks RevenueCat directly when premium is needed.
+      console.error('RevenueCat webhook event could not be applied', event.type, err)
+    }
   }
   res.status(200).json({ received: true })
 })
