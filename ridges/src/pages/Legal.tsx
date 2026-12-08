@@ -7,7 +7,7 @@ import { Screen } from '../components/Screen'
  * (https://<your address>/privacy and /terms). Set VITE_SUPPORT_EMAIL, and have them reviewed before launch.
  */
 const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || null
-const UPDATED = 'December 4, 2026'
+const UPDATED = 'December 8, 2026'
 
 function Contact() {
   return SUPPORT_EMAIL ? (
@@ -133,7 +133,11 @@ export function Terms() {
             It renews automatically unless you cancel at least 24 hours before the current period ends. Cancel in your
             App Store or Google Play subscription settings, or for web purchases from the Premium page.
           </li>
-          <li>Refunds follow the policy of the store you bought from.</li>
+          <li>
+            Web purchases: cancel any time and keep Premium until the end of the period you paid for. If you were charged
+            and didn’t mean to be, email us within 7 days of the charge for a full refund. iPhone and Android purchases
+            are refunded by Apple or Google under their policies.
+          </li>
           <li>Deleting your account does not cancel a subscription; cancel it first.</li>
         </ul>
         <p>
