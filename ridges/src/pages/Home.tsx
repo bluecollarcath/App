@@ -20,12 +20,15 @@ function insightOfTheDay() {
 export default function Home() {
   const { lessons, readiness } = useProgress()
   const { premium } = useSubscription()
-  const done = allLessons.filter((l) => lessons[l.id]).length
+  const track = premium ? allLessons : allLessons.filter((l) => l.free)
+  const done = track.filter((l) => lessons[l.id]).length
   const focus = readiness ? stages[readiness.stage].focus : ['mindset']
+  const open = (l: (typeof allLessons)[number]) => premium || l.free
   const next =
-    allLessons.find((l) => focus.includes(l.moduleId) && !lessons[l.id]) ?? allLessons.find((l) => !lessons[l.id])
+    allLessons.find((l) => focus.includes(l.moduleId) && !lessons[l.id] && open(l)) ??
+    allLessons.find((l) => !lessons[l.id] && open(l))
   const insight = insightOfTheDay()
-  const pct = Math.round((done / allLessons.length) * 100)
+  const pct = track.length ? Math.round((done / track.length) * 100) : 0
 
   return (
     <Screen
@@ -38,7 +41,7 @@ export default function Home() {
             <div className="text-xs font-semibold uppercase tracking-wide text-gold-light">Your progress</div>
             <div className="mt-1 text-3xl font-semibold tabular-nums">{pct}%</div>
             <div className="text-sm text-white/80">
-              {done} of {allLessons.length} lessons
+              {done} of {track.length} {premium ? 'lessons' : 'free lessons'}
             </div>
           </div>
           <Ring value={pct} />

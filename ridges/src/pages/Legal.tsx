@@ -7,7 +7,7 @@ import { Screen } from '../components/Screen'
  * (https://<your address>/privacy and /terms). Set VITE_SUPPORT_EMAIL, and have them reviewed before launch.
  */
 const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || null
-const UPDATED = 'December 8, 2026'
+const UPDATED = 'December 9, 2026'
 
 function Contact() {
   return SUPPORT_EMAIL ? (
@@ -92,6 +92,13 @@ export function Privacy() {
           RevenueCat. Purchase records that Apple, Google, or Stripe must keep by law stay with them.
         </p>
       </Section>
+      <Section title="Your rights">
+        <p>
+          You can see your account by signing in, and you can delete it as described above. To correct your email, or
+          to use an access, correction, or deletion right under a privacy law where you live, email <Contact />. We
+          don’t sell personal information.
+        </p>
+      </Section>
       <Section title="Children">
         <p>Ridges is meant for adults and isn’t directed at children under 13.</p>
       </Section>
@@ -158,6 +165,12 @@ export function Terms() {
           Ridges is provided “as is.” We work to keep it accurate, but we don’t guarantee it’s complete, current, or
           error-free. To the extent the law allows, we aren’t liable for losses arising from your use of it, and our
           total liability is limited to what you paid us in the past 12 months.
+        </p>
+      </Section>
+      <Section title="If we disagree">
+        <p>
+          These terms are governed by the laws of the United States. If a court finds one part unenforceable, the rest
+          still applies.
         </p>
       </Section>
       <Section title="Changes and contact">

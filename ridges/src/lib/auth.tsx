@@ -44,8 +44,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = useCallback(
     async (email: string, password: string) => {
-      const r = await api<{ token: string; user: User }>('/auth/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
-      signIn(r.token, r.user)
+      // The server answers the same way whether or not the email is taken. Sign in with the
+      // password just chosen, which works for a new account and for an existing one with that password.
+      await api('/auth/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+      try {
+        const r = await api<{ token: string; user: User }>('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        })
+        signIn(r.token, r.user)
+      } catch {
+        throw new Error('That password didn’t sign you in. If you already have an account, use its password or reset it.')
+      }
     },
     [signIn],
   )

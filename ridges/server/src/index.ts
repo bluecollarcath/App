@@ -11,6 +11,7 @@ import {
   getLocalSubscription,
   hasRenewingSubscription,
   verifyWebhookAuth,
+  applyTransfer,
 } from './revenuecat.js'
 import { rateLimited } from './rateLimit.js'
 import { sendMail } from './mailer.js'
@@ -64,14 +65,21 @@ app.post('/api/auth/signup', async (req, res) => {
     res.status(429).json({ error: 'Too many attempts. Please try again later.' })
     return
   }
-  if (findUserByEmail.get(email)) {
-    res.status(409).json({ error: 'An account with that email already exists.' })
+  // Same answer whether or not the email is already registered, so this can't be used to look up accounts.
+  const taken = {
+    ok: true as const,
+    message: 'If that email is new, your account is ready. Sign in with the password you just chose.',
+  }
+  const existing = findUserByEmail.get(email) as UserRow | undefined
+  if (existing) {
+    await bcrypt.compare(req.body.password, existing.passwordHash)
+    res.json(taken)
     return
   }
   const id = randomUUID()
   const passwordHash = await bcrypt.hash(req.body.password, 10)
   db.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)').run(id, email, passwordHash)
-  res.status(201).json({ token: signToken(id, 0), user: publicUser({ id, email, emailVerified: 0 }) })
+  res.json(taken)
 })
 
 app.post('/api/auth/login', async (req, res) => {
@@ -237,7 +245,15 @@ app.delete('/api/account', requireAuth, async (req: AuthedRequest, res) => {
     res.status(401).json({ error: 'That password is incorrect.' })
     return
   }
-  if (await hasRenewingSubscription(user.id)) {
+  const renewing = await hasRenewingSubscription(user.id)
+  if (renewing === null) {
+    res.status(503).json({
+      error:
+        'We couldn’t confirm your subscription is cancelled, so the account was not deleted. Cancel it on the Premium page or in the store, then try again.',
+    })
+    return
+  }
+  if (renewing) {
     res.status(409).json({
       error: 'You still have a subscription that will renew. Cancel it first so you aren’t charged again, then delete your account.',
     })
@@ -321,8 +337,18 @@ app.post('/api/revenuecat/webhook', (req, res) => {
     res.status(400).json({ error: 'Malformed webhook payload' })
     return
   }
-  // TRANSFER events name the receiving account in transferred_to rather than app_user_id.
-  const userIds: string[] = event.app_user_id ? [event.app_user_id] : Array.isArray(event.transferred_to) ? event.transferred_to : []
+  // TRANSFER names both accounts. Everyone else uses app_user_id.
+  if (event.type === 'TRANSFER') {
+    try {
+      const userExists = (id: string) => Boolean(findUserById.get(id))
+      for (const userId of applyTransfer(event, userExists)) clearEntitlementCache(userId)
+    } catch (err) {
+      console.error('RevenueCat transfer could not be applied', err)
+    }
+    res.status(200).json({ received: true })
+    return
+  }
+  const userIds: string[] = event.app_user_id ? [event.app_user_id] : []
   for (const userId of userIds) {
     // Ignore events for accounts that don't exist (deleted, anonymous or RevenueCat test events).
     if (typeof userId !== 'string' || !findUserById.get(userId)) continue

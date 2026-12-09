@@ -840,7 +840,7 @@ export const modules: Module[] = [
             kind: 'list',
             items: [
               'Hold investments more than one year before selling to qualify for long-term rates. Short-term gains are taxed like wages.',
-              'The 0% bracket: if your taxable income is below a threshold (roughly $48K single / $97K married filing jointly for 2025, adjusted yearly), long-term gains in that range can be taxed at 0% federally.',
+              'The 0% bracket: if your taxable income is below a threshold (about $49,450 single / $98,900 married filing jointly for 2026, adjusted yearly), long-term gains in that range can be taxed at 0% federally.',
               'Tax-loss harvesting: sell losing investments to offset gains (and up to $3,000 of ordinary income per year), then reinvest in something similar — watch the 30-day wash-sale rule.',
               'Depreciation: residential rental buildings (not land) are generally depreciated over 27.5 years. That “paper expense” can offset much of the rental income, even while the property rises in value.',
               'When you sell a rental, depreciation is generally “recaptured” and taxed. A 1031 exchange into another property can defer that.',

@@ -17,10 +17,15 @@ export default function Me() {
   const [verifyMsg, setVerifyMsg] = useState<string | null>(null)
   const isOwner = user?.role === 'owner'
   const { premium } = useSubscription()
+  const track = premium ? allLessons : allLessons.filter((l) => l.free)
+  const doneCount = track.filter((l) => lessons[l.id]).length
   const records = Object.values(lessons)
   const correct = records.reduce((s, r) => s + r.score, 0)
   const total = records.reduce((s, r) => s + r.total, 0)
-  const modulesDone = modules.filter((m) => m.lessons.every((l) => lessons[l.id])).length
+  const modulesDone = modules.filter((m) => {
+    const visible = premium ? m.lessons : m.lessons.filter((l) => l.free)
+    return visible.length > 0 && visible.every((l) => lessons[l.id])
+  }).length
 
   return (
     <Screen title="Me" subtitle={user ? undefined : 'Sign in to save your progress to your account.'}>
@@ -32,7 +37,7 @@ export default function Me() {
         </div>
       )}
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Lessons" value={`${records.length}/${allLessons.length}`} />
+        <Stat label={premium ? 'Lessons' : 'Free lessons'} value={`${doneCount}/${track.length}`} />
         <Stat label="Modules" value={`${modulesDone}/${modules.length}`} />
         <Stat label="Quiz score" value={total ? `${Math.round((correct / total) * 100)}%` : '—'} />
       </div>

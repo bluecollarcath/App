@@ -77,7 +77,7 @@ Subscriptions run through **RevenueCat Web Billing** (Stripe underneath), the sa
 Emmaus app in this repo:
 
 1. Create a RevenueCat project with a **Web Billing** app connected to Stripe.
-2. Create an entitlement called `premium`.
+2. Create an entitlement called `ridges_premium` (the app also accepts `premium`, but the dashboard and deploy config use `ridges_premium`).
 3. Create products (e.g. monthly and annual; add a free trial on the product if you want one) and
    put them in the **Current** offering.
 4. Put the Web Billing public key in `ridges/.env` as `VITE_REVENUECAT_API_KEY`.
@@ -165,14 +165,16 @@ Other hosts: any Node host with a persistent disk works. Build with the same `bu
 with `node server/dist/index.js`, and set `NODE_ENV=production`, `JWT_SECRET`, `DATABASE_PATH` (on
 the disk), `APP_URL`, and `TRUST_PROXY=1` behind a proxy. In production the server refuses to start
 without `JWT_SECRET` and rejects RevenueCat webhooks without `REVENUECAT_WEBHOOK_SECRET`. Rate
-limiting is in-memory, so run a single instance.
+limiting is in-memory, so run a single instance. In production the server also copies the SQLite file to
+`DATABASE_PATH.bak` on startup and once a day. That copy sits on the same disk, so it survives a
+corrupted database, not a lost disk — download it if the accounts matter.
 
 ## iPhone and Android apps (Capacitor)
 
 `ios/` and `android/` are Capacitor 8 projects that wrap the same app. Inside them the app loads from
 the phone, talks to the deployed server at `VITE_API_URL`, and sells Premium through **Apple in-app
 purchase / Google Play Billing** (RevenueCat's native SDK) instead of Stripe. Each store requires its
-own billing. All three platforms unlock the same `premium` entitlement for the same account, and
+own billing. All three platforms unlock the same `ridges_premium` entitlement for the same account, and
 the server hears about every purchase through the one RevenueCat webhook.
 
 One-time setup:

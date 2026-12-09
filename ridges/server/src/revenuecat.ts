@@ -65,6 +65,36 @@ export function applyRevenueCatEvent(event: RevenueCatEvent) {
   // CANCELLATION only turns off auto-renew; the entitlement stays active until expiration, so no change here.
 }
 
+/**
+ * Move Premium between accounts. RevenueCat TRANSFER events name the accounts in
+ * `transferred_to` / `transferred_from` rather than `app_user_id`. Returns the user ids updated.
+ */
+export function applyTransfer(
+  event: {
+    entitlement_ids?: string[]
+    expiration_at_ms?: number | null
+    transferred_to?: unknown
+    transferred_from?: unknown
+  },
+  userExists: (id: string) => boolean,
+): string[] {
+  if (event.entitlement_ids && !event.entitlement_ids.some((id) => PREMIUM_ENTITLEMENTS.includes(id))) return []
+  const ids = (value: unknown) => (Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [])
+  const expiresAt = event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null
+  const touched: string[] = []
+  for (const userId of ids(event.transferred_to)) {
+    if (!userExists(userId)) continue
+    upsertSubscription.run({ userId, premium: 1, entitlement: PREMIUM_ENTITLEMENT, expiresAt })
+    touched.push(userId)
+  }
+  for (const userId of ids(event.transferred_from)) {
+    if (!userExists(userId)) continue
+    upsertSubscription.run({ userId, premium: 0, entitlement: PREMIUM_ENTITLEMENT, expiresAt: new Date().toISOString() })
+    touched.push(userId)
+  }
+  return touched
+}
+
 export async function fetchSubscriberFromRevenueCat(appUserId: string) {
   if (!RC_SECRET_KEY) return null
   const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, {
@@ -89,11 +119,13 @@ export function getLocalSubscription(userId: string) {
 
 /**
  * True if RevenueCat reports a subscription that is still set to renew. Used to stop an account
- * from being deleted while the customer would keep being billed. Returns null when it can't tell
- * (no secret key configured, or RevenueCat unreachable).
+ * from being deleted while the customer would keep being billed.
+ * Returns null when production can't tell (no secret key, or RevenueCat unreachable).
+ * Outside production, a missing key means nothing is billing, so this returns false.
  */
 export async function hasRenewingSubscription(appUserId: string): Promise<boolean | null> {
-  if (!RC_SECRET_KEY) return null
+  // No secret key: local dev has nothing billing the user. Production cannot tell, so the caller must refuse.
+  if (!RC_SECRET_KEY) return process.env.NODE_ENV === 'production' ? null : false
   try {
     const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, {
       headers: { Authorization: `Bearer ${RC_SECRET_KEY}` },

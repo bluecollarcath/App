@@ -36,8 +36,9 @@ export default function Premium() {
             ))}
           </ul>
           <Notice tone="tip" title="Always free">
-            The readiness check, the Mindset and Guardrails modules, the first lesson of every module, the glossary,
-            and the Debt Payoff and Utilization tools stay free — nobody should have to pay to get out of debt.
+            The readiness check, the Mindset, Usury and Guardrails modules, the first lesson of every module, the
+            wills-and-beneficiaries lesson, the glossary, and the Debt Payoff, True APR and Utilization tools stay free.
+            Nobody should have to pay to get out of debt.
           </Notice>
           <div className="mt-5">{!ready ? <p className="text-sm text-ink-soft">Loading…</p> : user ? <Plans /> : <AuthForms />}</div>
         </>

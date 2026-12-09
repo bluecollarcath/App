@@ -54,3 +54,13 @@ if (!userColumns.some((c) => c.name === 'token_version')) {
 if (!userColumns.some((c) => c.name === 'email_verified')) {
   db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0')
 }
+
+// Same-disk copy. Survives a corrupted database file, not a lost disk.
+if (process.env.NODE_ENV === 'production') {
+  const dest = `${dbPath}.bak`
+  const copy = () => {
+    db.backup(dest).catch((err: unknown) => console.error('database backup failed', err))
+  }
+  copy()
+  setInterval(copy, 24 * 60 * 60 * 1000).unref()
+}
