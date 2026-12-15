@@ -7,13 +7,13 @@ export function Mark({ size = 36, tile = true }: { size?: number; tile?: boolean
   if (USE_FILE) return <img src="/mark.svg" width={size} height={size} alt="RQ" />
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="RQ">
-      {tile && <rect width="64" height="64" rx="12" fill="#000" stroke="#232b26" />}
+      {tile && <rect x="0.5" y="0.5" width="63" height="63" fill="#000" stroke="#2c2a27" />}
       <MarkPaths x={6} y={16} scale={0.44} />
     </svg>
   )
 }
 
-export function MarkPaths({ x = 0, y = 0, scale = 1 }: { x?: number; y?: number; scale?: number }) {
+export function MarkPaths({ x = 0, y = 0, scale = 1, cut = '#000' }: { x?: number; y?: number; scale?: number; cut?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g fill="none" stroke="#fff" strokeWidth="9" strokeLinejoin="miter" strokeLinecap="square">
@@ -22,16 +22,7 @@ export function MarkPaths({ x = 0, y = 0, scale = 1 }: { x?: number; y?: number;
         <path d="M98 50 L118 70" />
       </g>
       {/* the cut */}
-      <rect x="-4" y="33" width="128" height="3.5" fill="#000" />
+      <rect x="-4" y="33" width="128" height="3.5" fill={cut} />
     </g>
-  )
-}
-
-export function Wordmark() {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <Mark size={34} />
-      <span className="sr-only">RQ</span>
-    </span>
   )
 }

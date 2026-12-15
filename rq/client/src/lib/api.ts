@@ -77,6 +77,8 @@ export type Plan = {
 
 export type BeliefSummary = {
   id: string
+  /** File number, in the order the beliefs were written. */
+  no: number
   text: string
   originalText: string
   subject: string

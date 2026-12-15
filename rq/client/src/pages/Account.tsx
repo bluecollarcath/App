@@ -43,12 +43,12 @@ function AuthForm() {
     <div className="mx-auto max-w-sm space-y-6 pt-4">
       <div className="text-center">
         <div className="mx-auto w-fit"><Mark size={56} /></div>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">{mode === 'signup' ? 'Make your desk' : 'Welcome back'}</h1>
+        <h1 className="mt-5 text-3xl font-bold tracking-tight">{mode === 'signup' ? 'Make your desk' : 'Welcome back'}</h1>
         <p className="mt-1 text-sm text-dim">{mode === 'signup' ? 'Free to start, with 8 credits and three samples.' : 'Sign in to your desk.'}</p>
       </div>
-      <div className="grid grid-cols-2 rounded-xl border border-edge bg-plate p-1">
+      <div className="grid grid-cols-2 border border-rule">
         {(['signup', 'signin'] as const).map((m) => (
-          <button key={m} type="button" onClick={() => switchTo(m)} className={`rounded-lg py-2 text-sm font-semibold ${mode === m ? 'bg-plate-2 text-bone' : 'text-dim'}`}>
+          <button key={m} type="button" onClick={() => switchTo(m)} className={`py-2.5 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] ${mode === m ? 'bg-bone text-ink' : 'text-dim hover:text-bone'}`}>
             {m === 'signup' ? 'Sign up' : 'Sign in'}
           </button>
         ))}
@@ -69,7 +69,7 @@ function AuthForm() {
           required
         />
         <ErrorNote error={error} />
-        <button className="btn btn-primary w-full" disabled={busy}>
+        <button className="btn btn-red w-full" disabled={busy}>
           {busy ? 'One moment…' : mode === 'signup' ? 'Create account' : 'Sign in'}
         </button>
       </form>
@@ -105,20 +105,20 @@ function Profile({ account }: { account: AccountT }) {
 
   return (
     <div className="space-y-5">
-      <div className="plate flex items-center gap-4 p-5">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-mint/15 text-xl font-bold text-mint">
+      <div className="sheet flex items-center gap-4 p-5">
+        <span className="grid h-14 w-14 shrink-0 place-items-center border border-red font-mono text-xl font-bold text-red">
           {account.name.slice(0, 1).toUpperCase()}
         </span>
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{account.name}</p>
           <p className="truncate text-sm text-dim">{account.email}</p>
-          {account.owner && <span className="chip mt-1.5 !text-amber"><Crown size={11} /> Owner access</span>}
+          {account.owner && <span className="tag mt-1.5 !text-red"><Crown size={11} /> Owner access</span>}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <Link to="/plans" className="plate p-4 hover:border-mint-deep/60">
-          <p className="text-xs uppercase tracking-wider text-dim">Plan</p>
+      <div className="grid grid-cols-2 border-l border-t border-rule">
+        <Link to="/plans" className="border-b border-r border-rule p-4 hover:bg-sheet">
+          <p className="label">Plan</p>
           <p className="mt-1 text-lg font-semibold">{account.planName}</p>
           <p className="text-xs text-dim">
             {account.plan === 'open'
@@ -128,9 +128,9 @@ function Profile({ account }: { account: AccountT }) {
                 : account.term === 'yearly' ? 'Yearly' : 'Monthly'}
           </p>
         </Link>
-        <Link to="/plans" className="plate p-4 hover:border-mint-deep/60">
-          <p className="text-xs uppercase tracking-wider text-dim">Credits</p>
-          <p className="mt-1 font-mono text-lg font-semibold text-mint">{account.owner ? '∞' : account.credits}</p>
+        <Link to="/plans" className="border-b border-r border-rule p-4 hover:bg-sheet">
+          <p className="label">Credits</p>
+          <p className="mt-1 font-mono text-lg font-semibold">{account.owner ? '∞' : account.credits}</p>
           <p className="text-xs text-dim">
             {account.owner ? 'Owner: never charged' : account.nextGrantAt ? `More on ${parseDate(account.nextGrantAt).toLocaleDateString()}` : 'One-time grant'}
           </p>
@@ -143,7 +143,7 @@ function Profile({ account }: { account: AccountT }) {
         </a>
       )}
 
-      <form onSubmit={save} className="plate space-y-3 p-5">
+      <form onSubmit={save} className="sheet space-y-3 p-5">
         <label className="block text-sm font-semibold" htmlFor="name">Name</label>
         <input id="name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
         <ErrorNote error={error} />
@@ -151,13 +151,13 @@ function Profile({ account }: { account: AccountT }) {
       </form>
 
       {ledger.length > 0 && (
-        <div className="plate p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-dim">Credit history</h2>
-          <ul className="mt-3 divide-y divide-edge">
+        <div className="sheet p-5">
+          <h2 className="label">Credit history</h2>
+          <ul className="mt-3 divide-y divide-rule">
             {ledger.slice(0, 12).map((l, i) => (
               <li key={i} className="flex items-center justify-between py-2 text-sm">
                 <span>{l.reason}<span className="ml-2 text-xs text-dim">{parseDate(l.createdAt).toLocaleDateString()}</span></span>
-                <span className={`font-mono ${l.delta >= 0 ? 'text-mint' : 'text-dim'}`}>{l.delta > 0 ? '+' : ''}{l.delta}</span>
+                <span className={`font-mono ${l.delta >= 0 ? 'text-red' : 'text-dim'}`}>{l.delta > 0 ? '+' : ''}{l.delta}</span>
               </li>
             ))}
           </ul>

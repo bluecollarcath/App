@@ -252,11 +252,21 @@ function replyCount(beliefId: string): number {
   return (db.prepare('SELECT COUNT(*) as n FROM replies WHERE belief_id = ?').get(beliefId) as { n: number }).n
 }
 
+/** A belief's file number: its place in the order the user wrote them (1, 2, 3…). */
+function fileNumber(b: BeliefRow): number {
+  return (
+    db
+      .prepare('SELECT COUNT(*) as n FROM beliefs WHERE user_id = ? AND rowid <= (SELECT rowid FROM beliefs WHERE id = ?)')
+      .get(b.user_id, b.id) as { n: number }
+  ).n
+}
+
 function beliefSummary(b: BeliefRow) {
   const exams = examCount(b.id)
   const replies = replyCount(b.id)
   return {
     id: b.id,
+    no: fileNumber(b),
     text: b.text,
     originalText: b.original_text,
     subject: b.subject,

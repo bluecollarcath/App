@@ -9,11 +9,14 @@ const mark = (s) => `<g transform="translate(${s.x} ${s.y}) scale(${s.k})"><g fi
 const icon = (n) => `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 64 64"><rect width="64" height="64" fill="#000"/>${mark({ x: 9, y: 18, k: 0.39 })}</svg>`
 
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<defs><radialGradient id="g" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#3ddc84" stop-opacity=".28"/><stop offset="1" stop-color="#050605" stop-opacity="0"/></radialGradient></defs>
-<rect width="1200" height="630" fill="#050605"/><rect width="1200" height="630" fill="url(#g)"/>
-${mark({ x: 420, y: 150, k: 3 })}
-<text x="600" y="470" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="600" fill="#ecefe9">Examine what you believe.</text>
-<text x="600" y="520" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="26" fill="#8b958e">The other side, the assumptions, where it holds, and a sharper line.</text>
+<rect width="1200" height="630" fill="#0b0b0a"/>
+<rect x="60" y="60" width="1080" height="510" fill="none" stroke="#2c2a27" stroke-width="2"/>
+<rect x="60" y="60" width="10" height="510" fill="#e23b26"/>
+<text x="110" y="118" font-family="Menlo, monospace" font-size="22" letter-spacing="4" fill="#e23b26">FILE 000 · RQ</text>
+${mark({ x: 110, y: 170, k: 1.9 })}
+<line x1="110" y1="370" x2="1090" y2="370" stroke="#2c2a27" stroke-width="2"/>
+<text x="110" y="440" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#ebe5d8">Put what you believe on the record.</text>
+<text x="110" y="500" font-family="Menlo, monospace" font-size="22" letter-spacing="2" fill="#8d877c">AGAINST · ASSUMES · HOLDS WHERE · SHARPER LINE</text>
 </svg>`
 
 const browser = await chromium.launch()

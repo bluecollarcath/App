@@ -1,54 +1,78 @@
 import type { BeliefSummary } from '../lib/api'
 import { Link } from 'react-router-dom'
-import { Archive, Check, ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 
 export function ErrorNote({ error }: { error: string | null }) {
   if (!error) return null
-  return <p className="rounded-lg border border-rose/30 bg-rose/10 px-3 py-2 text-sm text-rose">{error}</p>
+  return (
+    <p className="border-l-2 border-red bg-red/5 px-3 py-2 font-mono text-xs leading-relaxed text-red">{error}</p>
+  )
 }
 
-export function Score({ value }: { value: number }) {
-  const bars = 12
-  const lit = Math.round((value / 100) * bars)
+/** File number, e.g. 004. */
+export function fileNo(n: number) {
+  return String(n).padStart(3, '0')
+}
+
+/**
+ * How examined the desk is, as a line on a file cover rather than a dashboard:
+ * a count and a row of tick marks.
+ */
+export function DeskStatus({ score, count }: { score: number; count: number }) {
+  const ticks = 20
+  const filled = Math.round((score / 100) * ticks)
   return (
-    <div className="plate p-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dim">Examined</p>
-          <p className="mt-1 font-mono text-6xl font-bold leading-none text-mint tabular-nums">{value}</p>
-        </div>
-        <p className="max-w-[13rem] text-right text-xs leading-relaxed text-dim">
-          How examined your desk is: each belief examined, answered, and settled. Not whether you were right.
-        </p>
+    <div className="border-y border-rule py-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="label">{count} on file</span>
+        <span className="label">
+          Examined <span className="text-bone">{score}%</span>
+        </span>
       </div>
-      <div className="mt-4 flex gap-1.5" aria-hidden>
-        {Array.from({ length: bars }, (_, i) => (
-          <span key={i} className={`h-2 flex-1 rounded-full ${i < lit ? 'bg-mint shadow-[0_0_10px_rgba(61,220,132,0.5)]' : 'bg-edge'}`} />
+      <div className="mt-2.5 flex gap-[3px]" aria-hidden>
+        {Array.from({ length: ticks }, (_, i) => (
+          <span key={i} className={`h-3 flex-1 ${i < filled ? 'bg-red' : 'border border-rule'}`} />
         ))}
       </div>
+      <p className="mt-2 font-mono text-[0.68rem] leading-relaxed text-dim">
+        Examined, answered, settled. Not whether you were right.
+      </p>
     </div>
   )
 }
 
-export function StatusChip({ b }: { b: BeliefSummary }) {
-  if (b.status === 'filed') return <span className="chip !text-amber"><Archive size={11} /> Filed</span>
-  if (b.status === 'held') return <span className="chip !text-mint"><Check size={11} /> Held</span>
-  if (b.examinations > 0) return <span className="chip"><Sparkles size={11} /> Examined</span>
-  return <span className="chip">Unexamined</span>
+export function StatusTag({ b }: { b: BeliefSummary }) {
+  if (b.status === 'filed') return <span className="tag tag-red">Filed</span>
+  if (b.status === 'held') return <span className="tag tag-bone">Held</span>
+  if (b.examinations > 0) return <span className="tag tag-bone">Examined</span>
+  return <span className="tag">Open</span>
 }
 
-export function BeliefPlate({ b }: { b: BeliefSummary }) {
+/** One belief as a ledger row: file number, markings, the sentence. */
+export function BeliefRow({ b }: { b: BeliefSummary }) {
   return (
-    <Link to={`/b/${b.id}`} className="plate group flex items-center gap-3 p-4 transition hover:border-mint-deep/60">
+    <Link to={`/b/${b.id}`} className="group flex gap-4 border-b border-rule py-4 transition-colors hover:bg-sheet">
+      <span className="w-9 shrink-0 pt-0.5 font-mono text-xs text-red">{fileNo(b.no)}</span>
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="chip !border-mint-deep/40 !text-bone">{b.subject}</span>
-          <StatusChip b={b} />
-          {b.sample && <span className="chip">Sample</span>}
+          <span className="tag">{b.subject}</span>
+          <StatusTag b={b} />
+          {b.sample && <span className="tag">Sample</span>}
         </div>
-        <p className="text-[1.02rem] leading-snug text-bone">{b.text}</p>
+        <p className="text-[1.05rem] font-medium leading-snug text-bone">{b.text}</p>
       </div>
-      <ChevronRight size={18} className="shrink-0 text-dim transition group-hover:translate-x-0.5 group-hover:text-mint" />
+      <ArrowUpRight size={18} className="mt-0.5 shrink-0 text-dim transition group-hover:text-red" />
     </Link>
+  )
+}
+
+/** A page heading in the file style: small mono kicker, big plain title. */
+export function PageHead({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+  return (
+    <div>
+      <p className="label text-red">{kicker}</p>
+      <h1 className="mt-1.5 text-3xl font-bold tracking-tight">{title}</h1>
+      {children && <p className="mt-2 max-w-lg leading-relaxed text-dim">{children}</p>}
+    </div>
   )
 }

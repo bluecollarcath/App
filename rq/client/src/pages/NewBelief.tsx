@@ -35,36 +35,37 @@ export default function NewBelief() {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-sm text-dim hover:text-bone">
-        <ArrowLeft size={16} /> Back
+      <button type="button" onClick={() => navigate(-1)} className="label inline-flex items-center gap-1.5 hover:text-bone">
+        <ArrowLeft size={14} /> Back
       </button>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">New belief</h1>
+        <p className="label text-red">New file</p>
+        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">New belief</h1>
         <p className="mt-1 text-dim">One sentence. Write what you actually think, not what sounds safe.</p>
       </div>
-      <div className="plate p-1.5">
+      <div className="sheet">
         <textarea
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, MAX))}
           rows={4}
           placeholder="e.g. Working from home makes people less productive."
-          className="w-full resize-none bg-transparent p-3.5 text-lg leading-snug text-bone outline-none placeholder:text-dim/60"
+          className="w-full resize-none bg-transparent p-4 text-xl font-medium leading-snug text-bone outline-none placeholder:text-dim"
         />
-        <div className="flex items-center justify-between px-3.5 pb-2 text-xs text-dim">
+        <div className="label flex items-center justify-between border-t border-rule px-4 py-2.5">
           <span>{account?.owner ? 'Owner: no credits used' : `Costs ${cost} credit · you have ${account?.credits ?? 0}`}</span>
-          <span className={text.length > MAX - 20 ? 'text-amber' : ''}>{text.length}/{MAX}</span>
+          <span className={text.length > MAX - 20 ? 'text-red' : ''}>{text.length}/{MAX}</span>
         </div>
       </div>
       {!text && (
         <div className="flex flex-wrap gap-2">
           {PROMPTS.map((p) => (
-            <button key={p} type="button" onClick={() => setText(p.replace('…', ' '))} className="chip hover:!text-bone">{p}</button>
+            <button key={p} type="button" onClick={() => setText(p.replace('…', ' '))} className="tag hover:border-dim hover:text-bone">{p}</button>
           ))}
         </div>
       )}
       <ErrorNote error={error} />
-      <button className="btn btn-primary w-full !py-3.5 text-base" disabled={busy || text.trim().length < 4}>
+      <button className="btn btn-red w-full !py-4" disabled={busy || text.trim().length < 4}>
         {busy ? 'Putting it on your desk…' : 'Put it on the desk'}
       </button>
     </form>

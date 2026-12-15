@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Download, Search } from 'lucide-react'
 import { api, getToken, type BeliefSummary } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { BeliefPlate, ErrorNote } from '../components/ui'
+import { BeliefRow, ErrorNote } from '../components/ui'
 
 export default function Repository() {
   const { account } = useAuth()
@@ -36,7 +36,8 @@ export default function Repository() {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Repository</h1>
+          <p className="label text-red">Repository</p>
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight">The record</h1>
           <p className="mt-1 text-dim">Every belief you have put down, filed or still on the desk.</p>
         </div>
         {account?.entitlements.canExport && (
@@ -50,21 +51,21 @@ export default function Repository() {
       </label>
       <ErrorNote error={error} />
 
-      <section className="space-y-2.5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-amber">Filed · {filed.length}</h2>
+      <section className="space-y-3">
+        <h2 className="label border-b border-rule pb-3 text-red">Filed · {filed.length}</h2>
         {filed.length === 0 && (
-          <p className="plate p-5 text-sm text-dim">
+          <p className="sheet p-5 text-sm text-dim">
             {account?.entitlements.canFile
               ? 'Nothing filed yet. Open an examined belief and tap File into repository.'
-              : <>Filed beliefs are kept here, apart from your working desk. Filing is part of <Link to="/plans" className="text-mint">Chambers</Link>.</>}
+              : <>Filed beliefs are kept here, apart from your working desk. Filing is part of <Link to="/plans" className="text-red underline">Chambers</Link>.</>}
           </p>
         )}
-        {filed.map((b) => <BeliefPlate key={b.id} b={b} />)}
+        <div>{filed.map((b) => <BeliefRow key={b.id} b={b} />)}</div>
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-dim">On the desk · {rest.length}</h2>
-        {rest.map((b) => <BeliefPlate key={b.id} b={b} />)}
+      <section className="space-y-3">
+        <h2 className="label border-b border-rule pb-3">On the desk · {rest.length}</h2>
+        <div>{rest.map((b) => <BeliefRow key={b.id} b={b} />)}</div>
         {beliefs && rest.length === 0 && <p className="text-sm text-dim">{q ? 'No matches.' : 'Nothing on the desk.'}</p>}
       </section>
     </div>
