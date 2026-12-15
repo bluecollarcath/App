@@ -1,0 +1,41 @@
+import type { Request, Response, NextFunction } from 'express'
+import jwt from 'jsonwebtoken'
+
+const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret-change-me'
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET must be set in production')
+}
+
+export type AuthedRequest = Request & { userId?: string }
+
+export function signToken(userId: string): string {
+  return jwt.sign({ sub: userId }, JWT_SECRET, { expiresIn: '30d' })
+}
+
+export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+  const header = req.headers.authorization
+  if (!header?.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Sign in to use your desk.' })
+    return
+  }
+  try {
+    const payload = jwt.verify(header.slice('Bearer '.length), JWT_SECRET) as { sub: string }
+    req.userId = payload.sub
+    next()
+  } catch {
+    res.status(401).json({ error: 'Your session has ended. Sign in again.' })
+  }
+}
+
+// Owner access comes from the server's environment, never from the client.
+// OWNER_EMAILS is a comma-separated list of account emails.
+const OWNER_EMAILS = new Set(
+  (process.env.OWNER_EMAILS ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+)
+
+export function isOwnerEmail(email: string): boolean {
+  return OWNER_EMAILS.has(email.toLowerCase())
+}

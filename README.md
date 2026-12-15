@@ -1,5 +1,7 @@
 # Emmaus — Catholic Prayer Companion
 
+> This repo also contains **RQ**, a separate app for examining beliefs. See [`rq/README.md`](rq/README.md).
+
 A subscription-based Catholic prayer app, built as an installable iPhone PWA (Progressive Web App) —
 no App Store review, no Mac/Xcode required to ship it, and it installs to the Home Screen like a
 native app.
