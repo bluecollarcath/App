@@ -26,7 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="safe-top sticky top-0 z-20 border-b border-line bg-sand/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-8">
           <Link to={account ? '/desk' : '/'} className="shrink-0" aria-label="RQ home">
-            <Mark height={26} />
+            <Mark height={30} />
           </Link>
           <nav className="flex min-w-0 flex-1 items-center gap-3.5 overflow-x-auto sm:gap-5">
             {account ? (
