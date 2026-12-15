@@ -40,10 +40,51 @@ Yearly plans are two months free and still receive credits monthly. Switching be
 does not reset credits. Credits are charged only after an examination comes back. Every movement is kept
 in a ledger. Plan definitions live in `server/src/plans.ts`.
 
-**Billing is in preview mode.** Choosing a plan sets it on the account without charging a card
-(`BILLING_MODE=preview`). Before charging real customers, connect a payment provider (for example
-RevenueCat Web Billing or Stripe, as in the Emmaus app in this repo) and set `BILLING_MODE=live`, which
-disables self-service upgrades.
+### Billing modes
+
+- `BILLING_MODE=preview` (default): choosing a plan sets it on the account without charging a card, which
+  is handy for demos and development.
+- `BILLING_MODE=live`: paid plans come only from **RevenueCat Web Billing**. The app opens RevenueCat
+  checkout, and RevenueCat's webhook plus a server-side check keep each account's plan up to date. Accounts
+  can't pick plans for themselves.
+
+## Setting up RevenueCat
+
+1. In RevenueCat, create a project and add a **Web Billing** app connected to your Stripe account.
+2. Create six subscription products. The product identifier says which plan and term it is:
+
+   | Product identifier | Price | Period |
+   | --- | --- | --- |
+   | `rq_practice_monthly` | $8 | 1 month |
+   | `rq_practice_yearly` | $80 | 1 year |
+   | `rq_review_monthly` | $14 | 1 month |
+   | `rq_review_yearly` | $140 | 1 year |
+   | `rq_chambers_monthly` | $24 | 1 month |
+   | `rq_chambers_yearly` | $240 | 1 year |
+
+   Other names work too. The server reads the plan from whichever of `practice`, `review` or `chambers` the
+   identifier contains, and treats `year` or `annual` as yearly.
+3. Create entitlements `practice`, `review` and `chambers`, and attach each plan's two products to its
+   entitlement.
+4. Put all six packages in the **current** offering.
+5. Under **Integrations → Webhooks**, add `https://<your-server>/api/revenuecat/webhook` and set an
+   Authorization header value.
+6. Set the keys:
+   - `server/.env`: `BILLING_MODE=live`, `REVENUECAT_SECRET_KEY` (secret API key), and
+     `REVENUECAT_WEBHOOK_SECRET` (the same header value as in step 5)
+   - `client/.env`: `VITE_REVENUECAT_API_KEY` (the Web Billing public key, `rcb_…`)
+
+How it behaves:
+- Each RQ account is a RevenueCat customer, identified by the account's id.
+- The server never takes the client's word for a plan. After checkout, and on every webhook, it asks
+  RevenueCat's API what the customer has paid for, then sets the plan. Event order and missed events don't matter.
+- Starting a paid plan grants its credits right away. Credits then arrive monthly from that date, including
+  on yearly plans.
+- Cancelling keeps the plan until the period ends. At expiry, the account returns to Open and keeps its
+  remaining credits. If an expiry webhook goes missing, the plan still lapses one day after its paid period.
+- Someone already subscribed changes or cancels their plan through **Manage subscription**, RevenueCat's
+  customer portal, linked from Plans and from the profile. That way they can't end up paying for two plans at once.
+- Owner accounts are never charged and never need a subscription.
 
 ## Owner access
 

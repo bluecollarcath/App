@@ -63,3 +63,12 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `)
+
+// Columns added after the first release.
+function addColumn(table: string, column: string, ddl: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`)
+}
+// When the paid plan's current period ends (from RevenueCat), and where the plan came from.
+addColumn('users', 'plan_expires_at', 'plan_expires_at TEXT')
+addColumn('users', 'plan_source', "plan_source TEXT NOT NULL DEFAULT 'none'") // 'none' | 'preview' | 'revenuecat'

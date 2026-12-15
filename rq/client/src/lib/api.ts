@@ -58,6 +58,8 @@ export type Account = {
   term: Term
   credits: number
   nextGrantAt: string | null
+  planSource: 'none' | 'preview' | 'revenuecat'
+  planRenewsAt: string | null
   entitlements: Entitlements
   createdAt: string
 }

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Crown, LogOut } from 'lucide-react'
+import { Crown, ExternalLink, LogOut } from 'lucide-react'
 import { api, parseDate, type Account as AccountT } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useBilling } from '../lib/billing'
 import { ErrorNote } from '../components/ui'
 import { Mark } from '../components/Logo'
 
@@ -78,6 +79,7 @@ function AuthForm() {
 
 function Profile({ account }: { account: AccountT }) {
   const { setAccount, logout } = useAuth()
+  const billing = useBilling()
   const navigate = useNavigate()
   const [name, setName] = useState(account.name)
   const [saved, setSaved] = useState(false)
@@ -118,7 +120,13 @@ function Profile({ account }: { account: AccountT }) {
         <Link to="/plans" className="plate p-4 hover:border-mint-deep/60">
           <p className="text-xs uppercase tracking-wider text-dim">Plan</p>
           <p className="mt-1 text-lg font-semibold">{account.planName}</p>
-          <p className="text-xs capitalize text-dim">{account.plan === 'open' ? 'Free' : account.term}</p>
+          <p className="text-xs text-dim">
+            {account.plan === 'open'
+              ? 'Free'
+              : account.planRenewsAt
+                ? `${account.term === 'yearly' ? 'Yearly' : 'Monthly'} · renews ${parseDate(account.planRenewsAt).toLocaleDateString()}`
+                : account.term === 'yearly' ? 'Yearly' : 'Monthly'}
+          </p>
         </Link>
         <Link to="/plans" className="plate p-4 hover:border-mint-deep/60">
           <p className="text-xs uppercase tracking-wider text-dim">Credits</p>
@@ -128,6 +136,12 @@ function Profile({ account }: { account: AccountT }) {
           </p>
         </Link>
       </div>
+
+      {billing.managementURL && account.planSource === 'revenuecat' && (
+        <a href={billing.managementURL} target="_blank" rel="noopener" className="btn btn-ghost w-full">
+          Manage subscription <ExternalLink size={16} />
+        </a>
+      )}
 
       <form onSubmit={save} className="plate space-y-3 p-5">
         <label className="block text-sm font-semibold" htmlFor="name">Name</label>

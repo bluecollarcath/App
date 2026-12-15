@@ -8,15 +8,24 @@ import { signToken, requireAuth, isOwnerEmail, type AuthedRequest } from './auth
 import { COST, PLANS, isPlanId, isTerm, type Plan, type PlanId, type Term } from './plans.js'
 import { examineBelief, examinerConfigured, ExaminerUnavailable, type Examination } from './examine.js'
 import { SAMPLES } from './samples.js'
+import {
+  BILLING_MODE,
+  eventUserIds,
+  fetchActiveSubscription,
+  revenueCatConfigured,
+  subscriptionFromEvent,
+  verifyWebhookAuth,
+  type ActiveSubscription,
+  type RevenueCatEvent,
+} from './billing.js'
 
 const app = express()
 app.use(cors())
 app.use(express.json({ limit: '100kb' }))
 
 const PORT = process.env.PORT ?? 8788
-// 'preview' lets anyone pick a plan without paying, for demos and development.
-// Set BILLING_MODE=live once a payment provider is wired in (see README).
-const BILLING_MODE = process.env.BILLING_MODE ?? 'preview'
+// BILLING_MODE=preview lets anyone pick a plan without paying (demos, development).
+// BILLING_MODE=live takes paid plans only from RevenueCat (see billing.ts and the README).
 const MAX_BELIEF_LENGTH = 280
 
 // ---------- users & entitlements ----------
@@ -30,6 +39,8 @@ type UserRow = {
   term: Term
   credits: number
   last_grant_at: string | null
+  plan_expires_at: string | null
+  plan_source: 'none' | 'preview' | 'revenuecat'
   created_at: string
 }
 
@@ -89,9 +100,70 @@ function applyMonthlyGrants(user: UserRow): UserRow {
   return { ...user, credits, last_grant_at: lastGrant }
 }
 
+// A missed renewal webhook should not cut anyone off at once; allow a day of grace.
+const LAPSE_GRACE_MS = 24 * 60 * 60 * 1000
+
 function loadUser(id: string): UserRow | undefined {
-  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined
-  return row ? applyMonthlyGrants(row) : undefined
+  let row = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined
+  if (!row) return undefined
+  if (
+    row.plan_source === 'revenuecat' &&
+    row.plan_expires_at &&
+    new Date(row.plan_expires_at).getTime() + LAPSE_GRACE_MS < Date.now()
+  ) {
+    setPlan(row, 'open', row.term, 'revenuecat', null)
+    row = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow
+  }
+  return applyMonthlyGrants(row)
+}
+
+/**
+ * Move an account to a plan. Starting a paid plan grants its credits now
+ * (Chambers adds them; the others top up to the allowance). Switching only the
+ * term does not reset credits. Going back to Open keeps what is left.
+ */
+function setPlan(
+  user: UserRow,
+  plan: PlanId,
+  term: Term,
+  source: UserRow['plan_source'],
+  expiresAt: string | null,
+) {
+  const next = PLANS[plan]
+  db.transaction(() => {
+    if (plan === user.plan) {
+      db.prepare('UPDATE users SET term = ?, plan_source = ?, plan_expires_at = ? WHERE id = ?').run(
+        term,
+        plan === 'open' ? 'none' : source,
+        expiresAt,
+        user.id,
+      )
+      return
+    }
+    if (next.recurring) {
+      const credits = next.rollover ? user.credits + next.credits : Math.max(user.credits, next.credits)
+      db.prepare(
+        'UPDATE users SET plan = ?, term = ?, credits = ?, last_grant_at = ?, plan_source = ?, plan_expires_at = ? WHERE id = ?',
+      ).run(plan, term, credits, new Date().toISOString(), source, expiresAt, user.id)
+      insertLedger.run(user.id, credits - user.credits, `${next.name} plan started`)
+    } else {
+      db.prepare(
+        "UPDATE users SET plan = 'open', last_grant_at = NULL, plan_source = 'none', plan_expires_at = NULL WHERE id = ?",
+      ).run(user.id)
+      insertLedger.run(user.id, 0, `${PLANS[user.plan].name} plan ended`)
+    }
+  })()
+}
+
+/** Bring an account in line with what RevenueCat says it has paid for. */
+function applySubscription(userId: string, active: ActiveSubscription | null) {
+  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as UserRow | undefined
+  if (!row) return
+  if (active) {
+    setPlan(row, active.plan, active.term, 'revenuecat', active.expiresAt)
+  } else if (row.plan !== 'open' && row.plan_source === 'revenuecat') {
+    setPlan(row, 'open', row.term, 'revenuecat', null)
+  }
 }
 
 function accountView(user: UserRow) {
@@ -107,6 +179,8 @@ function accountView(user: UserRow) {
     term: user.term,
     credits: user.credits,
     nextGrantAt: plan.recurring && user.last_grant_at ? addMonth(user.last_grant_at).toISOString() : null,
+    planSource: user.plan_source,
+    planRenewsAt: user.plan_expires_at,
     entitlements: entitlements(user),
     createdAt: user.created_at,
   }
@@ -232,7 +306,7 @@ function cleanText(v: unknown): string | null {
 // ---------- routes: public ----------
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, examiner: examinerConfigured(), billing: BILLING_MODE })
+  res.json({ ok: true, examiner: examinerConfigured(), billing: BILLING_MODE, revenuecat: revenueCatConfigured() })
 })
 
 app.get('/api/plans', (_req, res) => {
@@ -337,35 +411,79 @@ app.post(
       res.status(400).json({ error: 'Choose a plan and a term.' })
       return
     }
-    if (BILLING_MODE !== 'preview' && plan !== 'open') {
-      res.status(501).json({ error: 'Checkout is not connected yet.' })
+    if (BILLING_MODE === 'live') {
+      // Paid plans start and end through RevenueCat checkout and its webhooks.
+      res.status(409).json({
+        error:
+          plan === 'open'
+            ? 'To go back to Open, cancel your subscription from Manage subscription. You keep your plan until the period ends.'
+            : 'Paid plans start through checkout.',
+        code: 'checkout',
+      })
       return
     }
-    const next = PLANS[plan]
-    db.transaction(() => {
-      if (plan === user.plan) {
-        // Switching monthly <-> yearly does not reset credits.
-        db.prepare('UPDATE users SET term = ? WHERE id = ?').run(term, user.id)
-        return
-      }
-      if (next.recurring) {
-        const credits = next.rollover ? user.credits + next.credits : Math.max(user.credits, next.credits)
-        db.prepare('UPDATE users SET plan = ?, term = ?, credits = ?, last_grant_at = ? WHERE id = ?').run(
-          plan,
-          term,
-          credits,
-          new Date().toISOString(),
-          user.id,
-        )
-        insertLedger.run(user.id, credits - user.credits, `${next.name} plan started`)
-      } else {
-        // Back to Open: keep whatever credits are left, no further grants.
-        db.prepare('UPDATE users SET plan = ?, term = ?, last_grant_at = NULL WHERE id = ?').run(plan, term, user.id)
-      }
-    })()
+    setPlan(user, plan, term, 'preview', null)
     res.json({ account: accountView(loadUser(user.id)!) })
   }),
 )
+
+// The app calls this right after a checkout finishes, so the plan shows up
+// without waiting for the webhook. It asks RevenueCat directly; nothing the
+// client sends decides the plan.
+app.post(
+  '/api/billing/sync',
+  ...withUser(async (_req, res, user) => {
+    if (BILLING_MODE !== 'live' || !revenueCatConfigured()) {
+      res.json({ account: accountView(user) })
+      return
+    }
+    try {
+      applySubscription(user.id, await fetchActiveSubscription(user.id))
+    } catch (err) {
+      console.error('RevenueCat sync failed', err)
+      res.status(502).json({ error: 'Could not reach the billing service. Your plan will update shortly.' })
+      return
+    }
+    res.json({ account: accountView(loadUser(user.id)!) })
+  }),
+)
+
+// RevenueCat calls this after every subscription change. Configure the URL and
+// the Authorization header value in RevenueCat: Project settings > Integrations > Webhooks.
+app.post('/api/revenuecat/webhook', async (req, res) => {
+  if (!verifyWebhookAuth(req)) {
+    res.status(401).json({ error: 'Invalid webhook authorization' })
+    return
+  }
+  const event = req.body?.event as RevenueCatEvent | undefined
+  if (!event?.type || !event.app_user_id) {
+    res.status(400).json({ error: 'Malformed webhook payload' })
+    return
+  }
+  if (event.type === 'TEST') {
+    res.json({ received: true })
+    return
+  }
+  const known = db.prepare('SELECT id FROM users WHERE id = ?')
+  const userIds = eventUserIds(event).filter((id) => known.get(id))
+  try {
+    for (const id of userIds) {
+      if (revenueCatConfigured()) {
+        // Ask RevenueCat for the current state instead of trusting event order.
+        applySubscription(id, await fetchActiveSubscription(id))
+      } else {
+        const fromEvent = subscriptionFromEvent(event)
+        if (fromEvent !== undefined) applySubscription(id, fromEvent)
+      }
+    }
+  } catch (err) {
+    console.error('RevenueCat webhook failed', err)
+    // A non-2xx response makes RevenueCat retry the delivery later.
+    res.status(500).json({ error: 'Could not apply the event' })
+    return
+  }
+  res.json({ received: true, users: userIds.length })
+})
 
 // ---------- routes: beliefs ----------
 

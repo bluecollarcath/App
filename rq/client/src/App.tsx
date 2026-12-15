@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { AuthProvider, useAuth } from './lib/auth'
+import { BillingProvider } from './lib/billing'
 import { Layout } from './components/Layout'
 import Home from './pages/Home'
 import Desk from './pages/Desk'
@@ -21,6 +22,7 @@ function RequireAccount({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <BillingProvider>
       <BrowserRouter>
         <Layout>
           <Routes>
@@ -35,6 +37,7 @@ export default function App() {
           </Routes>
         </Layout>
       </BrowserRouter>
+      </BillingProvider>
     </AuthProvider>
   )
 }
