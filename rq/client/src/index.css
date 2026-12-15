@@ -1,29 +1,33 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/manrope/index.css";
 
-/* RQ — "case file": black, bone, one hard red. Square edges, thin rules,
-   monospaced labels. No glows, no gradients, no rounded cards. */
+/* RQ — "debate hall": warm sand paper, deep plum ink, one burnt-orange accent.
+   Beliefs set in an expressive serif; the other side arrives as a full-width plum band.
+   Deliberately no neon, no glows, no gradients, no rounded cards, no dashboard numbers. */
 @theme {
-  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
 
-  --radius-none: 0;
-  --color-ink: #0b0b0a;
-  --color-sheet: #121211;
-  --color-rule: #2c2a27;
-  --color-bone: #ebe5d8;
-  --color-dim: #8d877c;
-  --color-red: #e23b26;
-  --color-red-deep: #a8291a;
+  --color-sand: #f1e9d8;
+  --color-sand-2: #e8dec9;
+  --color-cream: #f8f3e9;
+  --color-line: #d9ccb3;
+  --color-plum: #2a1a33;
+  --color-plum-2: #3b2948;
+  --color-mute: #6e6173;
+  --color-tang: #d9521f;
 }
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 
 html, body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
 
 body {
   margin: 0;
-  background: var(--color-ink);
-  color: var(--color-bone);
+  background: var(--color-sand);
+  color: var(--color-plum);
   font-family: var(--font-sans);
   min-height: 100svh;
   -webkit-font-smoothing: antialiased;
@@ -31,49 +35,52 @@ body {
 
 #root { min-height: 100svh; display: flex; flex-direction: column; }
 
-/* Mono label: the dossier voice for every small caption. */
-.label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-dim);
+::selection { background: var(--color-tang); color: var(--color-cream); }
+
+.serif { font-family: var(--font-serif); font-optical-sizing: auto; }
+
+/* Small italic serif lead-in, e.g. "the other side". */
+.kicker {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--color-tang);
 }
 
-/* A sheet: flat, square, one hairline border. */
-.sheet { background: var(--color-sheet); border: 1px solid var(--color-rule); }
+/* Small uppercase sans for meta lines. */
+.meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  padding: 0.75rem 1.1rem; border: 1px solid transparent;
-  font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  padding: 0.8rem 1.25rem; border-radius: 3px; border: 1.5px solid transparent;
+  font-size: 0.95rem; font-weight: 700;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
 }
+.btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.4; pointer-events: none; }
-.btn-primary { background: var(--color-bone); color: var(--color-ink); }
-.btn-primary:hover { background: #fff; }
-.btn-red { background: var(--color-red); color: #fff; }
-.btn-red:hover { background: #f04a34; }
-.btn-ghost { background: transparent; color: var(--color-bone); border-color: var(--color-rule); }
-.btn-ghost:hover { border-color: var(--color-bone); }
+.btn-ink { background: var(--color-plum); color: var(--color-cream); }
+.btn-ink:hover { background: var(--color-plum-2); }
+.btn-tang { background: var(--color-tang); color: var(--color-cream); }
+.btn-tang:hover { background: #c4461a; }
+.btn-line { background: transparent; color: var(--color-plum); border-color: var(--color-plum); }
+.btn-line:hover { background: var(--color-plum); color: var(--color-cream); }
 
 .field {
-  width: 100%; background: transparent; border: 1px solid var(--color-rule);
-  padding: 0.75rem 0.9rem; color: var(--color-bone); font-size: 1rem; outline: none;
+  width: 100%; background: var(--color-cream); border: 1.5px solid var(--color-line); border-radius: 3px;
+  padding: 0.8rem 0.95rem; color: var(--color-plum); font-size: 1rem; outline: none;
 }
-.field:focus { border-color: var(--color-bone); }
+.field::placeholder { color: var(--color-mute); }
+.field:focus { border-color: var(--color-plum); }
 
-/* Tags read like stamped file markings: [ MONEY ] */
-.tag {
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  font-family: var(--font-mono); font-size: 0.64rem; font-weight: 600;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--color-dim); border: 1px solid var(--color-rule); padding: 0.12rem 0.4rem;
-}
-.tag-red { color: var(--color-red); border-color: var(--color-red-deep); }
-.tag-bone { color: var(--color-bone); border-color: var(--color-dim); }
+/* Full-width band that breaks out of the page column. */
+.bleed { margin-inline: -1rem; padding-inline: 1rem; }
+@media (min-width: 640px) { .bleed { margin-inline: -2rem; padding-inline: 2rem; } }
 
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }

@@ -7,38 +7,39 @@ import { BeliefRow, DeskStatus, ErrorNote, PageHead } from '../components/ui'
 
 export default function Desk() {
   const { account } = useAuth()
-  const [beliefs, setBeliefs] = useState<BeliefSummary[] | null>(null)
-  const [total, setTotal] = useState(0)
+  const [all, setAll] = useState<BeliefSummary[] | null>(null)
   const [score, setScore] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     api<{ beliefs: BeliefSummary[]; score: number }>('/beliefs')
       .then((r) => {
-        setTotal(r.beliefs.length)
-        setBeliefs(r.beliefs.filter((b) => b.status !== 'filed'))
+        setAll(r.beliefs)
         setScore(r.score)
       })
       .catch((e) => setError(e.message))
   }, [])
 
+  const onDesk = all?.filter((b) => b.status !== 'filed') ?? null
+  const examined = all?.filter((b) => b.examinations > 0).length ?? 0
+
   return (
-    <div className="space-y-6">
-      <PageHead kicker="Desk" title={account ? `${account.name.split(' ')[0]}’s desk` : 'Desk'} />
-      <DeskStatus score={score} count={total} />
-      <Link to="/new" className="btn btn-red w-full !py-4">
-        <Plus size={17} strokeWidth={2.5} /> New belief
+    <div className="space-y-7">
+      <PageHead kicker="your desk" title={account ? `Good to see you, ${account.name.split(' ')[0]}.` : 'Your desk'} />
+      <DeskStatus score={score} count={all?.length ?? 0} examined={examined} />
+      <Link to="/new" className="btn btn-ink w-full !py-4 text-base">
+        <Plus size={19} strokeWidth={2.5} /> New belief
       </Link>
       <ErrorNote error={error} />
-      {beliefs && beliefs.length === 0 && (
-        <p className="border border-dashed border-rule p-6 text-center text-dim">Nothing on the desk. Write a belief to begin.</p>
+      {onDesk && onDesk.length === 0 && (
+        <p className="serif py-6 text-center text-lg italic text-mute">Your desk is clear. Write a belief to begin.</p>
       )}
-      <div className="border-t border-rule">
-        {beliefs?.map((b) => <BeliefRow key={b.id} b={b} />)}
+      <div className="border-t border-line">
+        {onDesk?.map((b) => <BeliefRow key={b.id} b={b} />)}
       </div>
-      {beliefs && beliefs.some((b) => b.sample && b.examinations === 0) && (
-        <p className="font-mono text-xs leading-relaxed text-dim">
-          → Try a sample: open one and press <span className="text-bone">Examine this belief</span>. Free.
+      {onDesk && onDesk.some((b) => b.sample && b.examinations === 0) && (
+        <p className="text-sm text-mute">
+          Try a sample: open one and tap <span className="font-bold text-plum">Examine this belief</span>. It’s free.
         </p>
       )}
     </div>

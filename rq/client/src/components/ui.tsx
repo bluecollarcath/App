@@ -1,78 +1,69 @@
-import type { BeliefSummary } from '../lib/api'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import type { BeliefSummary } from '../lib/api'
 
 export function ErrorNote({ error }: { error: string | null }) {
   if (!error) return null
-  return (
-    <p className="border-l-2 border-red bg-red/5 px-3 py-2 font-mono text-xs leading-relaxed text-red">{error}</p>
-  )
+  return <p className="border-l-[3px] border-tang bg-cream px-3.5 py-2.5 text-sm font-semibold leading-relaxed text-tang">{error}</p>
 }
 
-/** File number, e.g. 004. */
-export function fileNo(n: number) {
-  return String(n).padStart(3, '0')
-}
-
-/**
- * How examined the desk is, as a line on a file cover rather than a dashboard:
- * a count and a row of tick marks.
- */
-export function DeskStatus({ score, count }: { score: number; count: number }) {
-  const ticks = 20
-  const filled = Math.round((score / 100) * ticks)
-  return (
-    <div className="border-y border-rule py-3">
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="label">{count} on file</span>
-        <span className="label">
-          Examined <span className="text-bone">{score}%</span>
-        </span>
-      </div>
-      <div className="mt-2.5 flex gap-[3px]" aria-hidden>
-        {Array.from({ length: ticks }, (_, i) => (
-          <span key={i} className={`h-3 flex-1 ${i < filled ? 'bg-red' : 'border border-rule'}`} />
-        ))}
-      </div>
-      <p className="mt-2 font-mono text-[0.68rem] leading-relaxed text-dim">
-        Examined, answered, settled. Not whether you were right.
-      </p>
-    </div>
-  )
-}
-
-export function StatusTag({ b }: { b: BeliefSummary }) {
-  if (b.status === 'filed') return <span className="tag tag-red">Filed</span>
-  if (b.status === 'held') return <span className="tag tag-bone">Held</span>
-  if (b.examinations > 0) return <span className="tag tag-bone">Examined</span>
-  return <span className="tag">Open</span>
-}
-
-/** One belief as a ledger row: file number, markings, the sentence. */
-export function BeliefRow({ b }: { b: BeliefSummary }) {
-  return (
-    <Link to={`/b/${b.id}`} className="group flex gap-4 border-b border-rule py-4 transition-colors hover:bg-sheet">
-      <span className="w-9 shrink-0 pt-0.5 font-mono text-xs text-red">{fileNo(b.no)}</span>
-      <div className="min-w-0 flex-1">
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="tag">{b.subject}</span>
-          <StatusTag b={b} />
-          {b.sample && <span className="tag">Sample</span>}
-        </div>
-        <p className="text-[1.05rem] font-medium leading-snug text-bone">{b.text}</p>
-      </div>
-      <ArrowUpRight size={18} className="mt-0.5 shrink-0 text-dim transition group-hover:text-red" />
-    </Link>
-  )
-}
-
-/** A page heading in the file style: small mono kicker, big plain title. */
-export function PageHead({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+export function PageHead({ kicker, title, children }: { kicker: string; title: ReactNode; children?: ReactNode }) {
   return (
     <div>
-      <p className="label text-red">{kicker}</p>
-      <h1 className="mt-1.5 text-3xl font-bold tracking-tight">{title}</h1>
-      {children && <p className="mt-2 max-w-lg leading-relaxed text-dim">{children}</p>}
+      <p className="kicker">{kicker}</p>
+      <h1 className="serif mt-1 text-[2.4rem] font-semibold leading-[1.05] tracking-tight">{title}</h1>
+      {children && <p className="mt-3 max-w-lg leading-relaxed text-mute">{children}</p>}
     </div>
+  )
+}
+
+export function statusText(b: BeliefSummary): string {
+  if (b.status === 'filed') return 'Filed'
+  if (b.status === 'held') return 'Held'
+  if (b.examinations > 0) return 'Examined'
+  return 'Not yet examined'
+}
+
+/** How examined the desk is, said in a sentence with one thin line under it. */
+export function DeskStatus({ score, count, examined }: { score: number; count: number; examined: number }) {
+  return (
+    <div className="border-y border-line py-4">
+      <p className="serif text-lg leading-snug">
+        {count === 0 ? (
+          'Nothing on your desk yet.'
+        ) : (
+          <>
+            You’ve examined <span className="text-tang">{examined} of {count}</span> belief{count === 1 ? '' : 's'}. Your desk is{' '}
+            <span className="text-tang">{score}%</span> worked through.
+          </>
+        )}
+      </p>
+      <div className="mt-3 h-[3px] bg-line" aria-hidden>
+        <div className="h-full bg-plum transition-all" style={{ width: `${score}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-mute">Examined, answered and settled. Not a score for being right.</p>
+    </div>
+  )
+}
+
+/** One belief as a line in the record: the sentence, then a quiet meta line. */
+export function BeliefRow({ b }: { b: BeliefSummary }) {
+  return (
+    <Link to={`/b/${b.id}`} className="group block border-b border-line py-5">
+      <p className="serif text-[1.35rem] leading-snug transition-colors group-hover:text-tang">{b.text}</p>
+      <p className="meta mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>No. {b.no}</span>
+        <span aria-hidden>·</span>
+        <span>{b.subject}</span>
+        <span aria-hidden>·</span>
+        <span className={b.examinations > 0 || b.status !== 'desk' ? 'text-plum' : ''}>{statusText(b)}</span>
+        {b.sample && (
+          <>
+            <span aria-hidden>·</span>
+            <span>Sample</span>
+          </>
+        )}
+      </p>
+    </Link>
   )
 }

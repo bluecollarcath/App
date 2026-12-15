@@ -9,8 +9,8 @@ function Tab({ to, children }: { to: string; children: ReactNode }) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `border-b-2 px-1.5 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition-colors sm:px-2 ${
-          isActive ? 'border-red text-bone' : 'border-transparent text-dim hover:text-bone'
+        `whitespace-nowrap border-b-2 py-1 text-[0.9rem] font-bold transition-colors ${
+          isActive ? 'border-tang text-plum' : 'border-transparent text-mute hover:text-plum'
         }`
       }
     >
@@ -23,12 +23,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const { account } = useAuth()
   return (
     <>
-      <header className="safe-top sticky top-0 z-20 border-b border-rule bg-ink">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
-          <Link to={account ? '/desk' : '/'} className="shrink-0">
-            <Mark size={32} />
+      <header className="safe-top sticky top-0 z-20 border-b border-line bg-sand/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-8">
+          <Link to={account ? '/desk' : '/'} className="shrink-0" aria-label="RQ home">
+            <Mark height={26} />
           </Link>
-          <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:gap-1">
+          <nav className="flex min-w-0 flex-1 items-center gap-3.5 overflow-x-auto sm:gap-5">
             {account ? (
               <>
                 <Tab to="/desk">Desk</Tab>
@@ -44,22 +44,23 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
           {account && (
             <>
-              <Link to="/plans" title="Credits" className="shrink-0 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-dim hover:text-bone">
-                {account.owner ? <span className="text-red">Owner</span> : <><span className="text-bone">{account.credits}</span> cr</>}
+              <Link to="/plans" className="hidden shrink-0 text-sm font-bold text-mute hover:text-plum min-[400px]:block">
+                {account.owner ? <span className="text-tang">Owner</span> : `${account.credits} cr`}
               </Link>
-              <Link to="/new" aria-label="New belief" className="btn btn-red shrink-0 !gap-1 !px-2.5 !py-1.5">
-                <Plus size={15} strokeWidth={2.5} /> <span className="hidden sm:inline">New</span>
+              <Link to="/new" aria-label="New belief" className="btn btn-ink shrink-0 !px-2.5 !py-2">
+                <Plus size={17} strokeWidth={2.5} /> <span className="hidden sm:inline">New</span>
               </Link>
             </>
           )}
-          <Link to="/account" aria-label="Account" className="shrink-0 p-1 text-dim hover:text-bone">
-            <UserRound size={19} />
+          <Link to="/account" aria-label="Account" className="shrink-0 text-mute hover:text-plum">
+            <UserRound size={21} />
           </Link>
         </div>
       </header>
-      <main className="safe-bottom mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-7">{children}</main>
-      <footer className="mx-auto w-full max-w-3xl border-t border-rule px-4 py-5">
-        <p className="label">RQ · Examine what you believe</p>
+      <main className="safe-bottom mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-8">{children}</main>
+      <footer className="mx-auto flex w-full max-w-3xl items-center justify-between border-t border-line px-4 py-6 sm:px-8">
+        <Mark height={18} />
+        <p className="serif text-sm italic text-mute">One sentence at a time.</p>
       </footer>
     </>
   )

@@ -1,46 +1,42 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Archive, ArrowLeft, Check, Loader2, PenLine, RotateCw, Trash2 } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import { api, parseDate, type Account, type BeliefDetail, type Examination } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { ErrorNote, StatusTag, fileNo } from '../components/ui'
+import { ErrorNote, statusText } from '../components/ui'
 
-function ExamSheet({ exam, latest, no }: { exam: Examination; latest: boolean; no: number }) {
-  const row = 'grid gap-1.5 border-b border-rule px-5 py-5 last:border-b-0 sm:grid-cols-[8.5rem_1fr] sm:gap-5'
+/** An examination: the other side as a plum band, then assumptions, where it holds, and the sharper line. */
+function ExamBrief({ exam, latest }: { exam: Examination; latest: boolean }) {
   return (
-    <article className={`sheet ${latest ? '' : 'opacity-60'}`}>
-      <header className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3">
-        <span className="label text-red">Examination {fileNo(no)}</span>
-        <span className="label">{parseDate(exam.createdAt).toLocaleDateString()}</span>
-      </header>
-      {!latest && <p className="border-b border-rule px-5 py-3 text-sm text-dim">Of: “{exam.beliefText}”</p>}
-      <dl>
-        <div className={row}>
-          <dt className="label text-red">Against</dt>
-          <dd className="leading-relaxed">{exam.otherSide}</dd>
-        </div>
-        <div className={row}>
-          <dt className="label">Assumes</dt>
-          <dd>
-            <ol className="space-y-2">
-              {exam.assumptions.map((a, i) => (
-                <li key={a} className="grid grid-cols-[1.6rem_1fr] leading-relaxed">
-                  <span className="font-mono text-xs leading-6 text-dim">{String.fromCharCode(97 + i)}.</span>
-                  <span>{a}</span>
-                </li>
-              ))}
-            </ol>
-          </dd>
-        </div>
-        <div className={row}>
-          <dt className="label">Holds where</dt>
-          <dd className="leading-relaxed">{exam.whereItHolds}</dd>
-        </div>
-        <div className={`${row} border-l-4 border-l-red`}>
-          <dt className="label text-bone">Sharper line</dt>
-          <dd className="text-lg font-bold leading-snug">{exam.sharperLine}</dd>
-        </div>
-      </dl>
+    <article className={latest ? '' : 'opacity-60'}>
+      {!latest && (
+        <p className="mb-3 text-sm text-mute">
+          Earlier examination, {parseDate(exam.createdAt).toLocaleDateString()}, of “{exam.beliefText}”
+        </p>
+      )}
+      <section className="bleed bg-plum py-8 text-cream">
+        <p className="serif text-sm italic text-tang">the other side</p>
+        <p className="serif mt-2 text-[1.3rem] leading-relaxed">{exam.otherSide}</p>
+      </section>
+      <section className="border-b border-line py-7">
+        <p className="kicker">it assumes</p>
+        <ol className="mt-3 space-y-3">
+          {exam.assumptions.map((a, i) => (
+            <li key={a} className="grid grid-cols-[2rem_1fr] leading-relaxed">
+              <span className="serif text-xl leading-6 text-tang">{i + 1}</span>
+              <span>{a}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="py-7">
+        <p className="kicker">it holds where</p>
+        <p className="mt-2 leading-relaxed">{exam.whereItHolds}</p>
+      </section>
+      <section className="bleed bg-sand-2 py-8">
+        <p className="serif text-sm italic text-tang">a sharper line</p>
+        <p className="serif mt-2 text-[1.45rem] font-semibold leading-snug">{exam.sharperLine}</p>
+      </section>
     </article>
   )
 }
@@ -89,80 +85,91 @@ export default function Belief() {
   }
 
   if (!data) {
-    return error ? <ErrorNote error={error} /> : <p className="label mt-16 text-center">Retrieving file…</p>
+    return error ? <ErrorNote error={error} /> : <p className="serif mt-16 text-center italic text-mute">Opening…</p>
   }
 
   const { belief, examinations, replies, nextExamCost, olderHidden } = data
   const examined = examinations.length > 0
   const ent = account?.entitlements
   const costLabel = nextExamCost === 0 ? 'free' : `${nextExamCost} credit${nextExamCost === 1 ? '' : 's'}`
+  const back = belief.status === 'filed' ? '/repository' : '/desk'
 
   return (
-    <div className="space-y-5">
-      <Link to={belief.status === 'filed' ? '/repository' : '/desk'} className="label inline-flex items-center gap-1.5 hover:text-bone">
-        <ArrowLeft size={14} /> Back to {belief.status === 'filed' ? 'repository' : 'desk'}
+    <div>
+      <Link to={back} className="inline-flex items-center gap-1.5 text-sm font-bold text-mute hover:text-plum">
+        <ArrowLeft size={16} /> {belief.status === 'filed' ? 'Repository' : 'Desk'}
       </Link>
 
-      <div className="border-b border-rule pb-6">
-        <p className="label mb-3 text-red">File {fileNo(belief.no)}</p>
-        <div className="mb-4 flex flex-wrap items-center gap-1.5">
-          <span className="tag">{belief.subject}</span>
-          <StatusTag b={belief} />
-          {belief.usedLine && <span className="tag">Rewritten</span>}
-          {belief.sample && <span className="tag">Sample</span>}
-        </div>
-        <p className="text-[1.9rem] font-bold leading-[1.12] tracking-tight">{belief.text}</p>
+      <header className="mt-6 pb-7">
+        <p className="meta">
+          No. {belief.no} · {belief.subject} · <span className="text-plum">{statusText(belief)}</span>
+          {belief.sample && ' · Sample'}
+        </p>
+        <h1 className="serif mt-3 text-[2.2rem] font-semibold leading-[1.1] tracking-tight">{belief.text}</h1>
         {belief.usedLine && belief.originalText !== belief.text && (
-          <p className="mt-4 font-mono text-xs leading-relaxed text-dim">
-            <span className="line-through decoration-red">{belief.originalText}</span>
+          <p className="serif mt-4 italic text-mute">
+            You first wrote: <span className="line-through decoration-tang decoration-2">{belief.originalText}</span>
           </p>
         )}
-      </div>
+      </header>
 
       <button
         onClick={() => act('examine', '/examine')}
         disabled={busy !== null}
-        className={`btn w-full !py-4 ${examined ? 'btn-ghost' : 'btn-red'}`}
+        className={`btn w-full !py-4 text-base ${examined ? 'btn-line' : 'btn-tang'}`}
       >
         {busy === 'examine' ? (
           <><Loader2 size={18} className="animate-spin" /> Examining…</>
         ) : examined ? (
-          <><RotateCw size={18} /> Examine again · {costLabel}</>
+          <>Examine again · {costLabel}</>
         ) : (
           <>Examine this belief · {costLabel}</>
         )}
       </button>
-      <ErrorNote error={error} />
+      <div className="mt-4"><ErrorNote error={error} /></div>
 
       {examined && (
-        <>
-          {examinations.map((x, i) => <ExamSheet key={x.id} exam={x} latest={i === 0} no={examinations.length - i + olderHidden} />)}
+        <div className="mt-6 space-y-10">
+          {examinations.map((x, i) => <ExamBrief key={x.id} exam={x} latest={i === 0} />)}
           {olderHidden > 0 && (
-            <p className="font-mono text-xs text-dim">
-              {olderHidden} earlier examination{olderHidden === 1 ? '' : 's'} kept on <Link to="/plans" className="text-red underline">Chambers</Link>.
+            <p className="text-sm text-mute">
+              {olderHidden} earlier examination{olderHidden === 1 ? ' is' : 's are'} kept on{' '}
+              <Link to="/plans" className="font-bold text-tang underline">Chambers</Link>.
             </p>
           )}
-
-          <div className="grid grid-cols-2 gap-2.5 [&>.btn]:!px-2 [&>.btn]:!tracking-[0.08em]">
-            <button onClick={() => act('hold', '/hold')} disabled={busy !== null || belief.status === 'filed'} className={`btn ${belief.status === 'held' ? 'btn-primary' : 'btn-ghost'}`}>
-              <Check size={18} /> {belief.status === 'held' ? 'Holding' : 'Hold this'}
-            </button>
-            <button onClick={() => act('line', '/use-line')} disabled={busy !== null || belief.text === examinations[0].sharperLine} className="btn btn-ghost">
-              <PenLine size={18} /> Use this line
-            </button>
-          </div>
-        </>
+        </div>
       )}
 
-      <section className="space-y-3">
-        <h2 className="label border-b border-rule pb-3">Your replies · {replies.length}</h2>
-        {replies.map((r) => (
-          <div key={r.id} className="border-l-2 border-rule pl-4">
-            <p className="leading-relaxed">{r.text}</p>
-            <p className="label mt-1.5">{parseDate(r.createdAt).toLocaleString()}</p>
-          </div>
-        ))}
-        <form onSubmit={sendReply} className="space-y-2">
+      {examined && (
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <button
+            onClick={() => act('hold', '/hold')}
+            disabled={busy !== null || belief.status === 'filed'}
+            className={`btn ${belief.status === 'held' ? 'btn-ink' : 'btn-line'}`}
+          >
+            {belief.status === 'held' ? 'Holding it' : 'Hold this'}
+          </button>
+          <button
+            onClick={() => act('line', '/use-line')}
+            disabled={busy !== null || belief.text === examinations[0].sharperLine}
+            className="btn btn-line"
+          >
+            Use this line
+          </button>
+        </div>
+      )}
+
+      <section className="mt-12">
+        <p className="kicker">your replies</p>
+        <div className="mt-3 space-y-4">
+          {replies.map((r) => (
+            <div key={r.id} className="border-l-[3px] border-plum pl-4">
+              <p className="serif text-lg leading-relaxed">{r.text}</p>
+              <p className="mt-1 text-xs text-mute">{parseDate(r.createdAt).toLocaleString()}</p>
+            </div>
+          ))}
+        </div>
+        <form onSubmit={sendReply} className="mt-4 space-y-3">
           <textarea
             value={reply}
             onChange={(e) => setReply(e.target.value)}
@@ -170,19 +177,25 @@ export default function Belief() {
             placeholder={examined ? 'Push back, concede a point, or add what it missed. The next examination reads this.' : 'Add a note to this belief.'}
             className="field resize-none"
           />
-          <button className="btn btn-ghost w-full" disabled={busy !== null || !reply.trim()}>Add reply</button>
+          <button className="btn btn-line w-full" disabled={busy !== null || !reply.trim()}>Add reply</button>
         </form>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
         {ent?.canFile ? (
-          <button onClick={() => act('file', '/file')} disabled={busy !== null || (!examined && belief.status !== 'filed')} className="btn btn-ghost">
-            <Archive size={18} /> {belief.status === 'filed' ? 'Take out of repository' : 'File into repository'}
+          <button
+            onClick={() => act('file', '/file')}
+            disabled={busy !== null || (!examined && belief.status !== 'filed')}
+            className="btn btn-line"
+          >
+            {belief.status === 'filed' ? 'Take out of the repository' : 'File in the repository'}
           </button>
         ) : (
-          <Link to="/plans" className="label hover:text-bone"><Archive size={13} className="mr-1.5 inline" />Filing is part of Chambers</Link>
+          <Link to="/plans" className="text-sm text-mute hover:text-plum">
+            Filing in the repository is part of <span className="font-bold text-tang">Chambers</span>
+          </Link>
         )}
-        <button onClick={remove} className="label inline-flex items-center gap-1.5 hover:text-red"><Trash2 size={13} /> Remove</button>
+        <button onClick={remove} className="text-sm font-bold text-mute hover:text-tang">Remove</button>
       </div>
     </div>
   )

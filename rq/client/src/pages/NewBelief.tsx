@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { api, ApiError, type Account, type BeliefSummary } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { ErrorNote } from '../components/ui'
+import { ErrorNote, PageHead } from '../components/ui'
 
 const MAX = 280
 const PROMPTS = ['Remote work is…', 'The best way to save money is…', 'People change when…', 'Social media has made…']
@@ -34,39 +34,39 @@ export default function NewBelief() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <button type="button" onClick={() => navigate(-1)} className="label inline-flex items-center gap-1.5 hover:text-bone">
-        <ArrowLeft size={14} /> Back
+    <form onSubmit={submit} className="space-y-6">
+      <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm font-bold text-mute hover:text-plum">
+        <ArrowLeft size={16} /> Back
       </button>
-      <div>
-        <p className="label text-red">New file</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">New belief</h1>
-        <p className="mt-1 text-dim">One sentence. Write what you actually think, not what sounds safe.</p>
-      </div>
-      <div className="sheet">
+      <PageHead kicker="a new belief" title="What do you believe?">
+        One sentence. Write what you actually think, not what sounds safe.
+      </PageHead>
+      <div className="border-b-2 border-plum">
         <textarea
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, MAX))}
-          rows={4}
-          placeholder="e.g. Working from home makes people less productive."
-          className="w-full resize-none bg-transparent p-4 text-xl font-medium leading-snug text-bone outline-none placeholder:text-dim"
+          rows={3}
+          placeholder="Working from home makes people less productive."
+          className="serif w-full resize-none bg-transparent py-2 text-[1.75rem] leading-snug text-plum outline-none placeholder:text-mute/60"
         />
-        <div className="label flex items-center justify-between border-t border-rule px-4 py-2.5">
-          <span>{account?.owner ? 'Owner: no credits used' : `Costs ${cost} credit · you have ${account?.credits ?? 0}`}</span>
-          <span className={text.length > MAX - 20 ? 'text-red' : ''}>{text.length}/{MAX}</span>
-        </div>
+      </div>
+      <div className="flex items-center justify-between text-sm text-mute">
+        <span>{account?.owner ? 'Owner: no credits used' : `Costs ${cost} credit · you have ${account?.credits ?? 0}`}</span>
+        <span className={text.length > MAX - 20 ? 'font-bold text-tang' : ''}>{text.length}/{MAX}</span>
       </div>
       {!text && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {PROMPTS.map((p) => (
-            <button key={p} type="button" onClick={() => setText(p.replace('…', ' '))} className="tag hover:border-dim hover:text-bone">{p}</button>
+            <button key={p} type="button" onClick={() => setText(p.replace('…', ' '))} className="serif italic text-mute underline decoration-line underline-offset-4 hover:text-tang">
+              {p}
+            </button>
           ))}
         </div>
       )}
       <ErrorNote error={error} />
-      <button className="btn btn-red w-full !py-4" disabled={busy || text.trim().length < 4}>
-        {busy ? 'Putting it on your desk…' : 'Put it on the desk'}
+      <button className="btn btn-ink w-full !py-4 text-base" disabled={busy || text.trim().length < 4}>
+        {busy ? 'Putting it on your desk…' : 'Put it on my desk'}
       </button>
     </form>
   )

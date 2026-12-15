@@ -99,12 +99,17 @@ validated with a Zod schema. Server-side refusal fallback is enabled. If the mod
 retries on a fallback model within the same call. Re-examinations include your replies, so the next
 examination takes them into account.
 
-## The mark
+## Look and logo
 
-`client/src/components/Logo.tsx` draws a sharp, cut **RQ**, white on black, in a single stroke weight. A thin
-bar cuts across both letters. To use your exact artwork instead, put it at `client/public/mark.svg`
-and set `USE_FILE = true` in `Logo.tsx`. Then regenerate the icons and share card with
-`node scripts/gen-icons.mjs`, which needs Playwright.
+RQ uses a "debate hall" look: a warm sand page, deep plum ink, and one burnt-orange accent. Beliefs are set in
+Fraunces, a serif, and body text in Manrope. Both fonts are bundled through `@fontsource`, so no font CDN is
+needed. In every examination, the other side arrives as a full-width plum band. Colours live in
+`client/src/index.css`.
+
+The logo is a ligature: the R's leg sweeps down and becomes the Q's tail, ending in an orange full stop,
+because every belief is one sentence. It's drawn in `client/src/components/Logo.tsx`.
+`node scripts/gen-icons.mjs`, which needs Playwright, redraws `favicon.svg`, `mark.svg`, the app icons,
+and the share card from the same paths.
 
 ## Running it
 

@@ -1,28 +1,40 @@
-// The RQ mark: sharp, cut letters in one stroke weight, white on black,
-// with a thin bar cutting across both letters and the Q's tail leaving the letter.
-// To use your own artwork instead, replace public/mark.svg and set USE_FILE to true.
-const USE_FILE = false
+// The RQ ligature: the R's leg sweeps down and becomes the Q's tail, ending in a
+// full stop, because every belief on RQ is one sentence.
+// public/mark.svg and the app icons are drawn from the same paths (scripts/gen-icons.mjs).
 
-export function Mark({ size = 36, tile = true }: { size?: number; tile?: boolean }) {
-  if (USE_FILE) return <img src="/mark.svg" width={size} height={size} alt="RQ" />
+export const LEG = 'M31 43 C50 58 80 76 122 71'
+
+export function LigaturePaths({ ink = '#2a1a33', dot = '#d9521f' }: { ink?: string; dot?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="RQ">
-      {tile && <rect x="0.5" y="0.5" width="63" height="63" fill="#000" stroke="#2c2a27" />}
-      <MarkPaths x={6} y={16} scale={0.44} />
+    <>
+      <g fill="none" stroke={ink} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 12 V70" />
+        <path d="M16 12 H36 C55 12 55 43 36 43 H16" />
+        <ellipse cx="87" cy="40" rx="25" ry="28" />
+        <path d={LEG} />
+      </g>
+      <circle cx="129" cy="70" r="5.5" fill={dot} />
+    </>
+  )
+}
+
+/** The wordmark on its own, sized by height. */
+export function Mark({ height = 28, ink, dot }: { height?: number; ink?: string; dot?: string }) {
+  return (
+    <svg height={height} width={(height * 140) / 84} viewBox="4 2 132 80" role="img" aria-label="RQ">
+      <LigaturePaths ink={ink} dot={dot} />
     </svg>
   )
 }
 
-export function MarkPaths({ x = 0, y = 0, scale = 1, cut = '#000' }: { x?: number; y?: number; scale?: number; cut?: string }) {
+/** Square app-icon version: cream mark on plum. */
+export function MarkTile({ size = 56 }: { size?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <g fill="none" stroke="#fff" strokeWidth="9" strokeLinejoin="miter" strokeLinecap="square">
-        <path d="M10 64 V6 H42 L52 16 V30 L42 40 H10 M34 40 L54 64" />
-        <path d="M76 6 H104 L114 16 V54 L104 64 H76 L66 54 V16 Z" />
-        <path d="M98 50 L118 70" />
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="RQ">
+      <rect width="64" height="64" fill="#2a1a33" />
+      <g transform="translate(3.5 15) scale(0.41)">
+        <LigaturePaths ink="#f8f3e9" />
       </g>
-      {/* the cut */}
-      <rect x="-4" y="33" width="128" height="3.5" fill={cut} />
-    </g>
+    </svg>
   )
 }

@@ -4,7 +4,7 @@ import { Crown, ExternalLink } from 'lucide-react'
 import { api, money, type Account, type Plan, type PlanId, type Term } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useBilling } from '../lib/billing'
-import { ErrorNote } from '../components/ui'
+import { ErrorNote, PageHead } from '../components/ui'
 
 const TAGLINES: Record<PlanId, string> = {
   open: 'Try RQ properly.',
@@ -57,29 +57,27 @@ export default function Plans() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="label text-red">Plans</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">Plans and credits</h1>
-        <p className="mt-2 max-w-md leading-relaxed text-dim">
-          Credits pay for the work. A new belief costs {costs.belief} credit; an examination costs {costs.examination}.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHead kicker="plans & credits" title="Pay for the thinking, not the app.">
+        Credits pay for the work. A new belief costs {costs.belief} credit; an examination costs {costs.examination}.
+      </PageHead>
 
       {account?.owner && (
-        <p className="sheet flex items-center gap-2 p-4 text-sm"><Crown size={16} className="text-red" /> You have owner access: nothing costs credits and every Chambers feature is on.</p>
+        <p className="flex items-center gap-2 border-l-[3px] border-tang bg-cream px-4 py-3 text-sm font-semibold">
+          <Crown size={16} className="text-tang" /> You have owner access: nothing costs credits and every Chambers feature is on.
+        </p>
       )}
 
-      <div className="flex w-fit border border-rule">
+      <div className="flex w-fit border-[1.5px] border-plum" role="group" aria-label="Billing term">
         {(['monthly', 'yearly'] as Term[]).map((t) => (
-          <button key={t} onClick={() => setTerm(t)} className={`px-4 py-2 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition-colors ${term === t ? 'bg-bone text-ink' : 'text-dim hover:text-bone'}`}>
-            {t === 'monthly' ? 'Monthly' : 'Yearly · 2 mo free'}
+          <button key={t} onClick={() => setTerm(t)} className={`px-4 py-2 text-sm font-bold transition-colors ${term === t ? 'bg-plum text-cream' : 'text-plum hover:bg-sand-2'}`}>
+            {t === 'monthly' ? 'Monthly' : 'Yearly · 2 months free'}
           </button>
         ))}
       </div>
       <ErrorNote error={error} />
 
-      <div className="grid border-l border-t border-rule sm:grid-cols-2">
+      <div className="border-t border-line">
         {plans.map((p) => {
           const current = account?.plan === p.id
           const currentTerm = current && (p.id === 'open' || account?.term === term)
@@ -99,36 +97,34 @@ export default function Plans() {
                     : p.id === 'open' ? 'Use Open' : `Choose ${p.name}`
           const top = p.id === 'chambers'
           return (
-            <div key={p.id} className={`relative flex flex-col border-b border-r border-rule p-5 ${top ? 'bg-sheet' : ''}`}>
-              {top && <span className="absolute left-0 top-0 h-full w-1 bg-red" aria-hidden />}
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xl font-bold">{p.name}</h2>
-                {top && <span className="tag tag-red">Recommended</span>}
+            <section key={p.id} className={top ? 'bleed bg-plum py-8 text-cream' : 'border-b border-line py-8'}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="serif text-[1.9rem] font-semibold">{p.name}</h2>
+                <p>
+                  <span className="serif text-2xl">{checkoutPrice ?? money(price)}</span>
+                  {price > 0 && <span className={top ? 'text-cream/70' : 'text-mute'}> / {term === 'monthly' ? 'month' : 'year'}</span>}
+                </p>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-dim">{TAGLINES[p.id]}</p>
-              <p className="mt-4">
-                <span className="font-mono text-2xl font-semibold">{checkoutPrice ?? money(price)}</span>
-                {price > 0 && <span className="label"> / {term === 'monthly' ? 'month' : 'year'}</span>}
-              </p>
-              <ul className="mt-4 flex-1 space-y-2 border-t border-rule pt-4">
+              <p className={`serif mt-1 italic ${top ? 'text-tang' : 'text-mute'}`}>{TAGLINES[p.id]}</p>
+              <ul className="mt-4 space-y-1.5">
                 {p.perks.map((perk) => (
-                  <li key={perk} className="grid grid-cols-[1.1rem_1fr] text-sm leading-relaxed"><span className="font-mono text-red">—</span>{perk}</li>
+                  <li key={perk} className="grid grid-cols-[1.2rem_1fr] leading-relaxed"><span className="text-tang">—</span>{perk}</li>
                 ))}
               </ul>
               <button
                 onClick={() => choose(p.id)}
                 disabled={busy !== null || currentTerm || unavailable || (billing.live && !subscribed && p.id === 'open') || (subscribed && !billing.managementURL)}
-                className={`btn mt-5 w-full ${top ? 'btn-red' : 'btn-ghost'}`}
+                className={`btn mt-6 w-full sm:w-auto ${top ? 'btn-tang' : 'btn-line'}`}
               >
                 {label}
                 {subscribed && !currentTerm && <ExternalLink size={15} />}
               </button>
-            </div>
+            </section>
           )
         })}
       </div>
 
-      <p className="font-mono text-[0.7rem] leading-relaxed text-dim">
+      <p className="text-sm leading-relaxed text-mute">
         Paid plans get their credits each month, yearly plans included. Switching between monthly and yearly does not reset credits.
         {!billing.live && ' Preview: choosing a plan sets it on your account; no card is charged.'}
         {billing.live && ' Payments are handled securely by RevenueCat. Cancel any time; you keep your plan until the period ends.'}
