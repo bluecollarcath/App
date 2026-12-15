@@ -107,7 +107,7 @@ needed. In every examination, the other side arrives as a full-width plum band. 
 `client/src/index.css`.
 
 The logo is drawn in a knife-cut skate style. Each stroke is one tapered, forward-leaning wedge, and the Q's
-tail is in orange. It is hand-drawn as SVG polygons and doesn't use a font file. It's drawn in `client/src/components/Logo.tsx`.
+tail is in orange. It's drawn by hand as SVG polygons in `client/src/components/Logo.tsx`, not set from a font file.
 `node scripts/gen-icons.mjs`, which needs Playwright, redraws `favicon.svg`, `mark.svg`, the app icons,
 and the share card from the same paths.
 
