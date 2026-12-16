@@ -5,6 +5,7 @@
 
 import { COST, PLANS, isPlanId, isTerm, type PlanId, type Term } from '../../../server/src/plans'
 import { SAMPLES } from '../../../server/src/samples'
+import { ARGUER_SYSTEM, EXAMINER_SYSTEM, rebuttalPrompt, type ThreadEntry } from '../../../server/src/prompts'
 import { ApiError } from './api'
 
 export const SITE = import.meta.env.MODE === 'site'
@@ -14,7 +15,7 @@ type Snap = { exists: boolean; id: string; data(): any; metadata: { fromCache: b
 type DocRef = { get(): Promise<Snap>; set(d: object): Promise<void>; delete(): Promise<void> }
 type Coll = { doc(id?: string): DocRef; get(): Promise<{ docs: Snap[]; metadata: { fromCache: boolean } }> }
 type DB = { doc(p: string): DocRef; collection(p: string): Coll }
-type Sample = { json<T>(input: string, o?: object): Promise<T> }
+type Sample = ((input: string, o?: object) => Promise<{ text: string }>) & { json<T>(input: string, o?: object): Promise<T> }
 type User = { id(): Promise<string | null>; isOwner(): Promise<boolean>; me(): Promise<{ name?: string; email?: string }> }
 declare global {
   interface Window {
@@ -49,7 +50,8 @@ type BeliefDoc = {
   updatedAt: string
   filedAt: string | null
   exams: Exam[] // newest first
-  replies: { id: string; text: string; createdAt: string }[]
+  /** The argument: the person's replies and RQ's answers. Older replies have no author: they are the person's. */
+  replies: { id: string; author?: 'you' | 'rq'; text: string; createdAt: string }[]
 }
 type AccountDoc = {
   name: string
@@ -205,11 +207,12 @@ function applyMonthlyGrants(c: Ctx): boolean {
 function entitlements(c: Ctx) {
   const plan = PLANS[c.acct.plan]
   if (c.owner) {
-    return { beliefCost: 0, examCost: 0, reExamCost: 0, rollover: true, canFile: true, keepsHistory: true, canExport: true }
+    return { beliefCost: 0, examCost: 0, argueCost: 0, reExamCost: 0, rollover: true, canFile: true, keepsHistory: true, canExport: true }
   }
   return {
     beliefCost: COST.belief,
     examCost: COST.examination,
+    argueCost: COST.argument,
     reExamCost: plan.reExamCost,
     rollover: plan.rollover,
     canFile: plan.canFile,
@@ -272,6 +275,10 @@ function notEnough(c: Ctx, needed: number): never {
 
 // ---------- beliefs ----------
 
+const withAuthor = (r: BeliefDoc['replies'][number]) => ({ ...r, author: r.author ?? ('you' as const) })
+/** The person's own replies, not RQ's answers. */
+const mine = (b: BeliefDoc) => b.replies.filter((r) => (r.author ?? 'you') === 'you')
+
 function summary(id: string, b: BeliefDoc) {
   return {
     id,
@@ -283,7 +290,7 @@ function summary(id: string, b: BeliefDoc) {
     usedLine: b.usedLine,
     sample: b.sample,
     examinations: b.exams.length,
-    replies: b.replies.length,
+    replies: mine(b).length,
     createdAt: b.createdAt,
     updatedAt: b.updatedAt,
     filedAt: b.filedAt,
@@ -296,7 +303,7 @@ function score(c: Ctx): number {
   let points = 0
   for (const b of all) {
     if (b.exams.length) points++
-    if (b.replies.length) points++
+    if (mine(b).length) points++
     if (b.status !== 'desk' || b.usedLine) points++
   }
   return Math.round((points / (all.length * 3)) * 100)
@@ -309,7 +316,7 @@ function detail(c: Ctx, id: string, b: BeliefDoc) {
     belief: summary(id, b),
     examinations: ent.keepsHistory ? b.exams : b.exams.slice(0, 1),
     olderHidden: ent.keepsHistory ? 0 : Math.max(0, b.exams.length - 1),
-    replies: b.replies,
+    replies: b.replies.map(withAuthor),
     nextExamCost: b.sample && !examined ? 0 : examined ? ent.reExamCost : ent.examCost,
   }
 }
@@ -326,17 +333,34 @@ function cleanText(v: unknown): string | null {
   return t && t.length <= MAX_BELIEF_LENGTH ? t : null
 }
 
-const EXAMINER = `You are RQ, an examiner of beliefs. A person gives you one belief in one sentence.
-You do not argue with them or try to win. You examine the belief the way a fair, sharp colleague would.
+const EXAMINER = `${EXAMINER_SYSTEM}
 
-Reply with only one JSON object with these fields:
-- "otherSide": the strongest honest case against the belief, in 2-4 sentences. Steelman it; no strawmen, no hedging filler.
-- "assumptions": an array of 3-5 unstated assumptions it rests on, each one sentence.
-- "whereItHolds": where the belief is actually right, in 1-3 sentences.
-- "sharperLine": one sentence (under 280 characters) that keeps what is true in the belief and survives the case against it.
-- "subject": a one- or two-word subject label, e.g. "Work", "Money", "Health", "Politics".
+Reply with only one JSON object with exactly these fields:
+- "otherSide": string, 2-4 sentences.
+- "assumptions": array of 3-5 strings, each one sentence.
+- "whereItHolds": string, 1-3 sentences.
+- "sharperLine": string, one sentence under 280 characters.
+- "subject": string, one or two words, e.g. "Work", "Money", "Health", "Politics".`
 
-Write plainly, in second person where natural. No moralising, no disclaimers, no markdown.`
+const CLAUDE_ERRORS: Record<string, string> = {
+  not_granted: 'RQ needs your permission to use Claude. Allow it when asked, then try again.',
+  sampling_disabled: 'Claude is not available for this account, so RQ cannot answer here.',
+  rate_limited: 'You have reached a usage limit. Try again in a little while.',
+  session_expired: 'Sign in to claude.ai again, then try once more.',
+}
+
+async function argue(c: Ctx, belief: string, opening: string | null, thread: ThreadEntry[]) {
+  if (!c.sample) fail(503, 'RQ cannot argue back here. Open RQ on claude.ai.')
+  try {
+    const { text } = await c.sample(`${ARGUER_SYSTEM}\n\n${rebuttalPrompt(belief, opening, thread)}`, { cache: false })
+    const answer = text.trim().slice(0, 4000)
+    if (!answer) fail(503, 'RQ’s reply came back empty. Try again.')
+    return answer
+  } catch (e: any) {
+    if (e instanceof ApiError) throw e
+    fail(503, CLAUDE_ERRORS[e?.code] ?? (e?.code === 'refused' ? 'RQ would not answer that. Try making your point differently.' : 'RQ’s reply did not come back. Try again.'))
+  }
+}
 
 async function examine(c: Ctx, text: string, replies: string[]) {
   if (!c.sample) fail(503, 'The examiner is not available here. Open RQ on claude.ai to examine beliefs.')
@@ -347,14 +371,7 @@ async function examine(c: Ctx, text: string, replies: string[]) {
   try {
     out = await c.sample.json(`${EXAMINER}\n\nBelief: ${text}${prior}`, { cache: false })
   } catch (e: any) {
-    const msg: Record<string, string> = {
-      not_granted: 'RQ needs your permission to use Claude for examinations. Allow it when asked, then try again.',
-      sampling_disabled: 'Claude is not available for this account, so RQ cannot examine beliefs here.',
-      rate_limited: 'You have reached a usage limit. Try again in a little while.',
-      refused: 'RQ could not examine this belief. Try wording it differently.',
-      session_expired: 'Sign in to claude.ai again, then try once more.',
-    }
-    fail(503, msg[e?.code] ?? 'The examination did not come back. Try again.')
+    fail(503, CLAUDE_ERRORS[e?.code] ?? (e?.code === 'refused' ? 'RQ could not examine this belief. Try wording it differently.' : 'The examination did not come back. Try again.'))
   }
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
   const exam = {
@@ -408,7 +425,7 @@ async function route(path: string, method: string, rawBody: unknown): Promise<un
     if (!entitlements(c).canExport) fail(403, 'Export is part of Chambers.', 'plan')
     const beliefs = [...c.beliefs.entries()]
       .sort((a, b) => a[1].no - b[1].no)
-      .map(([id, b]) => ({ ...summary(id, b), examinations: [...b.exams].reverse(), replies: b.replies }))
+      .map(([id, b]) => ({ ...summary(id, b), examinations: [...b.exams].reverse(), replies: b.replies.map(withAuthor) }))
     return { exportedAt: now(), name: accountView(c).name, score: score(c), beliefs }
   }
 
@@ -472,7 +489,7 @@ async function route(path: string, method: string, rawBody: unknown): Promise<un
       : await examine(
           c,
           doc.text,
-          doc.replies.map((r) => r.text),
+          mine(doc).map((r) => r.text),
         )
     // Charge only once the examination has come back.
     spend(c, cost, cost ? 'Examination' : 'Free examination')
@@ -484,10 +501,17 @@ async function route(path: string, method: string, rawBody: unknown): Promise<un
   }
   if (action === 'replies') {
     const text = typeof body.text === 'string' ? body.text.trim().slice(0, 2000) : ''
-    if (!text) fail(400, 'Write a reply first.')
-    doc.replies.push({ id: uuid(), text, createdAt: now() })
+    if (!text) fail(400, 'Make your point first.')
+    // The person argues; RQ argues back. Charged only once RQ's answer has come back.
+    const cost = entitlements(c).argueCost
+    if (c.acct.credits < cost) notEnough(c, cost)
+    const thread = [...doc.replies.map(withAuthor).slice(-20), { author: 'you' as const, text }]
+    const answer = await argue(c, doc.text, doc.exams[0]?.otherSide ?? null, thread)
+    spend(c, cost, 'Argument')
+    doc.replies.push({ id: uuid(), author: 'you', text, createdAt: now() }, { id: uuid(), author: 'rq', text: answer, createdAt: now() })
     await save()
-    return detail(c, id, doc)
+    await saveAccount(c)
+    return { ...detail(c, id, doc), account: accountView(c) }
   }
   if (action === 'hold') {
     if (doc.status === 'filed') fail(409, 'Take it out of the repository first.')

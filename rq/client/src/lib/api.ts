@@ -43,6 +43,7 @@ export type Term = 'monthly' | 'yearly'
 
 export type Entitlements = {
   beliefCost: number
+  argueCost: number
   examCost: number
   reExamCost: number
   rollover: boolean
@@ -110,7 +111,8 @@ export type BeliefDetail = {
   belief: BeliefSummary
   examinations: Examination[]
   olderHidden: number
-  replies: { id: string; text: string; createdAt: string }[]
+  /** The argument, oldest first: the person's replies and RQ's answers. */
+  replies: { id: string; author: 'you' | 'rq'; text: string; createdAt: string }[]
   nextExamCost: number
 }
 

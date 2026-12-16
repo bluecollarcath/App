@@ -6,6 +6,28 @@ import { useAuth } from '../lib/auth'
 import { ErrorNote, statusText } from '../components/ui'
 
 /** An examination: the other side as a plum band, then assumptions, where it holds, and the sharper line. */
+/** One turn of the argument. RQ's turns sit on plum, like the other side; yours are ruled in plum. */
+function Turn({ author, text, at }: { author: 'you' | 'rq'; text: string; at?: string }) {
+  if (author === 'rq') {
+    return (
+      <div className="bg-plum px-5 py-5 text-cream">
+        <p className="serif text-sm italic text-tang">RQ</p>
+        {text ? (
+          <p className="serif mt-1.5 whitespace-pre-line text-[1.12rem] leading-relaxed">{text}</p>
+        ) : (
+          <p className="serif mt-1.5 italic text-cream/70">Thinking…</p>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="border-l-[3px] border-plum pl-4">
+      <p className="meta">You{at && ` · ${parseDate(at).toLocaleString()}`}</p>
+      <p className="serif mt-1 whitespace-pre-line text-lg leading-relaxed">{text}</p>
+    </div>
+  )
+}
+
 function ExamBrief({ exam, latest }: { exam: Examination; latest: boolean }) {
   return (
     <article className={latest ? '' : 'opacity-60'}>
@@ -49,6 +71,7 @@ export default function Belief() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [reply, setReply] = useState('')
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     api<BeliefDetail>(`/beliefs/${id}`).then(setData).catch((e) => setError(e.message))
@@ -79,7 +102,7 @@ export default function Belief() {
   }
 
   async function remove() {
-    if (!confirm('Remove this belief from your desk?')) return
+    if (!confirming) return setConfirming(true)
     await api(`/beliefs/${id}`, { method: 'DELETE' })
     navigate('/desk', { replace: true })
   }
@@ -91,6 +114,8 @@ export default function Belief() {
   const { belief, examinations, replies, nextExamCost, olderHidden } = data
   const examined = examinations.length > 0
   const ent = account?.entitlements
+  const argueCost = ent?.argueCost ?? 1
+  const argueLabel = argueCost === 0 ? 'free' : `${argueCost} credit${argueCost === 1 ? '' : 's'}`
   const costLabel = nextExamCost === 0 ? 'free' : `${nextExamCost} credit${nextExamCost === 1 ? '' : 's'}`
   const back = belief.status === 'filed' ? '/repository' : '/desk'
 
@@ -160,24 +185,31 @@ export default function Belief() {
       )}
 
       <section className="mt-12">
-        <p className="kicker">your replies</p>
-        <div className="mt-3 space-y-4">
-          {replies.map((r) => (
-            <div key={r.id} className="border-l-[3px] border-plum pl-4">
-              <p className="serif text-lg leading-relaxed">{r.text}</p>
-              <p className="mt-1 text-xs text-mute">{parseDate(r.createdAt).toLocaleString()}</p>
-            </div>
-          ))}
+        <p className="kicker">argue it out</p>
+        <p className="mt-1 text-mute">
+          {examined ? 'Think RQ is wrong? Say why. It will argue back.' : 'Make your case for this belief. RQ will take the other side.'}
+        </p>
+        <div className="mt-5 space-y-4">
+          {replies.map((r) => <Turn key={r.id} author={r.author} text={r.text} at={r.createdAt} />)}
+          {busy === 'reply' && (
+            <>
+              <Turn author="you" text={reply} />
+              <Turn author="rq" text="" />
+            </>
+          )}
         </div>
-        <form onSubmit={sendReply} className="mt-4 space-y-3">
+        <form onSubmit={sendReply} className="mt-5 space-y-3" hidden={busy === 'reply'}>
           <textarea
             value={reply}
             onChange={(e) => setReply(e.target.value)}
             rows={3}
-            placeholder={examined ? 'Push back, concede a point, or add what it missed. The next examination reads this.' : 'Add a note to this belief.'}
+            placeholder={replies.length ? 'Answer it. Push back, or concede a point.' : 'Push back. Why are you right?'}
             className="field resize-none"
+            aria-label="Your argument"
           />
-          <button className="btn btn-line w-full" disabled={busy !== null || !reply.trim()}>Add reply</button>
+          <button className="btn btn-ink w-full" disabled={busy !== null || !reply.trim()}>
+            Argue · {argueLabel}
+          </button>
         </form>
       </section>
 
@@ -195,7 +227,15 @@ export default function Belief() {
             Filing in the repository is part of <span className="font-bold text-tang">Chambers</span>
           </Link>
         )}
-        <button onClick={remove} className="text-sm font-bold text-mute hover:text-tang">Remove</button>
+        {confirming ? (
+          <span className="flex items-center gap-4 text-sm font-bold">
+            <span className="text-mute">Remove for good?</span>
+            <button onClick={remove} className="text-tang">Remove</button>
+            <button onClick={() => setConfirming(false)} className="text-mute hover:text-plum">Keep</button>
+          </span>
+        ) : (
+          <button onClick={remove} className="text-sm font-bold text-mute hover:text-tang">Remove</button>
+        )}
       </div>
     </div>
   )

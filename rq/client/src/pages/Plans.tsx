@@ -18,7 +18,7 @@ export default function Plans() {
   const navigate = useNavigate()
   const billing = useBilling()
   const [plans, setPlans] = useState<Plan[]>([])
-  const [costs, setCosts] = useState({ belief: 1, examination: 2 })
+  const [costs, setCosts] = useState<{ belief: number; examination: number; argument?: number }>({ belief: 1, examination: 2, argument: 1 })
   const [term, setTerm] = useState<Term>(account?.term ?? 'monthly')
   const [busy, setBusy] = useState<PlanId | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -59,7 +59,7 @@ export default function Plans() {
   return (
     <div className="space-y-8">
       <PageHead kicker="plans & credits" title="Pay for the thinking, not the app.">
-        Credits pay for the work. A new belief costs {costs.belief} credit; an examination costs {costs.examination}.
+        Credits pay for the work. A new belief costs {costs.belief} credit, an examination {costs.examination}, and each time RQ argues back {costs.argument ?? 1}.
       </PageHead>
 
       {account?.owner && (

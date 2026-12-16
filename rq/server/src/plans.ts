@@ -28,6 +28,8 @@ export type Plan = {
 export const COST = {
   belief: 1,
   examination: 2,
+  /** Each time RQ argues back against one of your replies. */
+  argument: 1,
 } as const
 
 export const PLANS: Record<PlanId, Plan> = {

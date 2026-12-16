@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs'
 import { db } from './db.js'
 import { signToken, requireAuth, isOwnerEmail, type AuthedRequest } from './auth.js'
 import { COST, PLANS, isPlanId, isTerm, type Plan, type PlanId, type Term } from './plans.js'
-import { examineBelief, examinerConfigured, ExaminerUnavailable, type Examination } from './examine.js'
+import { argueBack, examineBelief, examinerConfigured, ExaminerUnavailable, type Examination } from './examine.js'
 import { SAMPLES } from './samples.js'
 import {
   BILLING_MODE,
@@ -47,6 +47,7 @@ type UserRow = {
 type Entitlements = Omit<Plan, 'id' | 'name' | 'monthlyCents' | 'yearlyCents' | 'perks' | 'credits' | 'recurring'> & {
   beliefCost: number
   examCost: number
+  argueCost: number
 }
 
 function entitlements(user: UserRow): Entitlements {
@@ -55,6 +56,7 @@ function entitlements(user: UserRow): Entitlements {
     return {
       beliefCost: 0,
       examCost: 0,
+      argueCost: 0,
       reExamCost: 0,
       rollover: true,
       canFile: true,
@@ -65,6 +67,7 @@ function entitlements(user: UserRow): Entitlements {
   return {
     beliefCost: COST.belief,
     examCost: COST.examination,
+    argueCost: COST.argument,
     reExamCost: plan.reExamCost,
     rollover: plan.rollover,
     canFile: plan.canFile,
@@ -248,8 +251,9 @@ function examCount(beliefId: string): number {
   return (db.prepare('SELECT COUNT(*) as n FROM examinations WHERE belief_id = ?').get(beliefId) as { n: number }).n
 }
 
+/** The person's own replies (not RQ's answers). */
 function replyCount(beliefId: string): number {
-  return (db.prepare('SELECT COUNT(*) as n FROM replies WHERE belief_id = ?').get(beliefId) as { n: number }).n
+  return (db.prepare("SELECT COUNT(*) as n FROM replies WHERE belief_id = ? AND author = 'you'").get(beliefId) as { n: number }).n
 }
 
 /** A belief's file number: its place in the order the user wrote them (1, 2, 3…). */
@@ -545,7 +549,7 @@ function beliefDetail(user: UserRow, b: BeliefRow) {
     db.prepare('SELECT * FROM examinations WHERE belief_id = ? ORDER BY created_at DESC, rowid DESC').all(b.id) as ExamRow[]
   ).map(examView)
   const replies = db
-    .prepare('SELECT id, text, created_at as createdAt FROM replies WHERE belief_id = ? ORDER BY created_at ASC, rowid ASC')
+    .prepare('SELECT id, author, text, created_at as createdAt FROM replies WHERE belief_id = ? ORDER BY created_at ASC, rowid ASC')
     .all(b.id)
   const examined = exams.length > 0
   return {
@@ -596,7 +600,7 @@ app.post(
     if (sample) {
       exam = sample.exam
     } else {
-      const replies = (db.prepare('SELECT text FROM replies WHERE belief_id = ? ORDER BY created_at').all(b.id) as {
+      const replies = (db.prepare("SELECT text FROM replies WHERE belief_id = ? AND author = 'you' ORDER BY created_at, rowid").all(b.id) as {
         text: string
       }[]).map((r) => r.text)
       try {
@@ -631,9 +635,11 @@ app.post(
   }),
 )
 
+// The person argues; RQ argues back. Both turns are saved together, and the turn
+// is charged only once RQ's answer has come back.
 app.post(
   '/api/beliefs/:id/replies',
-  ...withUser((req, res, user) => {
+  ...withUser(async (req, res, user) => {
     const b = getBelief(user.id, String(req.params.id))
     if (!b) {
       res.status(404).json({ error: 'That belief is not on your desk.' })
@@ -641,12 +647,44 @@ app.post(
     }
     const text = typeof req.body?.text === 'string' ? req.body.text.trim().slice(0, 2000) : ''
     if (!text) {
-      res.status(400).json({ error: 'Write a reply first.' })
+      res.status(400).json({ error: 'Make your point first.' })
       return
     }
-    db.prepare('INSERT INTO replies (id, belief_id, text) VALUES (?, ?, ?)').run(randomUUID(), b.id, text)
+    const cost = entitlements(user).argueCost
+    if (user.credits < cost) {
+      notEnoughCredits(res, cost, user.credits)
+      return
+    }
+    const thread = db
+      .prepare('SELECT author, text FROM replies WHERE belief_id = ? ORDER BY created_at, rowid')
+      .all(b.id) as { author: 'you' | 'rq'; text: string }[]
+    const latest = db
+      .prepare('SELECT body FROM examinations WHERE belief_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1')
+      .get(b.id) as { body: string } | undefined
+    const opening = latest ? (JSON.parse(latest.body) as Examination).otherSide : null
+
+    let answer: string
+    try {
+      answer = await argueBack(b.text, opening, [...thread.slice(-20), { author: 'you', text }])
+    } catch (err) {
+      if (err instanceof ExaminerUnavailable) {
+        res.status(503).json({ error: err.message })
+        return
+      }
+      throw err
+    }
+    if (!spend(user.id, cost, 'Argument')) {
+      notEnoughCredits(res, cost, loadUser(user.id)!.credits)
+      return
+    }
+    const insert = db.prepare('INSERT INTO replies (id, belief_id, author, text) VALUES (?, ?, ?, ?)')
+    db.transaction(() => {
+      insert.run(randomUUID(), b.id, 'you', text)
+      insert.run(randomUUID(), b.id, 'rq', answer)
+    })()
     touch(b.id)
-    res.status(201).json(beliefDetail(user, getBelief(user.id, b.id)!))
+    const fresh = loadUser(user.id)!
+    res.status(201).json({ ...beliefDetail(fresh, getBelief(user.id, b.id)!), account: accountView(fresh) })
   }),
 )
 
@@ -729,7 +767,7 @@ app.get(
       examinations: (
         db.prepare('SELECT * FROM examinations WHERE belief_id = ? ORDER BY created_at').all(b.id) as ExamRow[]
       ).map(examView),
-      replies: db.prepare('SELECT text, created_at as createdAt FROM replies WHERE belief_id = ? ORDER BY created_at').all(b.id),
+      replies: db.prepare('SELECT author, text, created_at as createdAt FROM replies WHERE belief_id = ? ORDER BY created_at, rowid').all(b.id),
     }))
     res.setHeader('Content-Disposition', 'attachment; filename="rq-shelf.json"')
     res.json({ exportedAt: new Date().toISOString(), name: user.name, score: deskScore(user.id), beliefs: shelf })

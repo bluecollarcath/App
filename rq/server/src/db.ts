@@ -71,4 +71,6 @@ function addColumn(table: string, column: string, ddl: string) {
 }
 // When the paid plan's current period ends (from RevenueCat), and where the plan came from.
 addColumn('users', 'plan_expires_at', 'plan_expires_at TEXT')
+// Who wrote a reply: the person ('you') or RQ arguing back ('rq').
+addColumn('replies', 'author', "author TEXT NOT NULL DEFAULT 'you'")
 addColumn('users', 'plan_source', "plan_source TEXT NOT NULL DEFAULT 'none'") // 'none' | 'preview' | 'revenuecat'

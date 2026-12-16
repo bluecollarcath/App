@@ -6,8 +6,9 @@ import { useAuth } from '../lib/auth'
 
 const STEPS = [
   { title: 'Say what you believe', body: 'One sentence. Something you actually think: about work, money, health, people, anything.' },
-  { title: 'Hear the other side', body: 'RQ answers with the strongest case against it, the assumptions underneath it, and where it really holds.' },
-  { title: 'Keep the better sentence', body: 'Reply, stand your ground, or take the sharper line. Your desk shows how far you’ve worked things through.' },
+  { title: 'Hear the other side', body: 'RQ comes back with the strongest case against it, the assumptions underneath it, and where it really holds.' },
+  { title: 'Argue it out', body: 'Push back and RQ answers, point for point. It holds its ground until you’ve actually answered it, and concedes only what you’ve earned.' },
+  { title: 'Keep the better sentence', body: 'Hold your belief, or take the sharper line. Your desk shows how far you’ve worked things through.' },
 ]
 
 export default function Home() {
@@ -20,8 +21,8 @@ export default function Home() {
           Say what you believe. <em className="font-normal text-tang">Then hear the other side.</em>
         </h1>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-mute">
-          RQ isn’t a chatbot, and it won’t argue with you. Write a belief in one sentence and get back a short brief:
-          the case against it, what it assumes, where it holds, and a better way to say it.
+          RQ takes the other side, and it argues back. Write a belief in one sentence, get the strongest case against
+          it, then make your case. It won’t just agree with you.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to={account || SITE ? '/new' : '/account?mode=signup&next=/new'} className="btn btn-ink">

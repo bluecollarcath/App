@@ -7,7 +7,8 @@ Write a belief in one sentence. RQ sends back a brief, not a chat:
 - **Where it holds**: when it is actually right
 - **A sharper line**: one sentence that keeps what is true and survives the case against it
 
-Then you **reply**, **Hold this**, or **Use this line**. The green number on the desk shows how examined
+Then you **argue it out**: make your case and RQ argues back, point for point. It keeps the other side until you've
+actually answered it, and concedes only points you've earned. Or you **Hold this**, or **Use this line**. The score on the desk shows how examined
 your desk is (each belief examined, answered, and settled), not whether you were right.
 
 ## What's in it
@@ -17,7 +18,7 @@ your desk is (each belief examined, answered, and settled), not whether you were
 | Home | Explains RQ in three steps, with a sample examination |
 | Desk | Score card, a full-width **New belief** button, and your beliefs as plates |
 | `/new` | The belief form, on its own page |
-| Belief | Examine, re-examine, reply, hold, use the sharper line, file, remove |
+| Belief | Examine, re-examine, argue (RQ argues back), hold, use the sharper line, file, remove |
 | Repository | Search everything you've written; filed beliefs are kept apart from the desk; Chambers can export the shelf as JSON |
 | Plans | Four plans, monthly or yearly |
 | Account | Sign up (name, email, password), sign in, and a profile with plan, credits, credit history, name change, sign out |
@@ -27,7 +28,7 @@ before an Anthropic API key is set.
 
 ## Plans and credits
 
-A new belief costs **1 credit**. An examination costs **2**.
+A new belief costs **1 credit**. An examination costs **2**. Each time RQ argues back costs **1**.
 
 | Plan | Monthly | Yearly | What you get |
 | --- | --- | --- | --- |
@@ -98,6 +99,10 @@ nobody can grant it to themselves from the app. Sign up with that email, or sign
 validated with a Zod schema. Server-side refusal fallback is enabled. If the model declines a belief, the API
 retries on a fallback model within the same call. Re-examinations include your replies, so the next
 examination takes them into account.
+
+`argueBack` in the same file writes RQ's side of the argument: it gets the belief, RQ's opening case and the
+argument so far, and answers your latest point. The prompts for both live in `server/src/prompts.ts`, which the
+website build uses too. Your turn and RQ's answer are saved together, and charged only once the answer is back.
 
 ## Look and logo
 
