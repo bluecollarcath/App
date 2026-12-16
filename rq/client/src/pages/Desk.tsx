@@ -25,7 +25,7 @@ export default function Desk() {
 
   return (
     <div className="space-y-7">
-      <PageHead kicker="your desk" title={account ? `Good to see you, ${account.name.split(' ')[0]}.` : 'Your desk'} />
+      <PageHead kicker="your desk" title={account?.name ? `Good to see you, ${account.name.split(' ')[0]}.` : 'Your desk.'} />
       <DeskStatus score={score} count={all?.length ?? 0} examined={examined} />
       <Link to="/new" className="btn btn-ink w-full !py-4 text-base">
         <Plus size={19} strokeWidth={2.5} /> New belief

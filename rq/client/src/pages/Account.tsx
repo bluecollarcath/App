@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Crown, ExternalLink, LogOut } from 'lucide-react'
+import { SITE } from '../lib/site'
+import { SiteProblem } from '../components/ui'
 import { api, parseDate, type Account as AccountT } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useBilling } from '../lib/billing'
@@ -112,8 +114,8 @@ function Profile({ account }: { account: AccountT }) {
     <div className="space-y-8">
       <div>
         <p className="kicker">your account</p>
-        <h1 className="serif mt-1 text-[2.4rem] font-semibold leading-tight">{account.name}</h1>
-        <p className="text-mute">{account.email}</p>
+        <h1 className="serif mt-1 text-[2.4rem] font-semibold leading-tight">{account.name || 'Your account'}</h1>
+        {account.email && <p className="text-mute">{account.email}</p>}
         {account.owner && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-tang"><Crown size={15} /> Owner access</p>
         )}
@@ -162,9 +164,13 @@ function Profile({ account }: { account: AccountT }) {
         </section>
       )}
 
-      <button onClick={() => { logout(); navigate('/') }} className="btn btn-line w-full">
-        <LogOut size={18} /> Sign out
-      </button>
+      {SITE ? (
+        <p className="text-sm text-mute">You're signed in with your claude.ai account. Your desk is private to you.</p>
+      ) : (
+        <button onClick={() => { logout(); navigate('/') }} className="btn btn-line w-full">
+          <LogOut size={18} /> Sign out
+        </button>
+      )}
     </div>
   )
 }
@@ -172,5 +178,6 @@ function Profile({ account }: { account: AccountT }) {
 export default function Account() {
   const { account, ready } = useAuth()
   if (!ready) return null
+  if (SITE && !account) return <SiteProblem />
   return account ? <Profile account={account} /> : <AuthForm />
 }

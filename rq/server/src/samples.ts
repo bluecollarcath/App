@@ -1,4 +1,12 @@
-import type { Examination } from './examine.js'
+// The same shape as Examination in examine.ts, written out so the website build can
+// import this file without the server's dependencies.
+type Examination = {
+  otherSide: string
+  assumptions: string[]
+  whereItHolds: string
+  sharperLine: string
+  subject: string
+}
 
 // Three beliefs every new desk starts with, so RQ can be tried immediately.
 // Their examinations are pre-written, so examining a sample is free and works

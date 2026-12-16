@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, Search } from 'lucide-react'
 import { api, getToken, type BeliefSummary } from '../lib/api'
+import { SITE } from '../lib/site'
 import { useAuth } from '../lib/auth'
 import { BeliefRow, ErrorNote, PageHead } from '../components/ui'
 
@@ -20,7 +21,21 @@ export default function Repository() {
     return () => clearTimeout(t)
   }, [q])
 
+  const [copied, setCopied] = useState(false)
+
   async function exportShelf() {
+    if (SITE) {
+      // The website can't start downloads, so the export is copied instead.
+      try {
+        const data = await api('/export')
+        await navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2500)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not copy the export.')
+      }
+      return
+    }
     const res = await fetch('/api/export', { headers: { Authorization: `Bearer ${getToken()}` } })
     if (!res.ok) return setError((await res.json()).error)
     const url = URL.createObjectURL(await res.blob())
@@ -37,7 +52,7 @@ export default function Repository() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHead kicker="the repository" title="Everything you’ve put down." />
         {account?.entitlements.canExport && (
-          <button onClick={exportShelf} className="btn btn-line !py-2 text-sm"><Download size={16} /> Export</button>
+          <button onClick={exportShelf} className="btn btn-line !py-2 text-sm"><Download size={16} /> {SITE ? (copied ? 'Copied' : 'Copy export') : 'Export'}</button>
         )}
       </div>
 

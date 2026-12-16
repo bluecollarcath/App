@@ -126,5 +126,13 @@ npm install
 npm run dev
 ```
 
+### Website version (no server)
+
+`npm run build:site` in `rq/client` builds RQ as a claude.ai artifact page into `client/dist-site`. It needs no server:
+`src/lib/site.ts` answers the same routes as the API, with the same plan and credit rules. Each visitor signs in with
+their claude.ai account, their desk is saved in the page's private per-person database, and examinations are written
+by Claude on the visitor's own account. Plans work as in preview mode (no payments), and Export copies the JSON
+instead of downloading it. The page declares the `db`, `user` (profile) and `sample` capabilities.
+
 The client is an installable PWA: `npm run build` produces `client/dist` for any static host. Run the
 server on any Node host with a persistent disk for the SQLite file.

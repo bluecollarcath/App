@@ -1,3 +1,5 @@
+import { SITE, siteApi } from './site'
+
 const TOKEN_KEY = 'rq_token'
 
 export function getToken(): string | null {
@@ -20,6 +22,7 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (SITE) return siteApi<T>(path, options)
   const token = getToken()
   const res = await fetch(`/api${path}`, {
     ...options,

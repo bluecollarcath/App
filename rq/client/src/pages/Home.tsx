@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { SITE } from '../lib/site'
 import { ArrowRight } from 'lucide-react'
 import { Mark } from '../components/Logo'
 import { useAuth } from '../lib/auth'
@@ -23,11 +24,11 @@ export default function Home() {
           the case against it, what it assumes, where it holds, and a better way to say it.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to={account ? '/new' : '/account?mode=signup&next=/new'} className="btn btn-ink">
+          <Link to={account || SITE ? '/new' : '/account?mode=signup&next=/new'} className="btn btn-ink">
             Examine a belief <ArrowRight size={17} />
           </Link>
-          <Link to={account ? '/desk' : '/account?mode=signin'} className="btn btn-line">
-            {account ? 'Open your desk' : 'Sign in'}
+          <Link to={account || SITE ? '/desk' : '/account?mode=signin'} className="btn btn-line">
+            {account || SITE ? 'Open your desk' : 'Sign in'}
           </Link>
         </div>
         {!account && <p className="mt-4 text-sm text-mute">Free to start, with 8 credits and three sample beliefs.</p>}

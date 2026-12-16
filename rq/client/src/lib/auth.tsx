@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, setToken, type Account } from './api'
+import { SITE } from './site'
 
 type AuthContextValue = {
   account: Account | null
   ready: boolean
+  /** Why the desk could not be opened (website build only). */
+  problem: string | null
   signup: (name: string, email: string, password: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
   logout: () => void
@@ -16,13 +19,16 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null)
   const [ready, setReady] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
-    if (!getToken()) return
+    if (!SITE && !getToken()) return
     try {
       const { account } = await api<{ account: Account }>('/me')
       setAccount(account)
-    } catch {
+      setProblem(null)
+    } catch (e) {
+      if (SITE) setProblem(e instanceof Error ? e.message : 'Your desk could not be opened.')
       setToken(null)
       setAccount(null)
     }
@@ -56,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ account, ready, signup, login, logout, setAccount, refresh }}>
+    <AuthContext.Provider value={{ account, ready, problem, signup, login, logout, setAccount, refresh }}>
       {children}
     </AuthContext.Provider>
   )
