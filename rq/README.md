@@ -106,8 +106,8 @@ Fraunces, a serif, and body text in Manrope. Both fonts are bundled through `@fo
 needed. In every examination, the other side arrives as a full-width plum band. Colours live in
 `client/src/index.css`.
 
-The logo is drawn in a knife-cut skate style. Each stroke is one tapered, forward-leaning wedge, and the Q's
-tail is in orange. It's drawn by hand as SVG polygons in `client/src/components/Logo.tsx`, not set from a font file.
+The logo is a heavy R and Q cut by one diagonal slice, with the top half pushed along the cut, as if the
+belief has been opened up. It's one colour. It's drawn by hand as SVG polygons in `client/src/components/Logo.tsx`, not set from a font file.
 `node scripts/gen-icons.mjs`, which needs Playwright, redraws `favicon.svg`, `mark.svg`, the app icons,
 and the share card from the same paths.
 
