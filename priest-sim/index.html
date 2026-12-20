@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holy Moly: Priest Simulator</title>
+<meta name="claude:search" content="A funny first-person open-world priest simulator in 3D. You play Father Pip in a small low-poly village: bless anything with holy water, hear absurd confessions, exorcise a haunted toaster, chase a wafer-stealing goose, find a cat called Lucifer and deliver a Sunday sermon. A comedy village sandbox game in the browser with a day and night cycle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#141d5c;--deep:#0b1038;--gold:#f2c14e;--red:#c8102e;--ink:#fff8e7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+#c{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.panel{background:rgba(11,16,56,.84);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.play{display:none}
+body.playing .play{display:block}
+#hud{position:fixed;left:12px;top:12px;width:min(250px,44vw)}
+#hud .rank{font-family:'Grenze Gotisch',serif;font-size:24px;color:var(--gold);line-height:1.05}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff3c4);transition:width .4s}
+#hud small{display:block;font-size:13px;opacity:.85}
+#quests{position:fixed;right:12px;top:12px;width:min(310px,50vw);font-size:14px;max-height:60vh;overflow:auto}
+#quests h3{margin:0 0 4px;font:600 22px 'Grenze Gotisch',serif;color:var(--gold)}
+#quests ul{margin:0;padding:0}
+#quests li{list-style:none;margin:6px 0;display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+#quests li.done span{text-decoration:line-through;opacity:.55}
+#quests li.locked{opacity:.5}
+#quests em{display:block;font-size:13px;opacity:.75;font-style:normal}
+#quests .x{font-size:13px;opacity:.6;margin-top:6px}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+#prompt{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(11,16,56,.85);border:1px solid var(--gold);padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap;display:none}
+#prompt kbd{background:var(--gold);color:var(--deep);border-radius:4px;padding:0 6px;margin-right:6px;font:800 13px Nunito}
+#log{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,92vw);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#log div{background:rgba(11,16,56,.88);padding:6px 12px;border-radius:8px;border-left:4px solid var(--gold);transition:opacity .8s;text-align:center}
+#log div.q{border-left-color:#7fe08a;font-weight:800}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.tag b{font-size:13px;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.tag .bub{display:none;width:max-content;max-width:230px;background:#fff;color:#1b1b1b;border-radius:12px;padding:6px 10px;margin-bottom:5px;font-size:14px;font-weight:700;line-height:1.3}
+.tag.evil .bub{background:#2a0006;color:#ff6b6b;border:2px solid #ff3b3b;font-family:'Grenze Gotisch',serif;font-size:17px}
+#dlg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(700px,94vw);display:none;z-index:6}
+#dlg.on{display:block}
+#dlg .who{font:600 24px 'Grenze Gotisch',serif;color:var(--gold);margin-bottom:2px}
+#dlg p{margin:4px 0 10px;white-space:pre-line;font-size:17px}
+#dlg .meter{display:none;margin:0 0 10px}
+#dlg .meter.on{display:block}
+#dlg .meter span{font-size:13px;opacity:.85}
+#dlg .ch{display:grid;gap:8px}
+#dlg .ch button{text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(242,193,78,.6);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
+#dlg .ch button:hover{background:rgba(242,193,78,.2)}
+#dlg .ch button b{color:var(--gold);margin-right:8px}
+#start{position:fixed;inset:0;display:flex;align-items:center;padding:16px;z-index:8;background:linear-gradient(90deg,rgba(11,16,56,.92) 0%,rgba(11,16,56,.7) 45%,rgba(11,16,56,0) 75%)}
+#start .card{max-width:520px;width:100%}
+#start h1{font:800 clamp(52px,9vw,96px)/.95 'Grenze Gotisch',serif;margin:0;color:var(--gold);text-shadow:0 4px 0 var(--red),0 8px 24px rgba(0,0,0,.5)}
+#start h2{margin:6px 0 14px;font:600 clamp(22px,3.4vw,32px)/1.1 'Grenze Gotisch',serif;color:#fff}
+#start p{margin:0 0 14px;max-width:46ch;font-size:17px}
+#start ul{margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:15px}
+#start li{list-style:none}
+#start kbd,#pause kbd{background:var(--gold);color:var(--deep);border-radius:4px;padding:0 6px;font:800 13px Nunito}
+.big{background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:14px;padding:12px 28px;font:600 28px 'Grenze Gotisch',serif;box-shadow:0 5px 0 #6d0010}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6d0010}
+#startmsg{font-size:14px;opacity:.8;margin-top:10px}
+#pause{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(11,16,56,.45);z-index:7;cursor:pointer;text-align:center}
+#pause.on{display:flex}
+#pause div{font:600 32px 'Grenze Gotisch',serif;color:var(--gold)}
+#pause small{display:block;font:15px Nunito;color:var(--ink)}
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:rgba(11,16,56,.88);padding:16px}
+#end.on{display:flex}
+#end .card{max-width:560px;text-align:center}
+#end h2{font:800 clamp(40px,7vw,64px)/1 'Grenze Gotisch',serif;color:var(--gold);margin:0 0 10px}
+#end p{font-size:17px}
+#end .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 20px}
+#end .stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px}
+#end .stats b{display:block;font-size:28px;color:var(--gold)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:10}
+#fade.on{opacity:1}
+#touch{display:none}
+body.touch.playing #touch{display:block}
+body.touch #cross{display:none}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.2);display:none;pointer-events:none;margin:-60px 0 0 -60px}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(242,193,78,.8)}
+#tbtns{position:fixed;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+#tbtns button{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);background:rgba(11,16,56,.8);color:var(--ink);font-weight:800;font-size:13px}
+#tbtns button.on{background:var(--gold);color:var(--deep)}
+#movehint{position:fixed;left:16px;bottom:24px;font-size:13px;opacity:.7}
+@media(max-width:700px){#quests{font-size:13px;top:auto;bottom:auto;top:12px}#quests em{display:none}#start ul{grid-template-columns:1fr}#hud .rank{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.bar i,#log div,#fade{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tags"></div>
+
+<div id="hud" class="panel play">
+  <div class="rank" id="rank">Altar Boy</div>
+  <div class="bar"><i id="holybar"></i></div>
+  <small id="holytxt">Holiness 0</small>
+  <small id="clock">Sunday, 07:40</small>
+</div>
+<div id="quests" class="panel play"></div>
+<div id="cross" class="play"></div>
+<div id="prompt"></div>
+<div id="log"></div>
+
+<div id="dlg" class="panel" role="dialog" aria-live="polite">
+  <div class="who" id="dwho"></div>
+  <p id="dtxt"></p>
+  <div class="meter" id="dmeter"><div class="bar"><i id="dmbar"></i></div><span id="dmtxt"></span></div>
+  <div class="ch" id="dch"></div>
+</div>
+
+<div id="start">
+  <div class="card">
+    <h1>Holy Moly!</h1>
+    <h2>A Priest Simulator</h2>
+    <p>You are Father Pip, the brand-new priest of Lower Puddleton. The bell needs ringing, a goose has stolen the communion wafers, and somebody's toaster is possessed. It's Sunday. Good luck.</p>
+    <ul>
+      <li><kbd>WASD</kbd> walk &nbsp;<kbd>Shift</kbd> run</li>
+      <li><kbd>Mouse</kbd> look around</li>
+      <li><kbd>F</kbd> / click: holy water</li>
+      <li><kbd>E</kbd> talk &amp; use</li>
+      <li><kbd>Space</kbd> jump (dignity optional)</li>
+      <li><kbd>1</kbd>–<kbd>3</kbd> pick answers</li>
+    </ul>
+    <button class="big" id="go">Begin your ministry</button>
+    <div id="startmsg">Loading the village…</div>
+  </div>
+</div>
+
+<div id="pause"><div>Paused for prayer<small>Click to return to your flock</small></div></div>
+
+<div id="end">
+  <div class="card panel">
+    <h2 id="etitle">Sermon complete</h2>
+    <p id="etxt"></p>
+    <div class="stats">
+      <div><b id="es1">0</b>Holiness</div>
+      <div><b id="es2">0</b>Sins absolved</div>
+      <div><b id="es3">0</b>Things blessed</div>
+    </div>
+    <button class="big" id="eback">Keep wandering</button>
+  </div>
+</div>
+
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <div id="movehint">Drag left side to walk, right side to look</div>
+  <div id="tbtns">
+    <button id="bUse">Use</button>
+    <button id="bBless">Bless</button>
+    <button id="bJump">Jump</button>
+    <button id="bRun">Run</button>
+  </div>
+</div>
+<div id="fade"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const hot = window.claude && window.claude.hot;
+if (!window.THREE) {
+  $('startmsg').textContent = 'The 3D engine could not load. Check your connection and reload the page.';
+} else {
+  const boot = data => main(data || {});
+  if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+}
+
+function main(saved) {
+const V3 = THREE.Vector3;
+const canvas = $('c');
+const touch = matchMedia('(pointer:coarse)').matches;
+if (touch) document.body.classList.add('touch');
+
+/* ---------------- state ---------------- */
+const S = {
+  holy: 0, sins: 0, blessCount: 0, confN: 0, usedConf: [], catCarried: false,
+  q: { bell: 0, goose: 0, toaster: 0, cat: 0, confess: 0, sermon: 0 },
+  firsts: {}, bellRings: 0, dayT: 0.32
+};
+if (saved.S) { Object.assign(S, saved.S); S.q = Object.assign({ bell:0,goose:0,toaster:0,cat:0,confess:0,sermon:0 }, saved.S.q); S.firsts = saved.S.firsts || {}; }
+const P = { x: 0, y: 0, z: 9, vy: 0, ground: true };
+let yaw = 0, pitch = 0;
+if (saved.P) { P.x = saved.P.x; P.z = saved.P.z; yaw = saved.P.yaw || 0; pitch = saved.P.pitch || 0; }
+if (hot && hot.snapshot) hot.snapshot(() => ({ S, P: { x: P.x, z: P.z, yaw, pitch } }));
+
+let started = false, dialogOpen = false, locked = false, lockFailed = touch, ended = false;
+let T = 0;
+const keys = {};
+const rnd = (() => { let s = 1337; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const turn = (cur, tgt, k) => { const d = ((tgt - cur + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return cur + d * Math.min(1, k); };
+const once = k => { if (S.firsts[k]) return false; S.firsts[k] = 1; return true; };
+
+/* ---------------- audio ---------------- */
+let AC = null;
+function ac() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+function tone(f, dur, type = 'sine', vol = 0.2, to = null, delay = 0) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol = 0.2, freq = 1500) {
+  const a = ac(); if (!a) return;
+  const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+const sfx = {
+  bell() { [[415, 0], [330, 1.1]].forEach(([f, d]) => { tone(f, 3, 'sine', 0.25, null, d); tone(f * 2.76, 1.6, 'sine', 0.07, null, d); tone(f * 5.4, 0.7, 'sine', 0.03, null, d); }); },
+  splash() { noise(0.35, 0.3, 2600); },
+  honk() { tone(390, 0.22, 'sawtooth', 0.12, 260); tone(370, 0.28, 'square', 0.05, 240, 0.04); },
+  meow() { tone(720, 0.5, 'triangle', 0.1, 430); },
+  organ() { [262, 330, 392, 523].forEach(f => { tone(f, 3, 'sawtooth', 0.025); tone(f / 2, 3, 'sine', 0.05); }); },
+  evil() { tone(90, 0.9, 'sawtooth', 0.1, 55); },
+  ding() { tone(880, 0.3, 'sine', 0.12); tone(1320, 0.5, 'sine', 0.08, null, 0.09); },
+  boo() { tone(220, 0.7, 'triangle', 0.1, 110); },
+  laugh() { for (let i = 0; i < 6; i++) tone(280 + Math.random() * 220, 0.11, 'triangle', 0.06, null, i * 0.12); },
+  baa() { tone(300, 0.5, 'sawtooth', 0.05, 260); tone(305, 0.5, 'sawtooth', 0.04, 270, 0.02); },
+  quack() { tone(500, 0.15, 'square', 0.05, 300); }
+};
+
+/* ---------------- renderer & scene ---------------- */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const PR = Math.min(devicePixelRatio, touch ? 1.25 : 1.5);
+renderer.setPixelRatio(PR);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xbfe3ff, 70, 330);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 900);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+// sky dome: gradient + sun glow + stars
+const skyU = { top: { value: lin(0x3d8be0) }, hor: { value: lin(0xcfe8ff) }, sunDir: { value: new V3(0.3, 0.6, -0.7).normalize() }, sunCol: { value: lin(0xfff1c8) }, glow: { value: 1 } };
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform vec3 top, hor, sunDir, sunCol; uniform float glow; varying vec3 vP;
+    void main(){ vec3 d = normalize(vP); float h = max(d.y, 0.0);
+      vec3 c = mix(hor, top, pow(h, 0.55)); if (d.y < 0.0) c = hor * (1.0 + d.y * 0.6);
+      float s = max(dot(d, normalize(sunDir)), 0.0);
+      c += sunCol * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.35 + pow(s, 3.0) * 0.12) * glow;
+      gl_FragColor = vec4(c, 1.0);
+      #include <encodings_fragment>
+    }`
+});
+const skyGroup = new THREE.Group(); scene.add(skyGroup);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), skyMat); skyDome.renderOrder = -1; skyGroup.add(skyDome);
+const starGeo = new THREE.BufferGeometry(), starPos = [];
+for (let i = 0; i < 1600; i++) { const u = Math.random(), v = Math.random() * 0.95, th = u * 6.283, ph = Math.acos(1 - v); starPos.push(560 * Math.sin(ph) * Math.cos(th), 560 * Math.cos(ph), 560 * Math.sin(ph) * Math.sin(th)); }
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+skyGroup.add(stars);
+const moonBall = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf4f6ff, fog: false }));
+scene.add(moonBall);
+// image-based lighting from the daytime sky
+{
+  const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.02).texture; pm.dispose();
+}
+
+const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x5d7a3a, 0.7); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2d6, 2.4);
+sun.castShadow = true; sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 300 });
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+scene.add(sun); scene.add(sun.target);
+
+// post-processing: bloom + colour grade + vignette (falls back to plain render)
+let composer = null, bloom = null, fpass = null;
+if (THREE.EffectComposer && THREE.UnrealBloomPass && THREE.RenderPass && THREE.ShaderPass) {
+  try {
+    const gl2 = renderer.capabilities.isWebGL2;
+    const opts = { type: gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType, format: THREE.RGBAFormat };
+    const rt = gl2 && THREE.WebGLMultisampleRenderTarget ? new THREE.WebGLMultisampleRenderTarget(innerWidth * PR, innerHeight * PR, opts) : new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, opts);
+    if (rt.samples !== undefined) rt.samples = 4;
+    composer = new THREE.EffectComposer(renderer, rt);
+    composer.addPass(new THREE.RenderPass(scene, camera));
+    bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.42, 0.55, 0.86);
+    composer.addPass(bloom);
+    composer.addPass(fpass = new THREE.ShaderPass({
+      uniforms: { tDiffuse: { value: null }, vig: { value: 0.95 }, warm: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, warm; varying vec2 vUv;
+        vec3 toS(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+        void main(){ vec3 c = toS(clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0));
+          float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.14);
+          c = mix(c, c * vec3(1.06, 1.0, 0.9), warm);
+          vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * vig;
+          gl_FragColor = vec4(c, 1.0); }`
+    }));
+  } catch (e) { composer = null; }
+}
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (composer) { composer.setSize(innerWidth, innerHeight); if (composer.setPixelRatio) composer.setPixelRatio(PR); }
+}
+addEventListener('resize', resize); resize();
+
+/* ---------------- procedural textures ---------------- */
+function canvasTexRaw(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+const speck = (g, W, H, n, a, b) => { for (let i = 0; i < n; i++) { const v = a + Math.random() * (b - a) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); } };
+const TEX = {
+  stone: canvasTexRaw(256, 256, (g, W, H) => {
+    g.fillStyle = '#8f8a82'; g.fillRect(0, 0, W, H);
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 4; c++) {
+      const x = c * 72 + (r % 2) * 36 + 3, y = r * 64 + 3, v = 205 + Math.random() * 45 | 0;
+      g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(x, y, 66 + Math.random() * 4, 58);
+    }
+    speck(g, W, H, 2500, 150, 255);
+  }),
+  tile: canvasTexRaw(256, 256, (g, W, H) => {
+    g.fillStyle = '#5c5c5c'; g.fillRect(0, 0, W, H);
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 9; c++) {
+      const x = c * 32 + (r % 2) * 16, y = r * 32, v = 200 + Math.random() * 55 | 0;
+      const gr = g.createLinearGradient(0, y, 0, y + 30); gr.addColorStop(0, `rgb(${v},${v},${v})`); gr.addColorStop(1, `rgb(${v - 70},${v - 70},${v - 70})`);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x + 31, y); g.lineTo(x + 31, y + 24); g.quadraticCurveTo(x + 16, y + 34, x + 1, y + 24); g.fill();
+    }
+  }),
+  wood: canvasTexRaw(128, 256, (g, W, H) => {
+    for (let c = 0; c < 4; c++) { const v = 190 + Math.random() * 50 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(c * 32, 0, 31, H); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(c * 32 + 31, 0, 1, H); }
+    g.strokeStyle = 'rgba(60,40,20,.25)'; for (let i = 0; i < 40; i++) { g.beginPath(); const x = Math.random() * W; g.moveTo(x, 0); g.bezierCurveTo(x + 6, H / 3, x - 6, H * 2 / 3, x + 3, H); g.stroke(); }
+  }),
+  plaster: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, W, H); speck(g, W, H, 2500, 222, 255); g.fillStyle = 'rgba(0,0,0,.04)'; for (let i = 0; i < 14; i++) g.fillRect(Math.random() * W, Math.random() * H, 20 + Math.random() * 40, 10 + Math.random() * 20); }),
+  dirt: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#e0d8c8'; g.fillRect(0, 0, W, H); speck(g, W, H, 6000, 150, 255); for (let i = 0; i < 90; i++) { const v = 150 + Math.random() * 90 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 2 + Math.random() * 3, Math.random() * 3, 0, 7); g.fill(); } }),
+  grass: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const v = 150 + Math.random() * 105 | 0; g.fillStyle = `rgb(${v},${v},${v - 20})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 2 + Math.random() * 4); } }),
+  glow: canvasTexRaw(64, 64, (g, W) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); }),
+  puff: canvasTexRaw(64, 64, (g, W) => { for (let i = 0; i < 6; i++) { const x = 20 + Math.random() * 24, y = 20 + Math.random() * 24, r = g.createRadialGradient(x, y, 0, x, y, 18); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); } })
+};
+Object.values(TEX).forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+const TILE = { stone: 2.2, tile: 1.6, wood: 1.2, plaster: 3, dirt: 3 };
+const KIND = { 0xbdb5a6: 'stone', 0x8d8f96: 'stone', 0x7a4a26: 'wood', 0x4a2c16: 'wood', 0x6b4423: 'wood', 0x5a3418: 'wood', 0x8a6a44: 'wood', 0x4a2a14: 'wood', 0x7a5a3a: 'wood', 0x5a3a1e: 'wood', 0x6b4a2b: 'wood', 0xc2a878: 'dirt' };
+const METAL = { 0xe0b13c: [0.85, 0.3], 0xc9ced6: [0.9, 0.25], 0xb8bec8: [0.9, 0.3], 0xd8dde5: [0.9, 0.2] };
+const mats = {}, allStd = [];
+function M(c, kind) {
+  kind = kind || KIND[c] || '';
+  const k = c + kind;
+  if (!mats[k]) {
+    const mt = METAL[c];
+    const m = new THREE.MeshStandardMaterial({ color: lin(c), roughness: mt ? mt[1] : kind === 'tile' ? 0.7 : kind === 'plaster' ? 0.97 : 0.88, metalness: mt ? mt[0] : 0, map: TEX[kind] || null });
+    if (c === 0xf7f7f2 || c === 0xf4f1ea || c === 0xfbfaf5) m.roughness = 1;
+    mats[k] = m; allStd.push(m);
+  }
+  return mats[k];
+}
+function std(o) { const m = new THREE.MeshStandardMaterial(o); allStd.push(m); return m; }
+const flat = g => { const n = g.toNonIndexed(); n.computeVertexNormals(); return n; };
+const winMat = std({ color: lin(0x22304a), emissive: lin(0xffb84a), emissiveIntensity: 0, roughness: 0.15, metalness: 0.2 });
+const lampMat = std({ color: lin(0x666666), emissive: lin(0xffd27a), emissiveIntensity: 0, roughness: 0.5 });
+function boxUV(geo, w, h, d, t) {
+  const uv = geo.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4); uv.setXY(i, uv.getX(i) * dims[f][0] / t, uv.getY(i) * dims[f][1] / t); }
+}
+
+const cols = [];
+const addCol = (x0, x1, z0, z1, y0, y1) => cols.push({ x0, x1, z0, z1, y0, y1 });
+function box(w, h, d, c, x, y, z, o = {}) {
+  const mat = o.mat || M(c, o.kind), geo = new THREE.BoxGeometry(w, h, d);
+  if (mat.map && TILE[o.kind || KIND[c]]) boxUV(geo, w, h, d, TILE[o.kind || KIND[c]]);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y + h / 2, z);
+  if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz; if (o.rx) m.rotation.x = o.rx;
+  m.castShadow = !o.noShadow; m.receiveShadow = true;
+  (o.parent || scene).add(m);
+  if (o.col) addCol(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, y + h);
+  return m;
+}
+function prism(x, y, z, w, len, h, c, alongX, gc) {
+  const r = w / 1.732, g = new THREE.Group();
+  const geo = flat(new THREE.CylinderGeometry(r, r, len, 3, 1, true));
+  const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 3 * w / TILE.tile, uv.getY(i) * len / TILE.tile);
+  const m = new THREE.Mesh(geo, M(c, 'tile'));
+  m.rotation.x = -Math.PI / 2; m.scale.z = h / (1.5 * r); m.position.y = h / 3;
+  m.castShadow = true; m.receiveShadow = true; g.add(m);
+  // gable ends
+  const tri = new THREE.Shape(); tri.moveTo(-w / 2 + 0.3, 0); tri.lineTo(w / 2 - 0.3, 0); tri.lineTo(0, h - 0.2); tri.lineTo(-w / 2 + 0.3, 0);
+  [-1, 1].forEach(s => { const gm = new THREE.Mesh(new THREE.ShapeGeometry(tri), gc ? M(gc) : M(0xe9e2d0, 'plaster')); gm.position.z = s * (len / 2 - 0.35); gm.rotation.y = s > 0 ? 0 : Math.PI; gm.receiveShadow = true; g.add(gm); });
+  g.position.set(x, y, z); if (alongX) g.rotation.y = Math.PI / 2;
+  scene.add(g); return g;
+}
+function cone(r, h, seg, c, x, y, z, ry = 0) {
+  const m = new THREE.Mesh(flat(new THREE.ConeGeometry(r, h, seg)), M(c));
+  m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+}
+function cyl(rt, rb, h, seg, c, x, y, z, o = {}) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), o.mat || M(c));
+  m.position.set(x, y + h / 2, z); if (o.rz) m.rotation.z = o.rz; if (o.rx) m.rotation.x = o.rx;
+  m.castShadow = !o.noShadow; m.receiveShadow = true; (o.parent || scene).add(m); return m;
+}
+const canvasTex = canvasTexRaw;
+function sign(text, w, h, x, y, z, ry = 0, bg = '#3b2412', fg = '#f2d48a') {
+  const lines = text.split('\n');
+  const tex = canvasTex(512, Math.round(512 * h / w), (g, W, H) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(10, 10, W - 20, H - 20);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let fs = Math.min(H * 0.7 / lines.length, 80);
+    const fit = () => { g.font = `bold ${fs}px Georgia, serif`; return lines.every(l => g.measureText(l).width < W - 50); };
+    while (!fit() && fs > 10) fs -= 2;
+    lines.forEach((l, i) => g.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * fs * 1.15));
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  box(0.12, y - h / 2, 0.12, 0x5a3a1e, x, 0, z, { noShadow: true });
+  return m;
+}
+const roseTex = canvasTex(256, 256, (g, W) => {
+  const c = W / 2, cols2 = ['#c8102e', '#1e3fae', '#f2c14e', '#1f8a5b', '#7b2fa0'];
+  g.fillStyle = '#222'; g.beginPath(); g.arc(c, c, c, 0, 7); g.fill();
+  for (let i = 0; i < 12; i++) { g.fillStyle = cols2[i % 5]; g.beginPath(); g.moveTo(c, c); g.arc(c, c, c - 8, i * Math.PI / 6, (i + 1) * Math.PI / 6 - 0.04); g.fill(); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = cols2[(i + 2) % 5]; g.beginPath(); g.arc(c + Math.cos(i * Math.PI / 4) * 60, c + Math.sin(i * Math.PI / 4) * 60, 26, 0, 7); g.fill(); }
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(c, c, 26, 0, 7); g.fill();
+});
+function rose(x, y, z, r, ry = 0) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ map: roseTex, side: THREE.DoubleSide }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+}
+function glass(x, y, z, ry, c) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  const t = new THREE.Mesh(new THREE.CircleGeometry(0.65, 12, 0, Math.PI), m.material); t.position.set(x, y + 1.3, z); t.rotation.y = ry; scene.add(t);
+}
+function fence(x0, z0, x1, z1, c = 0x8a6a44) {
+  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), n = Math.ceil(L / 2);
+  for (let i = 0; i <= n; i++) box(0.16, 1.1, 0.16, c, x0 + dx * i / n, 0, z0 + dz * i / n, { noShadow: true });
+  [0.4, 0.8].forEach(y => box(L, 0.1, 0.07, c, (x0 + x1) / 2, y, (z0 + z1) / 2, { noShadow: true, ry: -Math.atan2(dz, dx) }));
+  addCol(Math.min(x0, x1) - 0.12, Math.max(x0, x1) + 0.12, Math.min(z0, z1) - 0.12, Math.max(z0, z1) + 0.12, 0, 1.1);
+}
+
+/* ---------------- world ---------------- */
+const noise2 = (x, z) => Math.sin(x * 0.045) * Math.cos(z * 0.05) + Math.sin(x * 0.11 + z * 0.07) * 0.5 + Math.sin(z * 0.17 - x * 0.05) * 0.25;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const groundH = (x, z) => { const r = Math.hypot(x, z); return smooth(96, 190, r) * (16 + noise2(x, z) * 13) + smooth(150, 380, r) * 40; };
+{
+  const tg = new THREE.PlaneGeometry(900, 900, 180, 180); tg.rotateX(-Math.PI / 2);
+  const tp = tg.attributes.position, colsArr = [], cA = lin(0x5a9438), cB = lin(0x86b84e), cC = lin(0xa3a35a), cD = lin(0x4e7f36), tc = new THREE.Color();
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i), z = tp.getZ(i), y = groundH(x, z); tp.setY(i, y);
+    const n = clamp(noise2(x * 2.7 + 13, z * 2.3) * 0.5 + 0.5, 0, 1);
+    tc.copy(cA).lerp(cB, n).lerp(cD, smooth(0.6, 1, noise2(z * 1.3, x * 1.9) * 0.5 + 0.5) * 0.6).lerp(cC, smooth(10, 40, y) * 0.7);
+    colsArr.push(tc.r, tc.g, tc.b);
+  }
+  tg.setAttribute('color', new THREE.Float32BufferAttribute(colsArr, 3)); tg.computeVertexNormals();
+  TEX.grass.repeat.set(220, 220);
+  const ground = new THREE.Mesh(tg, std({ vertexColors: true, map: TEX.grass, roughness: 0.95 }));
+  ground.receiveShadow = true; scene.add(ground);
+}
+const DIRT = 0xc2a878;
+box(172, 0.04, 4, DIRT, 0, 0, 0, { noShadow: true });
+box(3, 0.04, 8, DIRT, 0, 0, -6, { noShadow: true });
+box(2, 0.04, 20, DIRT, 25, 0, -12, { noShadow: true });
+box(2, 0.04, 26, DIRT, -20, 0, 15, { noShadow: true });
+
+// ---- church: St. Gerald of the Mild Inconvenience
+const STONE = 0xbdb5a6, WOOD = 0x7a4a26, GOLD = 0xe0b13c;
+box(12.6, 7, 0.6, STONE, 0, 0, -30, { col: true });
+box(0.6, 7, 20, STONE, -6, 0, -20, { col: true });
+box(0.6, 7, 20, STONE, 6, 0, -20, { col: true });
+box(4.8, 7, 0.6, STONE, -3.9, 0, -10, { col: true });
+box(4.8, 7, 0.6, STONE, 3.9, 0, -10, { col: true });
+box(3, 3.5, 0.6, STONE, 0, 3.5, -10, { col: true });
+[-13, -18, -23, -28].forEach(z => { box(0.8, 4.5, 1, STONE, -6.6, 0, z, { col: true }); box(0.8, 4.5, 1, STONE, 6.6, 0, z, { col: true }); });
+prism(0, 7, -20, 13.6, 21.2, 5, 0x4a4f6a, false, 0xbdb5a6);
+box(11.4, 0.05, 19.4, 0x9a9184, 0, 0, -20, { noShadow: true });
+box(1.6, 0.07, 17, 0x8e1b26, 0, 0, -19, { noShadow: true });
+[-14, -19, -24].forEach((z, i) => { const c = [0xc8102e, 0x2f56d8, 0xf2c14e][i]; glass(-6.32, 3.2, z, Math.PI / 2, c); glass(6.32, 3.2, z, Math.PI / 2, c); glass(-5.68, 3.2, z, Math.PI / 2, c); glass(5.68, 3.2, z, Math.PI / 2, c); });
+rose(0, 5.2, -9.68, 1.3); rose(0, 5.2, -10.32, 1.3); rose(0, 5, -29.68, 1.5);
+const churchLight = new THREE.PointLight(0xffd9a0, 0.9, 28); churchLight.position.set(0, 5.5, -20); scene.add(churchLight);
+[-13, -15.5, -18, -20.5, -23].forEach(z => [-1, 1].forEach(sx => {
+  box(4.2, 0.5, 0.7, WOOD, sx * 3.3, 0, z, { col: true });
+  box(4.2, 1.1, 0.12, WOOD, sx * 3.3, 0, z + 0.4, { col: true });
+}));
+[-12, -16, -20, -24, -28].forEach(z => box(11.4, 0.35, 0.35, 0x5a3a1e, 0, 6.6, z, { noShadow: true }));
+box(0.3, 0.3, 19.4, 0x5a3a1e, 0, 6.95, -20, { noShadow: true });
+box(4, 1.1, 1.2, 0xf3efe6, 0, 0, -28, { col: true });
+box(4.05, 0.3, 0.3, GOLD, 0, 0.7, -27.4, { noShadow: true });
+box(0.25, 2.2, 0.12, GOLD, 0, 2.2, -29.6); box(1.2, 0.25, 0.12, GOLD, 0, 3.6, -29.6);
+[-1.5, 1.5].forEach(x => { cyl(0.06, 0.06, 0.5, 6, 0xfaf3dd, x, 1.1, -28.2); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc040 })); fl.position.set(x, 1.68, -28.2); scene.add(fl); });
+box(1.2, 1.3, 1.2, WOOD, 3.5, 0, -26.5, { col: true });
+box(1.3, 0.1, 0.8, WOOD, 3.5, 1.35, -26.3, { rx: 0.3 });
+box(1.6, 2.6, 1.8, 0x4a2c16, -4.7, 0, -26, { col: true });
+box(0.05, 2, 1.3, 0x8e1b26, -3.88, 0.2, -26, { noShadow: true });
+box(0.6, 1, 0.4, 0x6b4423, -2.4, 0, -9.3, { col: true });
+// bell tower
+box(4, 14.5, 4, STONE, 9.5, 0, -12, { col: true });
+[[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(([a, b]) => box(0.55, 3, 0.55, STONE, 9.5 + a, 14.5, -12 + b));
+box(4.4, 0.5, 4.4, STONE, 9.5, 17.5, -12);
+cone(3.1, 7, 4, 0x4a4f6a, 9.5, 18, -12, Math.PI / 4);
+box(0.25, 1.6, 0.25, GOLD, 9.5, 25, -12); box(0.9, 0.25, 0.25, GOLD, 9.5, 25.9, -12);
+const bellPivot = new THREE.Group(); bellPivot.position.set(9.5, 17.2, -12); scene.add(bellPivot);
+cyl(0.45, 1.05, 1.3, 12, GOLD, 0, -1.6, 0, { parent: bellPivot });
+box(1.4, 2.4, 0.1, 0x4a2a14, 9.5, 0, -9.95, { noShadow: true });
+cyl(0.04, 0.04, 2.6, 5, 0xd8c79a, 10.6, 0.7, -9.75);
+sign('St. Gerald of the\nMild Inconvenience', 3.4, 1.2, 4, 1.9, -7.5, 0);
+
+// ---- houses
+const CHIM = [];
+function house(x, z, face, wall, roof, w = 8, d = 6, h = 4.2) {
+  box(w, h, d, wall, x, 0, z, { col: true, kind: 'plaster' });
+  box(w + 0.1, 0.5, d + 0.1, 0xbdb5a6, x, 0, z, { noShadow: true });
+  [-1, 1].forEach(s => [-1, 1].forEach(t => box(0.25, h, 0.25, 0x5a3a1e, x + s * (w / 2), 0, z + t * (d / 2), { noShadow: true })));
+  box(w + 0.1, 0.22, 0.12, 0x5a3a1e, x, h * 0.55, z + face * (d / 2 + 0.03), { noShadow: true });
+  prism(x, h, z, d + 0.8, w + 0.6, 2.6, roof, true);
+  const fz = z + face * (d / 2 + 0.05);
+  box(1.1, 2.1, 0.1, 0x5a3418, x, 0, fz, { noShadow: true });
+  [-1, 1].forEach(s => box(1.2, 1, 0.1, 0, x + s * w * 0.3, 1.8, fz, { mat: winMat, noShadow: true }));
+  [-1, 1].forEach(s => box(0.1, 1, 1.2, 0, x + s * (w / 2 + 0.05), 1.8, z, { mat: winMat, noShadow: true }));
+  box(0.7, 1.8, 0.7, 0x8a4a3a, x + w * 0.3, h + 0.6, z - d * 0.15);
+  CHIM.push([x + w * 0.3, h + 2.5, z - d * 0.15]);
+  [-1, 1].forEach(s => box(1.5, 0.1, 0.3, 0x5a3a1e, x + s * w * 0.3, 1.2, z + face * (d / 2 + 0.15), { noShadow: true }));
+  [-1, 1].forEach(s => [0, 1, 2].forEach(k => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 5), M([0xe8445a, 0xf2c14e, 0xb36ae0, 0xffffff][(k + Math.abs(x | 0)) % 4])); f.position.set(x + s * w * 0.3 - 0.45 + k * 0.45, 1.36, z + face * (d / 2 + 0.15)); scene.add(f); }));
+}
+const HOUSES = [
+  [-62, 15, -1, 0xe9d8b0, 0x8b3a2b], [-45, 15, -1, 0xd6c3e8, 0x5b3a7a], [-30, 15, -1, 0xf0e2c8, 0x3d5a80],
+  [20, 15, -1, 0xcfe3d0, 0x6a3a2a], [35, 15, -1, 0xf3d6a2, 0x2f6b4a], [50, 15, -1, 0xe8c8c0, 0x4a4f6a], [65, 15, -1, 0xdcd6c6, 0x8b3a2b],
+  [-62, -15, 1, 0xe2e0d0, 0x3d5a80], [-45, -15, 1, 0xf0d0b0, 0x6a3a2a], [45, -15, 1, 0xd8e0ee, 0x8b3a2b], [62, -15, 1, 0xf1e5b8, 0x5b3a7a]
+];
+HOUSES.forEach(h => house(...h));
+house(-28, -15, 1, 0xd9c7a0, 0x6b2a20, 12, 7, 4.6);
+sign('The Thirsty Monk', 4, 1, -28, 3.4, -11.2, 0, '#1d3a24', '#f2d48a');
+sign('Lower Puddleton\nTwinned with nowhere.\n(They said no.)', 4, 2, -78, 2.4, 4.5, Math.PI / 2, '#f4f1e6', '#1a2a5a');
+sign('Upper Puddleton →\nWe don\'t talk about\nUpper Puddleton.', 4, 2, 78, 2.4, -4.5, -Math.PI / 2, '#f4f1e6', '#1a2a5a');
+sign('The Hendersons\n(toaster is outside)', 2.6, 1.1, 31, 1.6, 9.5, 0);
+sign('Puddleton B&B\nNo geese.', 2.4, 1, -58, 1.6, 9.5, 0);
+// Henderson picnic table
+box(2.4, 0.12, 1.2, WOOD, 35, 0.8, 7, { col: true });
+[[-1, -0.45], [1, -0.45], [-1, 0.45], [1, 0.45]].forEach(([a, b]) => box(0.1, 0.8, 0.1, WOOD, 35 + a, 0, 7 + b, { noShadow: true }));
+// pub & bits
+box(1.4, 2.4, 1.4, 0x7a5a3a, -38, 0, -24, { col: true });
+prism(-38, 2.4, -24, 1.8, 1.8, 0.8, 0x4a3a2a);
+const moon = new THREE.Mesh(new THREE.CircleGeometry(0.15, 8, 0.5, 4.5), new THREE.MeshBasicMaterial({ color: 0xf2c14e })); moon.position.set(-38, 1.9, -23.29); scene.add(moon);
+// tractor
+box(2.2, 1.2, 1.4, 0xc0392b, 8, 0.5, 34, { col: true }); box(1, 1, 1.2, 0xc0392b, 7.4, 1.7, 34);
+[[6.9, 33.2, 0.6], [6.9, 34.8, 0.6], [9, 33.2, 0.4], [9, 34.8, 0.4]].forEach(([x, z, r]) => cyl(r, r, 0.3, 10, 0x222222, x, r - 0.15, z, { rx: Math.PI / 2 }));
+// graveyard
+fence(16, -22, 24, -22); fence(26, -22, 34, -22); fence(34, -22, 34, -42); fence(34, -42, 16, -42); fence(16, -42, 16, -22);
+const EPI = [
+  'Here lies Dave.\nHe pressed the wrong button.', 'Reginald Plum.\nHe was told the goose was friendly.', '"I told you I was ill."\n— Mabel',
+  'Brian. Went out for milk.\nWill be back eventually.', 'Edna Fitch. Beat the vicar at chess.\nOnce.', 'Unknown.\nProbably fine.',
+  'Tom Grubb.\nAte the mystery pie.', 'Here lies Colin\'s dignity.\nColin is alive. He\'s at the pub.', 'Agnes.\nFinally, some peace and quiet.',
+  'Lord Biscuit.\nA very good dog.', 'Sir Humphrey.\nTested whether the pond was frozen.', 'Here lies a man who said\n"how hard can it be?"',
+  'Doris.\nHer casserole lives on. Unfortunately.', 'Bob. Died as he lived:\narguing with the goose.', 'RESERVED FOR GARY\n(Gary says he won\'t be needing it.)',
+  'Ethel, 103.\nNever once used the self-checkout.', 'Steve.\nSteve ate the toast.', 'Pat. Wanted to be buried at sea.\nWe did our best.',
+  'Martha.\nBeloved. Slightly haunted.', 'Ned.\nLast words: "watch this."'
+];
+const stones = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+  const x = 18.6 + c * 3.4, z = -39 + r * 4.2, i = r * 5 + c;
+  box(1, 1.25, 0.28, 0x8d8f96, x, 0, z, { col: true, rz: (rnd() - 0.5) * 0.2 });
+  box(0.7, 0.12, 0.3, 0x8d8f96, x, 1.25, z);
+  stones.push({ x, z, text: EPI[i % EPI.length] });
+}
+box(0.4, 4, 0.4, 0x3a2a20, 31, 0, -24, { col: true }); box(2.2, 0.25, 0.25, 0x3a2a20, 31.6, 3, -24, { rz: 0.5 }); box(1.6, 0.2, 0.2, 0x3a2a20, 30.2, 2.4, -24, { rz: -0.6 });
+// pond
+const POND = { x: -45, z: -38, r: 9 };
+{ const bed = new THREE.Mesh(new THREE.CircleGeometry(POND.r + 0.7, 40), M(0x7a6a48, 'dirt')); bed.rotation.x = -Math.PI / 2; bed.position.set(POND.x, 0.02, POND.z); bed.receiveShadow = true; scene.add(bed); }
+const waterGeo = new THREE.RingGeometry(0.01, POND.r, 56, 12); waterGeo.rotateX(-Math.PI / 2);
+const waterBase = waterGeo.attributes.position.array.slice();
+const pondMesh = new THREE.Mesh(waterGeo, std({ color: lin(0x1f5f8a), roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.9 }));
+pondMesh.position.set(POND.x, 0.07, POND.z); pondMesh.receiveShadow = true; scene.add(pondMesh);
+function updateWater() {
+  const a = waterGeo.attributes.position;
+  for (let i = 0; i < a.count; i++) { const x = waterBase[i * 3], z = waterBase[i * 3 + 2]; a.setY(i, Math.sin(x * 1.3 + T * 1.6) * 0.022 + Math.cos(z * 1.1 - T * 1.25) * 0.022); }
+  a.needsUpdate = true; waterGeo.computeVertexNormals();
+}
+for (let i = 0; i < 11; i++) {
+  const a = rnd() * 6.28, rr = 2 + rnd() * (POND.r - 3);
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(0.4 + rnd() * 0.25, 14, 0.4, 5.6), M(0x3f8a3a)); pad.rotation.x = -Math.PI / 2; pad.rotation.z = rnd() * 6;
+  pad.position.set(POND.x + Math.cos(a) * rr, 0.11, POND.z + Math.sin(a) * rr); scene.add(pad);
+  if (i % 3 === 0) { const fl = new THREE.Mesh(flat(new THREE.ConeGeometry(0.12, 0.14, 6)), M(0xf7a8c8)); fl.position.set(pad.position.x, 0.18, pad.position.z); fl.rotation.x = Math.PI; scene.add(fl); }
+}
+for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, rr = POND.r + 0.2 + rnd() * 0.6; box(0.08, 0.7 + rnd() * 0.8, 0.08, 0x4f7a2a, POND.x + Math.cos(a) * rr, 0, POND.z + Math.sin(a) * rr, { noShadow: true, rz: (rnd() - 0.5) * 0.4 }); }
+// sheep field
+fence(-40, 28, -22, 28); fence(-18, 28, 0, 28); fence(0, 28, 0, 55); fence(0, 55, -40, 55); fence(-40, 55, -40, 28);
+// trees
+const blobGeo = flat(new THREE.IcosahedronGeometry(1, 1));
+const PINES = [0x2f6b3a, 0x3a7a40, 0x46884a], OAKS = [0x4f8f3a, 0x5d9e42, 0x6aa848, 0x47823a, 0x7aa83e];
+function tree(x, z, s = 1, y0 = 0, kind) {
+  kind = kind || (rnd() < 0.45 ? 'pine' : 'oak');
+  if (y0 === 0) addCol(x - 0.3 * s, x + 0.3 * s, z - 0.3 * s, z + 0.3 * s, 0, 3 * s);
+  if (kind === 'pine') {
+    cyl(0.16 * s, 0.28 * s, 2 * s, 7, 0x6b4a2b, x, y0, z);
+    for (let i = 0; i < 4; i++) cone((2.3 - i * 0.48) * s, (2.4 - i * 0.2) * s, 8, PINES[i % 3], x, y0 + (1.2 + i * 1.2) * s, z, rnd());
+  } else {
+    cyl(0.2 * s, 0.36 * s, 2.8 * s, 7, 0x6b4a2b, x, y0, z);
+    const n = 4 + Math.floor(rnd() * 3), c = OAKS[Math.floor(rnd() * OAKS.length)];
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(blobGeo, M(i % 2 ? c : OAKS[(OAKS.indexOf(c) + 1) % OAKS.length]));
+      const a = rnd() * 6.28, rr = i ? 1.1 * s : 0;
+      m.position.set(x + Math.cos(a) * rr, y0 + (3.5 + rnd() * 1.1 + (i ? 0 : 0.7)) * s, z + Math.sin(a) * rr);
+      m.scale.set((1.3 + rnd() * 0.6) * s, (1.1 + rnd() * 0.5) * s, (1.3 + rnd() * 0.6) * s); m.rotation.set(rnd() * 3, rnd() * 3, 0);
+      m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    }
+  }
+}
+const noTree = [[-88, 88, -7, 7], [-9, 14, -34, -5], [13, 37, -45, -19], [-43, 3, 25, 58], [-57, -33, -50, -26], [-68, 71, 8, 22], [-68, 68, -23, -7], [2, 12, 30, 38], [-42, -34, -27, -20]];
+tree(-13.5, -12, 1.1, 0, 'oak'); tree(-16, -9.5, 0.9, 0, 'oak');
+for (let n = 0; n < 160 && cols.length < 900; n++) {
+  const x = (rnd() - 0.5) * 176, z = (rnd() - 0.5) * 176;
+  if (Math.hypot(x, z) > 88 || noTree.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)) continue;
+  tree(x, z, 0.8 + rnd() * 0.7);
+}
+for (let i = 0; i < 140; i++) { const a = rnd() * 6.283, r = 100 + rnd() * 110, x = Math.cos(a) * r, z = Math.sin(a) * r; tree(x, z, 0.9 + rnd() * 0.8, groundH(x, z) - 0.2, rnd() < 0.7 ? 'pine' : 'oak'); }
+for (let i = 0; i < 30; i++) {
+  const a = i / 30 * 6.283 + rnd() * 0.15, r = 360 + rnd() * 60, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 38 + rnd() * 45, y = groundH(x, z) - 8;
+  const m = cone(h * 1.3, h, 7, rnd() < 0.5 ? 0x6d8aa3 : 0x7b95ab, x, y, z, rnd()); m.castShadow = false;
+  const c = cone(h * 1.3 * 0.3, h * 0.3, 7, 0xf4f7fb, x, y + h * 0.7, z, m.rotation.y); c.castShadow = false;
+}
+// lamps
+const lampBulbs = [];
+for (let x0 = -80, i = 0; x0 <= 80; x0 += 20, i++) {
+  let x = x0;
+  const z = i % 2 ? 3.2 : -3.2;
+  if (x === 0) x = 4;
+  box(0.15, 3.6, 0.15, 0x333333, x, 0, z, { col: true });
+  box(0.6, 0.08, 0.6, 0x222222, x, 4.15, z, { noShadow: true });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8), lampMat); b.position.set(x, 3.85, z); scene.add(b);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc870, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sp.position.set(x, 3.85, z); sp.scale.setScalar(3.2); scene.add(sp); lampBulbs.push(sp);
+}
+
+/* ---------------- ambience: grass, flowers, clouds, smoke, birds, fireflies ---------------- */
+const windU = { value: 0 };
+const blocked = (x, z) => (Math.abs(z) < 2.3 && Math.abs(x) < 86) || Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.6 ||
+  (x > -6.6 && x < 6.6 && z > -30.6 && z < -9.4) || (Math.abs(x) < 1.7 && z > -10 && z < -2) ||
+  cols.some(c => c.y1 > 0.3 && x > c.x0 - 0.15 && x < c.x1 + 0.15 && z > c.z0 - 0.15 && z < c.z1 + 0.15);
+function scatter(geo, mat, N, R, colors, sMin, sMax, yOff = 0) {
+  const im = new THREE.InstancedMesh(geo, mat, N), dm = new THREE.Object3D();
+  let n = 0, tries = 0;
+  while (n < N && tries < N * 3) {
+    tries++;
+    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R, cx = Math.cos(a) * r, cz = Math.sin(a) * r;
+    if (blocked(cx, cz)) continue;
+    for (let k = 0; k < 4 && n < N; k++) {
+      const x = cx + (Math.random() - 0.5) * 1.2, z = cz + (Math.random() - 0.5) * 1.2;
+      dm.position.set(x, groundH(x, z) + yOff, z); dm.rotation.set((Math.random() - 0.5) * 0.5, Math.random() * 6.3, (Math.random() - 0.5) * 0.5);
+      const sc = sMin + Math.random() * (sMax - sMin); dm.scale.set(1, sc, 1); dm.updateMatrix();
+      im.setMatrixAt(n, dm.matrix); im.setColorAt(n, colors[Math.floor(Math.random() * colors.length)]); n++;
+    }
+  }
+  im.count = n; im.receiveShadow = true; scene.add(im); return im;
+}
+const swayMat = o => { const m = std(o); m.onBeforeCompile = sh => { sh.uniforms.uT = windU; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat wph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27;\ntransformed.x += sin(uT * 1.8 + wph) * 0.1 * position.y;\ntransformed.z += cos(uT * 1.3 + wph) * 0.06 * position.y;'); }; return m; };
+{
+  const blade = new THREE.ConeGeometry(0.045, 0.38, 3); blade.translate(0, 0.19, 0);
+  scatter(blade, swayMat({ color: 0xffffff, roughness: 0.9 }), touch ? 7000 : 16000, 115, [lin(0x5c9a3a), lin(0x76b04a), lin(0x8cc055), lin(0x4f8a34), lin(0x9cc25a)], 0.5, 1.3);
+  const head = new THREE.SphereGeometry(0.07, 6, 4); head.translate(0, 0.42, 0);
+  const stem = new THREE.CylinderGeometry(0.012, 0.012, 0.42, 3); stem.translate(0, 0.21, 0);
+  const fm = scatter(head, swayMat({ color: 0xffffff, roughness: 0.7 }), touch ? 500 : 1200, 95, [lin(0xffffff), lin(0xf7d43a), lin(0xf27aa8), lin(0xb889f0), lin(0xff8a3a)], 0.8, 1.3);
+  const sm = new THREE.InstancedMesh(stem, swayMat({ color: lin(0x4f8a34) }), fm.count);
+  for (let i = 0; i < fm.count; i++) { const mm = new THREE.Matrix4(); fm.getMatrixAt(i, mm); sm.setMatrixAt(i, mm); }
+  scene.add(sm);
+}
+const clouds = [];
+{
+  const cm = std({ color: lin(0xffffff), roughness: 1, emissive: lin(0xffffff), emissiveIntensity: 0.18, fog: false, flatShading: true });
+  for (let i = 0; i < 30; i++) {
+    const g = new THREE.Group(), n = 5 + Math.floor(Math.random() * 5);
+    for (let k = 0; k < n; k++) { const m = new THREE.Mesh(blobGeo, cm); m.position.set((Math.random() - 0.5) * 22, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 9); const sc = 4 + Math.random() * 5; m.scale.set(sc * 1.3, sc * 0.7, sc); g.add(m); }
+    g.position.set((Math.random() - 0.5) * 760, 95 + Math.random() * 55, (Math.random() - 0.5) * 760); scene.add(g);
+    clouds.push({ g, v: 1.5 + Math.random() * 2 });
+  }
+}
+const smoke = [];
+CHIM.forEach(([x, y, z], ci) => { for (let k = 0; k < 6; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.puff, color: 0xe6e6e6, transparent: true, depthWrite: false, opacity: 0 })); scene.add(sp); smoke.push({ sp, x, y, z, ph: k / 6 + ci * 0.37 }); } });
+const birds = [];
+for (let i = 0; i < 7; i++) {
+  const g = new THREE.Group(), wm = M(0x2a2a2a);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.4), wm); g.add(body);
+  const wl = new THREE.Group(), wr = new THREE.Group(); g.add(wl, wr);
+  const wg = new THREE.BoxGeometry(0.5, 0.02, 0.2); wg.translate(0.25, 0, 0);
+  wl.add(new THREE.Mesh(wg, wm)); const r = new THREE.Mesh(wg, wm); r.rotation.y = Math.PI; wr.add(r);
+  scene.add(g); birds.push({ g, wl, wr, a: i * 0.9, r: 9 + i * 1.7, h: 20 + (i % 3) * 3, s: 0.35 + (i % 4) * 0.07 });
+}
+const flies = (() => {
+  const N = 180, pos = new Float32Array(N * 3), base = [];
+  for (let i = 0; i < N; i++) { const zone = [[POND.x, POND.z, 14], [-20, 41, 18], [25, -32, 10], [0, 20, 30]][i % 4]; const a = Math.random() * 6.28, r = Math.random() * zone[2]; base.push([zone[0] + Math.cos(a) * r, 0.6 + Math.random() * 2.2, zone[1] + Math.sin(a) * r, Math.random() * 6]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: TEX.glow, color: 0xd8ff6a, size: 0.35, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts); return { pts, pos, base };
+})();
+const nightLights = [[0, 4.5, -8.4], [-28, 3.6, -10.2], [9.5, 3, -9.2], [35, 2.5, 9]].map(([x, y, z]) => { const l = new THREE.PointLight(0xffb560, 0, 14, 2); l.position.set(x, y, z); scene.add(l); return l; });
+function updateAmbience(dt, night) {
+  windU.value = T;
+  clouds.forEach(c => { c.g.position.x += c.v * dt; if (c.g.position.x > 400) c.g.position.x = -400; });
+  smoke.forEach(p => { const t = (T * 0.12 + p.ph) % 1; p.sp.position.set(p.x + t * 2.5 + Math.sin(T + p.ph * 9) * 0.2, p.y + t * 7, p.z + t * 0.8); p.sp.scale.setScalar(0.7 + t * 3.2); p.sp.material.opacity = 0.42 * Math.sin(t * Math.PI) * (1 - night * 0.5); });
+  birds.forEach(b => { b.a += dt * b.s; b.g.position.set(9.5 + Math.cos(b.a) * b.r, b.h + Math.sin(b.a * 3) * 1.2, -12 + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a; const f = Math.sin(T * 9 + b.r) * 0.6; b.wl.rotation.z = f; b.wr.rotation.z = -f; });
+  flies.pts.material.opacity = clamp(night * 1.4 - 0.4, 0, 1);
+  if (flies.pts.material.opacity > 0) { flies.base.forEach((b, i) => { flies.pos[i * 3] = b[0] + Math.sin(T * 0.7 + b[3]) * 1.5; flies.pos[i * 3 + 1] = b[1] + Math.sin(T * 1.3 + b[3] * 2) * 0.4; flies.pos[i * 3 + 2] = b[2] + Math.cos(T * 0.6 + b[3]) * 1.5; }); flies.pts.geometry.attributes.position.needsUpdate = true; }
+  nightLights.forEach(l => { l.intensity = night * 2.2; });
+  lampBulbs.forEach(sp => { sp.material.opacity = night * 0.9; });
+  updateWater();
+}
+
+/* ---------------- characters ---------------- */
+const sphereGeo = new THREE.SphereGeometry(0.085, 8, 6), pupilGeo = new THREE.SphereGeometry(0.045, 6, 5);
+function person(L, scale = 1) {
+  const g = new THREE.Group();
+  const mk = (w, h, d, c, x, y, z, par) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; (par || g).add(m); return m; };
+  const legL = new THREE.Group(), legR = new THREE.Group(), armL = new THREE.Group(), armR = new THREE.Group();
+  legL.position.set(-0.15, 0.9, 0); legR.position.set(0.15, 0.9, 0); armL.position.set(-0.42, 1.6, 0); armR.position.set(0.42, 1.6, 0);
+  g.add(legL, legR, armL, armR);
+  [legL, legR].forEach(l => { mk(0.22, 0.9, 0.24, L.pants, 0, -0.45, 0, l); mk(0.24, 0.12, 0.34, 0x2a1a10, 0, -0.85, 0.05, l); });
+  if (L.nun) mk(0.72, 1.4, 0.5, 0x15151a, 0, 0.75, 0);
+  mk(0.62, 0.75, 0.36, L.shirt, 0, 1.27, 0);
+  [armL, armR].forEach(a => { mk(0.18, 0.72, 0.2, L.shirt, 0, -0.33, 0, a); mk(0.16, 0.14, 0.16, L.skin, 0, -0.74, 0, a); });
+  mk(0.44, 0.44, 0.42, L.skin, 0, 1.9, 0);
+  const pupils = [];
+  [-0.1, 0.1].forEach(x => {
+    const e = new THREE.Mesh(sphereGeo, M(0xffffff)); e.position.set(x, 1.95, 0.22); g.add(e);
+    const p = new THREE.Mesh(pupilGeo, M(0x111111)); p.position.set(x, 1.95, 0.29); g.add(p); pupils.push(p);
+  });
+  mk(0.12, 0.05, 0.04, 0x7a3a3a, 0, 1.78, 0.215);
+  if (L.nun) { mk(0.54, 0.64, 0.5, 0x111116, 0, 1.94, -0.05); mk(0.48, 0.1, 0.04, 0xffffff, 0, 2.1, 0.22); }
+  else if (!L.bald) { mk(0.46, 0.12, 0.44, L.hair, 0, 2.16, 0); mk(0.46, 0.34, 0.1, L.hair, 0, 1.98, -0.18); }
+  if (L.tophat) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 10), M(0x1a1a1a)); h.position.y = 2.42; g.add(h); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.04, 12), M(0x1a1a1a)); b.position.y = 2.22; g.add(b); }
+  if (L.strawhat) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 12), M(0xe8c55a)); b.position.y = 2.2; g.add(b); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.2, 10), M(0xe8c55a)); h.position.y = 2.3; g.add(h); }
+  if (L.cape) { mk(0.8, 1.4, 0.05, 0x0d0d0d, 0, 1.0, -0.22); mk(0.8, 0.3, 0.3, 0x8a0d1a, 0, 1.7, -0.08); }
+  if (L.camera) { mk(0.28, 0.18, 0.12, 0x1a1a1a, 0, 1.2, 0.22); mk(0.1, 0.1, 0.08, 0x445566, 0, 1.2, 0.3); }
+  g.scale.setScalar(scale);
+  return { g, legL, legR, armL, armR, pupils };
+}
+const tagsEl = $('tags');
+function makeTag(name, evil) {
+  const el = document.createElement('div'); el.className = 'tag' + (evil ? ' evil' : '');
+  const bub = document.createElement('span'); bub.className = 'bub';
+  const nm = document.createElement('b'); nm.textContent = name;
+  el.append(bub, nm); tagsEl.appendChild(el);
+  return { el, bub, nm, bt: 0 };
+}
+function bubble(tag, text, sec = 3.5) { tag.bub.textContent = text; tag.bt = sec; }
+
+const PEOPLE = [
+  { id: 'agatha', name: 'Sister Agatha', home: [1, -5], r: 3, speed: 1, look: { nun: 1, skin: 0xf1c8a5, shirt: 0x15151a, pants: 0x15151a },
+    barks: ['The bell won\'t ring itself, Father.', 'I saw that goose. It saw me. We have an understanding.', 'Stop sprinting in the cassock. People can see your shins.', 'Forty years a nun. Never seen a toaster this angry.'] },
+  { id: 'penny', name: 'Mrs. Pennyworth', home: [-45, 8], r: 4, speed: 0.6, look: { shirt: 0x7b4fa0, pants: 0x5a3a7a, skin: 0xf0c9a8, hair: 0xdddddd },
+    barks: ['Lucifer? LUCIFER? Here, kitty kitty.', 'He\'s never been a good boy. But he\'s MY boy.', 'My hip says it\'ll rain. My hip is usually wrong.'] },
+  { id: 'hend', name: 'Mr. Henderson', home: [31, 6], r: 3, speed: 0.9, look: { shirt: 0x3f7d4a, pants: 0x4b3a2a, skin: 0xe8b48e, hair: 0x5a3a1a, tophat: 1 },
+    barks: ['Did you hear that? The toaster said my name.', 'We\'ve switched to cereal. Cereal can\'t be possessed. Probably.', 'Don\'t look it in the slots, Father.'] },
+  { id: 'gary', name: 'Gary (definitely not a vampire)', home: [-14.5, -8.6], r: 1.5, speed: 0.7, look: { shirt: 0x1a1a1a, pants: 0x1a1a1a, skin: 0xdfe6e8, hair: 0x111111, cape: 1 },
+    barks: ['Is it sunny? Ugh. I mean: nice.', 'Invite me in sometime, Father. You have to say the words, though.', 'I\'m 34. I\'ve been 34 for a while.', 'Garlic? Never heard of her.'] },
+  { id: 'barry', name: 'Barry the Barman', home: [-25, -9.6], r: 2, speed: 0.8, look: { shirt: 0xc9a227, pants: 0x333333, skin: 0xd9a07a, hair: 0x3a2a1a, bald: 1 },
+    barks: ['Happy hour is any hour you\'re happy, Father.', 'Confession\'s free. Beer isn\'t.', 'Some of us work nights, Father. NIGHTS.'] },
+  { id: 'jo', name: 'Farmer Jo', home: [-15, 24], r: 4, speed: 1, look: { shirt: 0xa33b2e, pants: 0x2f4e7a, skin: 0xc98a63, hair: 0xc7a14a, strawhat: 1 },
+    barks: ['Don\'t make eye contact with the goose. It feeds on eye contact.', 'My sheep are Baaa-ptists. Sorry. I\'ve been alone with them a lot.', 'That goose belongs to no one. That goose belongs to chaos.'] },
+  { id: 'kevin', name: 'Kevin, aged 8', home: [0, 5], r: 22, speed: 3.6, small: 1, look: { shirt: 0xff7a1a, pants: 0x2a5fae, skin: 0xf3c6a0, hair: 0xb5651d },
+    barks: ['FATHER! FATHER! FATHER! ...hi.', 'Can you do a miracle? Do a miracle!', 'I licked the church bell. In winter.', 'Is heaven real? Does it have a trampoline?'] },
+  { id: 'brenda', name: 'Brenda (tourist)', home: [-8, -4], r: 7, speed: 1, look: { shirt: 0xff6fb5, pants: 0xf2f2f2, skin: 0xf4cfb0, hair: 0xf6d55c, camera: 1 },
+    barks: ['*click* Lovely. *click* Do the holy face again.', 'Is it true you can walk on water? The pond\'s right there.', 'St. Gerald: patron saint of slightly-too-small parking spaces!'] }
+];
+const people = PEOPLE.map(d => {
+  const sc = d.small ? 0.68 : 1, p = person(d.look, sc);
+  p.g.position.set(d.home[0], 0, d.home[1]); scene.add(p.g);
+  return Object.assign({}, d, p, { sc, tgt: null, wait: Math.random() * 3, tag: makeTag(d.name), barkT: 4 + Math.random() * 6, lastBless: -99, blessN: 0, ph: 0, seated: null });
+});
+const byId = id => people.find(n => n.id === id);
+
+function animalBox(par, w, h, d, c, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; }
+// sheep
+const sheep = [];
+for (let i = 0; i < 7; i++) {
+  const g = new THREE.Group();
+  animalBox(g, 1, 0.75, 1.35, 0xf4f1ea, 0, 0.8, 0); animalBox(g, 1.1, 0.3, 1.1, 0xfbfaf5, 0, 1.2, 0);
+  animalBox(g, 0.42, 0.42, 0.45, 0x222222, 0, 1, 0.8);
+  [[-0.3, -0.45], [0.3, -0.45], [-0.3, 0.45], [0.3, 0.45]].forEach(([a, b]) => animalBox(g, 0.14, 0.5, 0.14, 0x222222, a, 0.25, b));
+  [-0.1, 0.1].forEach(x => animalBox(g, 0.07, 0.07, 0.02, 0xffffff, x, 1.08, 1.03));
+  g.position.set(-35 + rnd() * 30, 0, 32 + rnd() * 20); scene.add(g);
+  sheep.push({ g, tgt: null, wait: Math.random() * 4, id: 's' + i });
+}
+// ducks
+const ducks = [];
+for (let i = 0; i < 3; i++) {
+  const g = new THREE.Group();
+  animalBox(g, 0.35, 0.25, 0.55, 0x8a6a3a, 0, 0.18, 0); animalBox(g, 0.22, 0.22, 0.22, 0x1f6b3a, 0, 0.42, 0.22); animalBox(g, 0.1, 0.05, 0.14, 0xf0a020, 0, 0.4, 0.38);
+  scene.add(g); ducks.push({ g, a: i * 2, r: 3 + i * 2, s: 0.25 + i * 0.1 });
+}
+// goose
+const G = (() => {
+  const g = new THREE.Group();
+  animalBox(g, 0.5, 0.42, 0.85, 0xf7f7f2, 0, 0.5, 0); animalBox(g, 0.3, 0.25, 0.3, 0xf7f7f2, 0, 0.6, -0.5);
+  animalBox(g, 0.14, 0.6, 0.14, 0xf7f7f2, 0, 0.95, 0.35); animalBox(g, 0.2, 0.2, 0.3, 0xf7f7f2, 0, 1.3, 0.42);
+  animalBox(g, 0.12, 0.08, 0.22, 0xf08a1a, 0, 1.27, 0.65);
+  [-0.11, 0.11].forEach(x => animalBox(g, 0.04, 0.05, 0.05, 0x111111, x, 1.35, 0.52));
+  [-0.12, 0.12].forEach(x => animalBox(g, 0.07, 0.3, 0.07, 0xf08a1a, x, 0.15, 0.05));
+  const wafer = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 10), M(0xfff8e0)); wafer.position.set(0, 1.27, 0.78); wafer.rotation.x = 1.2; g.add(wafer);
+  g.position.set(-38, 0, -30); scene.add(g);
+  return { g, wafer, state: S.q.goose ? 'follow' : 'wander', tgt: null, stun: 0, honkT: 3, tag: makeTag('The Goose', true) };
+})();
+if (S.q.goose) G.wafer.visible = false;
+// cat
+const CAT = (() => {
+  const g = new THREE.Group();
+  animalBox(g, 0.28, 0.25, 0.55, 0x161616, 0, 0.25, 0); animalBox(g, 0.26, 0.24, 0.24, 0x161616, 0, 0.45, 0.3);
+  [-0.08, 0.08].forEach(x => { const e = new THREE.Mesh(flat(new THREE.ConeGeometry(0.06, 0.12, 4)), M(0x161616)); e.position.set(x, 0.62, 0.3); g.add(e); });
+  [-0.06, 0.06].forEach(x => { const e = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.02), new THREE.MeshBasicMaterial({ color: 0xffe14a })); e.position.set(x, 0.48, 0.43); g.add(e); });
+  animalBox(g, 0.05, 0.4, 0.05, 0x161616, 0, 0.45, -0.3);
+  scene.add(g);
+  return { g, stone: pick(stones), meowT: 0 };
+})();
+function placeCat() {
+  if (S.q.cat) { CAT.g.position.set(-44, 0, 10.5); CAT.g.rotation.set(0, 0, 0); CAT.g.visible = true; }
+  else if (!S.catCarried) { CAT.g.position.set(CAT.stone.x, 0, CAT.stone.z - 0.7); CAT.g.rotation.y = Math.PI; }
+}
+// toaster
+const TO = (() => {
+  const g = new THREE.Group();
+  animalBox(g, 0.5, 0.34, 0.3, 0xc9ced6, 0, 0.17, 0);
+  [-0.08, 0.08].forEach(x => animalBox(g, 0.06, 0.02, 0.22, 0x222222, x, 0.345, 0));
+  animalBox(g, 0.04, 0.12, 0.04, 0x222222, 0.27, 0.2, 0);
+  const toast = [-0.08, 0.08].map(x => animalBox(g, 0.05, 0.22, 0.2, 0xb07a3a, x, 0.3, 0));
+  g.position.set(35, 0.92, 7); scene.add(g);
+  const light = new THREE.PointLight(0xff2020, 0, 8); light.position.set(35, 1.6, 7); scene.add(light);
+  return { g, toast, light, hp: S.q.toaster ? 0 : 3, tag: makeTag('Haunted Toaster', true), sayT: 2, hop: 0 };
+})();
+
+/* ---------------- first-person viewmodel ---------------- */
+const vm = new THREE.Group(); camera.add(vm); vm.position.set(0.3, -0.3, -0.55); vm.scale.setScalar(0.75);
+const vmk = (w, h, d, c, x, y, z, par = vm) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); par.add(m); return m; };
+vmk(0.16, 0.16, 0.5, 0x111111, 0, -0.02, 0.18); vmk(0.17, 0.05, 0.08, 0xf5f5f5, 0, -0.02, -0.06); vmk(0.12, 0.12, 0.14, 0xe9b892, 0, 0, -0.14);
+const asp = new THREE.Group(); asp.position.set(0, 0.02, -0.18); asp.rotation.x = -0.9; vm.add(asp);
+const aspStick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 6), M(0xb8bec8)); aspStick.position.y = 0.17; asp.add(aspStick);
+const aspBall = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), M(0xd8dde5)); aspBall.position.y = 0.4; asp.add(aspBall);
+const vmL = new THREE.Group(); camera.add(vmL); vmL.position.set(-0.34, -0.42, -0.6);
+
+/* ---------------- holy water particles ---------------- */
+const dropGeo = new THREE.SphereGeometry(0.035, 5, 4), dropMat = new THREE.MeshBasicMaterial({ color: 0xbfe6ff });
+const drops = Array.from({ length: 80 }, () => { const m = new THREE.Mesh(dropGeo, dropMat); m.visible = false; scene.add(m); return { m, v: new V3(), life: 0 }; });
+let dropI = 0;
+function splashFrom(o, dir) {
+  for (let i = 0; i < 16; i++) {
+    const d = drops[dropI++ % drops.length];
+    d.m.position.copy(o); d.v.copy(dir).multiplyScalar(6 + Math.random() * 4);
+    d.v.x += (Math.random() - 0.5) * 2.4; d.v.y += 1.5 + Math.random() * 2; d.v.z += (Math.random() - 0.5) * 2.4;
+    d.life = 1; d.m.visible = true;
+  }
+}
+
+/* ---------------- UI ---------------- */
+const RANKS = [[0, 'Altar Boy'], [30, 'Curate'], [80, 'Vicar'], [150, 'Monsignor'], [230, 'Bishop'], [330, 'Basically the Pope']];
+function rankOf(h) { let i = 0; while (i < RANKS.length - 1 && h >= RANKS[i + 1][0]) i++; return i; }
+let lastRank = rankOf(S.holy);
+function hud() {
+  const i = rankOf(S.holy), lo = RANKS[i][0], hi = RANKS[i + 1] ? RANKS[i + 1][0] : lo + 100;
+  $('rank').textContent = RANKS[i][1];
+  $('holybar').style.width = clamp((S.holy - lo) / (hi - lo) * 100, 0, 100) + '%';
+  $('holytxt').textContent = `Holiness ${Math.round(S.holy)} · Sins absolved ${S.sins}`;
+  if (i > lastRank) { say(`Promoted! You are now: ${RANKS[i][1]}.`, 'q'); sfx.ding(); }
+  lastRank = i;
+}
+function holy(n) { S.holy = Math.max(0, S.holy + n); hud(); }
+const logEl = $('log');
+function say(t, cls) {
+  const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls;
+  logEl.appendChild(d); while (logEl.children.length > 4) logEl.firstChild.remove();
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 900); }, 5200);
+}
+const QUESTS = [
+  { k: 'bell', t: 'Ring the morning bell', h: 'The rope hangs by the bell tower door.' },
+  { k: 'goose', t: 'Recover the communion wafers', h: 'A goose has them. Bless it to stun it, then grab it.' },
+  { k: 'toaster', t: 'Exorcise the Hendersons\' toaster', h: 'Garden table, east end of the village.' },
+  { k: 'cat', t: 'Find Mrs. Pennyworth\'s cat, Lucifer', h: 'Try the graveyard. Listen for judgement.' },
+  { k: 'confess', t: 'Hear 3 confessions', h: 'The booth inside the church.' },
+  { k: 'sermon', t: 'Deliver the Sunday sermon', h: 'Do everything else first, then the pulpit.' }
+];
+const allDone = () => S.q.bell && S.q.goose && S.q.toaster && S.q.cat && S.q.confess;
+function questsUI() {
+  const rows = QUESTS.map(q => {
+    let t = q.t, h = q.h;
+    if (q.k === 'confess' && !S.q.confess) t += ` (${S.confN}/3)`;
+    if (q.k === 'cat' && S.catCarried) h = 'You have him. Take him to Mrs. Pennyworth, west end.';
+    if (q.k === 'sermon' && allDone() && !S.q.sermon) h = 'Everyone is waiting. Go to the pulpit!';
+    const locked = q.k === 'sermon' && !allDone();
+    return `<li class="${S.q[q.k] ? 'done' : ''}${locked ? ' locked' : ''}">${S.q[q.k] ? '✓' : locked ? '·' : '○'}<span>${t}<em>${h}</em></span></li>`;
+  }).join('');
+  $('quests').innerHTML = `<h3>Today's duties</h3><ul>${rows}</ul><div class="x">Side duty: bless absolutely everything.</div>`;
+}
+function complete(k, msg) {
+  if (S.q[k]) return;
+  S.q[k] = 1; sfx.ding(); holy(20);
+  say('Duty done: ' + QUESTS.find(q => q.k === k).t + (msg ? ' — ' + msg : ''), 'q');
+  questsUI();
+  if (k !== 'sermon' && allDone()) setTimeout(() => { say('Sister Agatha\'s voice carries across the village: "SERMON TIME, FATHER!"', 'q'); sfx.organ(); }, 2200);
+}
+
+/* ---------------- dialog ---------------- */
+let curChoices = [];
+function openDialog(who, text, choices, meter) {
+  dialogOpen = true;
+  if (document.exitPointerLock && locked) document.exitPointerLock();
+  $('dwho').textContent = who; $('dtxt').textContent = text;
+  const m = $('dmeter');
+  if (meter != null) { m.classList.add('on'); $('dmbar').style.width = clamp(meter, 0, 100) + '%'; $('dmtxt').textContent = `Congregation awake: ${Math.round(meter)}%`; }
+  else m.classList.remove('on');
+  curChoices = (choices && choices.length) ? choices : [{ t: 'Carry on' }];
+  const ch = $('dch'); ch.innerHTML = '';
+  curChoices.forEach((c, i) => {
+    const b = document.createElement('button'); const k = document.createElement('b'); k.textContent = i + 1;
+    b.append(k, document.createTextNode(c.t)); b.addEventListener('click', () => choose(i)); ch.appendChild(b);
+  });
+  $('dlg').classList.add('on'); $('pause').classList.remove('on'); $('prompt').style.display = 'none';
+}
+function choose(i) {
+  const c = curChoices[i]; if (!c) return;
+  $('dlg').classList.remove('on'); dialogOpen = false; curChoices = [];
+  if (c.f) c.f();
+  if (!dialogOpen && !ended) relock();
+}
+function relock() {
+  if (lockFailed || !started) return;
+  try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { lockFailed = true; $('pause').classList.remove('on'); }); }
+  catch (e) { lockFailed = true; }
+}
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === canvas;
+  $('pause').classList.toggle('on', started && !locked && !dialogOpen && !lockFailed && !ended);
+});
+document.addEventListener('pointerlockerror', () => { lockFailed = true; $('pause').classList.remove('on'); });
+$('pause').addEventListener('click', relock);
+
+/* ---------------- confessions & sermon data ---------------- */
+const CONF = [
+  { s: 'I told my wife I love her casserole. I do not. I have eaten it every Tuesday for 31 years.',
+    o: [['Ten Hail Marys and one honest Tuesday.', 'Honest? Father, she has a ladle. You\'ve never seen her with the ladle.', 4], ['Keep lying. Out of love.', 'Bless you, Father. I\'ll pray for my stomach.', 3], ['Bring me the casserole. I must judge it myself.', 'You\'ll regret that, Father. Everyone regrets that.', 2]] },
+  { s: 'I\'ve been naming the sheep after people I don\'t like. Farmer Jo doesn\'t know that "Little Gary" is going to market.',
+    o: [['Rename the sheep "Forgiveness".', 'That\'s worse, Father. Now Forgiveness is going to market.', 3], ['Which one is named after me?', '...I should go.', 2], ['Tell Gary. Gently.', 'Gary already knows. Gary knows lots of things. Gary was here in 1740.', 4]] },
+  { s: 'I pressed every button in the lift. Then I got out. I was the only one in the lift.',
+    o: [['Five Our Fathers. One per floor.', 'There were nine floors, Father.', 3], ['That\'s not a sin. That\'s an art form.', 'I KNEW IT.', 1], ['Was it the hospital lift?', '...Yes.', 4]] },
+  { s: 'I\'m the one who taught the goose to open doors.',
+    o: [['You have doomed us all.', 'I know. It also knows how to use a phone now. I didn\'t teach it that.', 4], ['Teach it to close them.', 'It refuses to learn. It only wants to open things. It is the goose of beginnings.', 3], ['How much do you charge?', 'Father!', 2]] },
+  { s: 'I said "you too" when the waiter said "enjoy your meal." Then I moved to this village to escape.',
+    o: [['You are forgiven. Mostly by the waiter.', 'He sends letters, Father. "You too," they say. Every week.', 3], ['We\'ve all done it, my child.', 'Even you, Father? ...You have such kind eyes.', 4], ['I once said "love you" to a plumber.', 'Should I be hearing YOUR confession?', 2]] },
+  { s: 'I put a fake WET PAINT sign on the church bench. In 1987. Nobody has sat there since.',
+    o: [['Remove it. Today.', 'I can\'t, Father. It\'s load-bearing now. Spiritually.', 3], ['Impressive commitment.', 'Thank you. Next I\'m doing the pub.', 1], ['Say sorry to the bench.', 'I already do. Every day. It hasn\'t answered.', 4]] },
+  { s: 'I ate the communion wafer, Father. Then I went back in the queue. Wearing a moustache.',
+    o: [['Was the moustache convincing?', 'Sister Agatha said "Hello, Derek." So no.', 2], ['Three Hail Marys. Shave.', 'It\'s real now, Father. I grew it for the role.', 4], ['Body of Christ, not a buffet.', 'Can I put that on a t-shirt?', 3]] },
+  { s: 'I\'m Mr. Henderson. I might have bought the toaster at a "cursed items" car-boot sale. It was half price.',
+    o: [['Why would you do that?!', 'It was HALF PRICE, Father.', 2], ['Return it. Tonight.', 'The stall vanished in a puff of smoke. Also the man had hooves.', 3], ['I\'ll bless it. A lot.', 'Bless you, Father. And then bless it. Then me again. It\'s been a long week.', 4]] }
+];
+const SERMON = [
+  { q: 'Everyone is in their pews. Even Gary, in the darkest corner. How do you open?',
+    o: [['"Dearly beloved, we are gathered here today..."', 'Mrs. Pennyworth nods approvingly. Gary checks the windows for sunlight.', 6], ['"So. A goose walks into a church..."', 'Roaring laughter! Outside, the goose honks in approval.', 25], ['"Let me tell you about my gutters."', 'Farmer Jo is asleep. Farmer Jo may have been asleep before you started, but now it\'s official.', -25]] },
+  { q: 'Now for the message. What is today\'s lesson?',
+    o: [['"Love thy neighbour. Yes. Even Gary."', 'Gary weeps a single tear. It\'s slightly red. Nobody mentions it.', 20], ['"The toaster taught us that evil is just... a bit crumby."', 'An enormous groan. Mr. Henderson hides behind his hat. Kevin laughs so hard he falls off the pew.', 15], ['"The collection plate now accepts cash, cards and sheep."', 'Farmer Jo wakes up and looks very nervous.', -5]] },
+  { q: 'Time to bring it home. How do you close?',
+    o: [['"Go in peace."', 'Classic. Respectful. Sister Agatha gives you a single, devastating nod.', 10], ['"Go in peace. Barry\'s buying."', 'A standing ovation! Barry did not agree to this. Barry is weeping in a different way.', 30], ['"Amen. Also, the goose is in charge now."', 'The goose waddles down the aisle and takes the front pew. Nobody dares object.', 22]] }
+];
+
+/* ---------------- interactions ---------------- */
+function talk(n) {
+  const id = n.id;
+  if (id === 'agatha') {
+    if (S.q.sermon) return openDialog(n.name, 'Forty years a nun, and that was the strangest Sunday of the lot. Well done, Father. Now dry off.');
+    if (allDone()) return openDialog(n.name, 'The whole village is waiting in the church, Father! Get to the pulpit before Kevin finds the organ.');
+    if (!S.q.bell) return openDialog(n.name, 'Father Pip! You\'re late. The bell hasn\'t been rung, a goose is loose with the wafers, and the Hendersons\' toaster is possessed. Start with the bell. The rope is by the tower door.', [{ t: 'On it, Sister.' }, { t: 'What happened to the last priest?', f: () => openDialog(n.name, 'Father Clive? He asked the goose to "move along, please." We found his hat in the pond. He\'s fine. He sells timeshares now.') }]);
+    if (!S.q.goose) return openDialog(n.name, 'The goose has the communion wafers. ALL of them. It was last seen near the pond, looking smug. Bless it to stun it, then grab it.', [{ t: 'I\'ll get them back.' }, { t: 'Can\'t we just use crackers?', f: () => openDialog(n.name, 'Father. We will not be using crackers. We tried that in 1994. The Bishop wept.') }]);
+    return openDialog(n.name, 'You\'re doing marvellously, Father. Mostly. Check your list of duties.');
+  }
+  if (id === 'penny') {
+    if (S.catCarried) {
+      S.catCarried = false; vmL.remove(CAT.g); scene.add(CAT.g); CAT.g.scale.setScalar(1); complete('cat'); placeCat(); holy(5);
+      return openDialog(n.name, 'LUCIFER! My angel! Mummy missed you! ...He\'s scratching you, Father. That means he likes you. Mostly. Here, have a biscuit. It\'s from 2009.');
+    }
+    if (S.q.cat) return openDialog(n.name, 'Lucifer has started sitting on the church altar. Glaring. Is that alright, Father?', [{ t: 'He\'s welcome in God\'s house.' }, { t: 'Does he... hiss at crosses?', f: () => openDialog(n.name, 'Only the expensive ones, dear.') }]);
+    return openDialog(n.name, 'Oh, Father, my cat Lucifer has gone missing again. He loves the graveyard. Says it\'s "peaceful." Well, he doesn\'t say it. He\'s a cat. But his eyes say it.', [{ t: 'I\'ll find him.' }, { t: 'Why is your cat called Lucifer?', f: () => openDialog(n.name, 'You\'ll understand when you meet him, dear.') }]);
+  }
+  if (id === 'hend') {
+    if (S.q.toaster) return openDialog(n.name, 'It just makes toast now. Normal toast. Lightly browned. I almost miss the screaming.');
+    return openDialog(n.name, 'Father, thank heavens. Our toaster is possessed. It whispers "crumbs" at three in the morning. We moved it to the garden table. Please bless it. A lot. Like, a LOT.', [{ t: 'I\'ve got plenty of holy water.' }, { t: 'Have you tried unplugging it?', f: () => openDialog(n.name, 'It isn\'t plugged in, Father. It has never been plugged in.') }]);
+  }
+  if (id === 'gary') return openDialog(n.name, pick(['Evening, Father. Well, afternoon. Bit bright for me. Normal human reasons.', 'Lovely church you\'ve got. Shame I\'ve never been inside. Not that I can\'t. I just haven\'t been invited.', 'I don\'t own a mirror. I\'m simply not vain.']), [{ t: 'Gary, are you a vampire?', f: () => openDialog(n.name, 'Ha! No. Ha ha. No. What a question. Is that... the time? I must go. Into a coffin. Which is a type of bed.') }, { t: 'You\'re welcome in church any time, Gary.', f: () => { holy(3); openDialog(n.name, 'You... invited me in. Oh, Father. Nobody has said that to me since 1740. I mean since... last year.'); } }]);
+  if (id === 'barry') return openDialog(n.name, 'Pint, Father? On the house. Well, on the church. You\'ll get a bill.', [{ t: 'Just a small one.', f: () => { holy(1); say('You sip a pint. You feel 3% more forgiving.'); } }, { t: 'I\'m on duty, Barry.', f: () => openDialog(n.name, 'You\'re always on duty, Father. That\'s the problem with your job. No weekends. Well, ONLY weekends.') }]);
+  if (id === 'jo') return openDialog(n.name, S.q.goose ? 'You caught the goose? And it FOLLOWS you now? Father, it has chosen you. I\'m sorry. There is no un-choosing.' : 'That goose took a sandwich right out of my hand in 2019. Then it took the hand. Gave it back, mind. Bless it from range, Father.', [{ t: 'Any tips?', f: () => openDialog(n.name, 'It runs faster than you walk. Slower than you run. Hold Shift, Father. Sprint like nobody\'s judging. Everyone is judging.') }, { t: 'Lovely sheep.', f: () => openDialog(n.name, 'Thank you. That one\'s Little Gary. He\'s going to market. Don\'t tell him.') }]);
+  if (id === 'kevin') return openDialog(n.name, 'Father! Is God real? Is the goose real? Can I have a pound?', [{ t: 'Yes. Sadly, yes. No.', f: () => openDialog(n.name, 'Worth a try!') }, { t: 'Shouldn\'t you be at school?', f: () => openDialog(n.name, 'It\'s SUNDAY, Father. Are YOU okay?') }]);
+  if (id === 'brenda') return openDialog(n.name, 'Oh, a real priest! Can I get a photo? Do something holy! *click* Lovely. Is it true this village has a haunted toaster? Five stars on TripAdvisor.', [{ t: 'Sure. *poses with holy water*', f: () => { holy(1); say('Brenda takes 47 photos. You look great in about two of them.'); } }, { t: 'Please don\'t feed the goose.', f: () => openDialog(n.name, 'Feed it? It took my sandwich, my passport and my husband\'s confidence.') }]);
+}
+function confess() {
+  if (S.q.confess) return openDialog('The confessional', 'The booth is empty. Someone has left a note: "I\'ll confess next week. Promise. — G (not a vampire)"');
+  const avail = CONF.map((c, i) => i).filter(i => !S.usedConf.includes(i));
+  const i = pick(avail.length ? avail : CONF.map((c, j) => j)), c = CONF[i];
+  S.usedConf.push(i);
+  openDialog('A voice through the grille', 'Forgive me, Father, for I have sinned. ' + c.s, c.o.map(o => ({ t: o[0], f: () => {
+    S.confN++; const n = 3 + Math.floor(Math.random() * 40); S.sins += n; holy(o[2] + 3);
+    openDialog('A voice through the grille', o[1] + `\n\n(Sins absolved: ${n}, including several they didn't mention.)`, [{ t: S.confN >= 3 ? 'Go in peace.' : 'Next!', f: () => { questsUI(); if (S.confN >= 3) complete('confess', 'the booth smells faintly of guilt and peppermints'); } }]);
+  } })));
+}
+function ringBell() {
+  sfx.bell(); bellSwing = 1; S.bellRings++;
+  if (!S.q.bell) { complete('bell', 'the village wakes up'); setTimeout(() => { say('Somewhere, a goose honks back. Aggressively.'); sfx.honk(); }, 2500); }
+  else if (S.bellRings === 4) setTimeout(() => say('Barry, from the pub: "SOME OF US WORK NIGHTS, FATHER."'), 1800);
+  else if (S.bellRings === 8) setTimeout(() => say('Kevin has started ringing along on a saucepan. This is your fault.'), 1800);
+  else if (S.bellRings > 8 && S.bellRings % 5 === 0) setTimeout(() => say('The sheep have formed a choir. It\'s not good.'), 1800);
+}
+const STATIC_USE = [
+  { x: 10.4, z: -9.4, r: 2.2, label: 'Ring the bell', f: ringBell },
+  { x: -3.4, z: -26, r: 1.9, label: 'Hear confession', f: confess },
+  { x: 3.5, z: -25.5, r: 2.2, label: 'Step up to the pulpit', f: () => {
+      if (S.q.sermon) return openDialog('The pulpit', 'Your sermon notes are still here. Somebody has drawn a goose on them.');
+      if (!allDone()) return openDialog('The pulpit', 'The pews are empty. The village has problems to sort first. Check your duties.');
+      startSermon();
+    } },
+  { x: -2.4, z: -8.6, r: 1.6, label: 'Check the collection box', f: () => openDialog('The collection box', pick(['Inside: three buttons, a toffee and a note that says "sorry".', 'Inside: one euro, one Monopoly £50, and a single goose feather. Suspicious.', 'Inside: an IOU from Barry for "one (1) soul".'])) },
+  { x: 0, z: -26.8, r: 1.8, label: 'Pray at the altar', f: () => openDialog('The altar', 'You kneel. Your knees crack like a bonfire. What do you pray for?', [
+      { t: 'Guidance.', f: () => openDialog('The altar', 'A small voice in your heart says: "catch the goose."') },
+      { t: 'A sandwich.', f: () => openDialog('The altar', 'No sandwich appears. Your faith is being tested. So is your blood sugar.') },
+      { t: 'That the goose trips over.', f: () => { holy(-2); openDialog('The altar', 'Somewhere across the village, a goose trips. You feel bad. A bit.'); } }]) },
+  { x: -28, z: -10.6, r: 2, label: 'Try the pub door', f: () => openDialog('The Thirsty Monk', 'A sign says CLOSED FOR DEEP CLEANING. From inside, somebody is singing "Bohemian Rhapsody" to a dog.') },
+  { x: -38, z: -22.8, r: 1.8, label: 'Knock on the outhouse', f: () => openDialog('The outhouse', 'A voice from inside: "GIVE IT A MINUTE, FATHER."') },
+  { x: 8, z: 32.6, r: 2.2, label: 'Inspect the tractor', f: () => openDialog('The tractor', 'You honk the horn. It plays the first four notes of "Ave Maria". Farmer Jo has modified it. You don\'t ask why.') },
+  { x: 35, z: 8.2, r: 2, label: 'Inspect the toaster', f: () => TO.hp > 0 ? (sfx.evil(), openDialog('The toaster', '"I AM BREAD-ZEBUB, DEVOURER OF CRUSTS. YOUR BAGELS ARE MINE."\n\n(Holy water might help. Press F. Repeatedly.)')) : openDialog('The toaster', 'It\'s just a toaster now. It makes a nice, quiet ding.') }
+];
+stones.forEach(s => STATIC_USE.push({ x: s.x, z: s.z + 0.8, r: 1.4, label: 'Read the gravestone', f: () => openDialog('A gravestone', s.text) }));
+const camDir = new V3(), tmp = new V3(), tmp2 = new V3();
+function useTargets() {
+  const t = [];
+  people.forEach(n => { if (!n.seated) t.push({ x: n.g.position.x, z: n.g.position.z, r: 2.6, label: 'Talk to ' + n.name, f: () => talk(n) }); });
+  STATIC_USE.forEach(s => t.push(s));
+  if (!S.q.cat && !S.catCarried) t.push({ x: CAT.g.position.x, z: CAT.g.position.z, r: 1.9, label: 'Pick up the cat', f: grabCat });
+  if (G.state === 'stunned') t.push({ x: G.g.position.x, z: G.g.position.z, r: 2.6, label: 'Grab the goose!', f: grabGoose });
+  else if (G.state === 'follow') t.push({ x: G.g.position.x, z: G.g.position.z, r: 2, label: 'Pat the goose', f: () => { sfx.honk(); say(pick(['The goose allows it. Once.', 'The goose bites you, lovingly.', 'The goose honks a hymn. Slightly off-key.'])); } });
+  else t.push({ x: G.g.position.x, z: G.g.position.z, r: 2, label: 'Grab the goose', f: () => { sfx.honk(); say('You grab at the goose. The goose grabs back. You lose. (Stun it with holy water first.)'); } });
+  return t;
+}
+function bestUse() {
+  camera.getWorldDirection(camDir);
+  let best = null, bd = 1e9;
+  for (const u of useTargets()) {
+    const dx = u.x - P.x, dz = u.z - P.z, d = Math.hypot(dx, dz);
+    if (d > u.r) continue;
+    const dot = (dx * camDir.x + dz * camDir.z) / (d * Math.hypot(camDir.x, camDir.z) + 1e-6);
+    if (d > 1.2 && dot < 0.35) continue;
+    const score = d - dot;
+    if (score < bd) { bd = score; best = u; }
+  }
+  return best;
+}
+function interact() { const u = bestUse(); if (u) u.f(); }
+function grabCat() {
+  S.catCarried = true; scene.remove(CAT.g); vmL.add(CAT.g); CAT.g.position.set(0, -0.05, 0); CAT.g.rotation.set(0, Math.PI * 0.9, 0); CAT.g.scale.setScalar(0.7);
+  sfx.meow(); questsUI();
+  openDialog('Lucifer', 'You found Lucifer. He looks at you like you owe him money. You pick him up. He goes limp, like a furious bag of soup.\n\nTake him back to Mrs. Pennyworth at the west end of the village.');
+}
+function grabGoose() {
+  G.state = 'follow'; G.wafer.visible = false; sfx.honk(); complete('goose', 'the wafers are only slightly damp');
+  openDialog('The Goose', 'You wrestle the communion wafers from the goose\'s beak. It is a fair fight. You win, narrowly.\n\nThe goose stares at you for a long time. It has decided you are its mother. It will follow you now. Forever.');
+}
+
+/* ---------------- blessing ---------------- */
+let blessCD = 0, blessAnim = 0;
+const ANNOY = ['Father, I\'m already blessed.', 'FATHER. I AM SOAKED.', 'This is harassment with extra steps.', 'I\'m telling the Bishop.', 'My shoes are full of holy water. My SHOES, Father.'];
+const PERSON_BLESS = {
+  agatha: 'I\'m a nun, Father. I came pre-blessed.', penny: 'Oh, lovely! Now do my hip.', hend: 'Thank you! Now the toaster, please. THE TOASTER.',
+  gary: 'HSSSSSSSS— I mean... cheers, Father. Very refreshing.', barry: 'That\'s going straight in the beer, isn\'t it.',
+  jo: 'Champion. Do the sheep next? They\'ve had a bit of a Satan vibe lately.', kevin: 'AGAIN! DO IT AGAIN!', brenda: '*click* Got it! Can you do it again in slow motion?'
+};
+function blessTargets() {
+  const t = [];
+  people.forEach(n => t.push({ p: tmp2.set(n.g.position.x, 1.3 * n.sc, n.g.position.z).clone(), r: 0.6, f: () => blessPerson(n) }));
+  sheep.forEach(s => t.push({ p: s.g.position.clone().setY(0.8), r: 0.9, f: () => { sfx.baa(); if (once('bless_' + s.id)) holy(3); S.blessCount++; say(pick(['The sheep says: "Baa-men."', 'The sheep is now a holy sheep. It looks the same.', 'The sheep stares into your soul. It finds it acceptable.'])); } }));
+  ducks.forEach((d, i) => t.push({ p: d.g.position.clone().setY(0.3), r: 0.6, f: () => { sfx.quack(); if (once('duck' + i)) holy(2); S.blessCount++; say('The duck is now a holy duck. It\'s already insufferable about it.'); } }));
+  if (!S.catCarried) t.push({ p: CAT.g.position.clone().setY(0.4), r: 0.5, f: () => { sfx.meow(); S.blessCount++; say('Lucifer hisses. The holy water steams slightly. Nobody needs to know about that.'); } });
+  if (G.state !== 'caught') t.push({ p: G.g.position.clone().setY(0.8), r: 0.7, f: blessGoose });
+  t.push({ p: new V3(35, 1.1, 7), r: 0.6, f: blessToaster });
+  const st = [
+    ['pub', -28, 2.5, -15, 6, 'The pub is blessed. The beer is now technically holy water. Barry raises the prices.'],
+    ['church', 0, 4, -20, 8, 'You bless the church. It was already blessed. Now it\'s just damp.'],
+    ['tower', 9.5, 8, -12, 2.5, 'You bless the bell tower. The bell gives a tiny, grateful "ding".'],
+    ['tractor', 8, 1.2, 34, 1.8, 'The tractor will now only plough on Sundays. Farmer Jo will be furious.'],
+    ['outhouse', -38, 1.2, -24, 1.1, 'You bless the outhouse. Some things are beyond salvation.'],
+    ['pond', POND.x, 0, POND.z, 9, 'You have blessed the pond. It is now a holy pond. The ducks are uncomfortable.'],
+    ['altar', 0, 1, -28, 1.4, 'The altar was already blessed. Sister Agatha will want a word about the puddle.'],
+    ['booth', -4.7, 1.3, -26, 1, 'You bless the confessional. From inside, someone whispers, "thanks, I needed that."']
+  ];
+  st.forEach(([k, x, y, z, r, line]) => {
+    if (k === 'church' && Math.hypot(P.x, P.z + 20) < 11) return;
+    t.push({ p: new V3(x, y, z), r, f: () => { if (once('st_' + k)) holy(3); S.blessCount++; say(line); } });
+  });
+  stones.forEach((s, i) => t.push({ p: new V3(s.x, 0.7, s.z), r: 0.6, f: () => { if (once('stone' + i)) holy(1); S.blessCount++; say(pick(['The departed thank you. Probably.', 'A faint voice from below: "Mind the flowers."', 'You hear a ghostly "cheers, Father".'])); } }));
+  return t;
+}
+function bless() {
+  if (blessCD > 0 || dialogOpen) return;
+  blessCD = 0.55; blessAnim = 1; sfx.splash();
+  camera.getWorldDirection(camDir);
+  aspBall.getWorldPosition(tmp);
+  splashFrom(tmp, camDir);
+  const eye = camera.position;
+  let best = null, bd = 1e9;
+  for (const t of blessTargets()) {
+    tmp2.copy(t.p).sub(eye);
+    const along = tmp2.dot(camDir);
+    if (along < 0 || along - t.r > 8.5) continue;
+    const perp = tmp2.addScaledVector(camDir, -along).length();
+    if (perp > t.r + 0.5 + along * 0.06) continue;
+    const s = along - t.r;
+    if (s < bd) { bd = s; best = t; }
+  }
+  if (best) setTimeout(best.f, 120);
+  else if (Math.random() < 0.35) say(pick(['You bless the air. The air is grateful, probably.', 'A nearby worm has been saved.', 'You accidentally bless your own shoes. Good shoes.', 'Splish. Somewhere, an angel gets a mild sprinkle.']));
+}
+function blessPerson(n) {
+  S.blessCount++;
+  n.blessN = T - n.lastBless < 12 ? n.blessN + 1 : 1; n.lastBless = T;
+  if (n.blessN >= 3) { holy(-1); bubble(n.tag, pick(ANNOY)); return; }
+  if (once('p_' + n.id)) { holy(5); bubble(n.tag, PERSON_BLESS[n.id]); if (n.id === 'gary') setTimeout(() => say('Gary\'s skin sizzles slightly. He says it\'s eczema.'), 800); }
+  else { holy(1); bubble(n.tag, n.blessN === 2 ? pick(['Again? Okay.', 'I feel... moist.', 'Was that necessary, Father?']) : pick(['Thank you, Father!', 'Oh! Cold!', 'Bless you too!'])); }
+}
+function blessGoose() {
+  S.blessCount++;
+  if (G.state === 'follow') { say('The goose accepts your blessing as tribute.'); sfx.honk(); return; }
+  G.state = 'stunned'; G.stun = 3.6; sfx.honk();
+  if (once('goose1')) holy(3);
+  bubble(G.tag, 'HONK?!', 2);
+  say('The goose is momentarily confused by grace. GRAB IT! (E)');
+}
+function blessToaster() {
+  S.blessCount++;
+  if (TO.hp <= 0) { say('The toaster dings politely. It\'s a good toaster now.'); return; }
+  TO.hp--; TO.hop = 1; sfx.evil(); holy(3);
+  if (TO.hp === 2) bubble(TO.tag, 'AAARGH! HOLY WATER! THE ONE THING I CAN\'T STAND! (AND ALSO WATER)', 3);
+  else if (TO.hp === 1) bubble(TO.tag, 'YOUR CRUSTS SHALL BURN! YOUR CRUMPETS SHALL... no... NOOO...', 3);
+  else {
+    bubble(TO.tag, '...I was only ever... a toaster...', 4);
+    TO.tag.el.classList.remove('evil'); TO.tag.nm.textContent = 'Toaster (reformed)';
+    complete('toaster', 'it makes a lovely golden slice now'); setTimeout(() => say('Mr. Henderson: "Oh thank heavens. Toast for everyone!"'), 2000);
+  }
+}
+
+/* ---------------- sermon ---------------- */
+const PEW_SPOTS = [[-4.3, -15.5], [-2.3, -15.5], [2.3, -15.5], [4.3, -15.5], [-4.3, -18], [-2.3, -18], [2.3, -18], [4.3, -20.5]];
+function fade(mid) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { mid(); f.classList.remove('on'); }, 650); }
+function startSermon() {
+  if (document.exitPointerLock && locked) document.exitPointerLock();
+  dialogOpen = true;
+  fade(() => {
+    people.forEach((n, i) => {
+      const [x, z] = PEW_SPOTS[i]; n.seated = [x, z];
+      n.g.position.set(x, -0.33 * n.sc, z - 0.05); n.g.rotation.y = Math.PI;
+      n.legL.rotation.x = n.legR.rotation.x = -Math.PI / 2; n.armL.rotation.x = n.armR.rotation.x = 0;
+    });
+    if (G.state === 'follow') G.g.position.set(1.6, 0, -24.5);
+    P.x = 3.5; P.z = -28.1; P.y = 1.1; yaw = Math.PI; pitch = -0.28;
+    sfx.organ(); sermonRound(0, 50);
+  });
+}
+function sermonRound(i, att) {
+  if (i >= SERMON.length) return sermonEnd(att);
+  const r = SERMON[i];
+  openDialog(`Your sermon — part ${i + 1} of 3`, r.q, r.o.map(o => ({ t: o[0], f: () => {
+    att = clamp(att + o[2], 0, 130); (o[2] > 0 ? sfx.laugh : sfx.boo)();
+    if (o[0].includes('goose')) setTimeout(sfx.honk, 400);
+    openDialog('The congregation', o[1], [{ t: i < 2 ? 'Continue preaching' : 'Finish', f: () => sermonRound(i + 1, att) }], att);
+  } })), att);
+}
+function sermonEnd(att) {
+  holy(Math.round(att / 2));
+  complete('sermon');
+  const verdict = att >= 100 ? ['A legendary sermon', 'People will talk about this one for generations. Mostly about the goose.'] :
+    att >= 70 ? ['A solid Sunday', 'Nobody fell asleep, and only one person left early (Gary — the sun came out).'] :
+    att >= 40 ? ['A sermon happened', 'Some listened. Some napped. Farmer Jo dreamed about sheep, which was a nice change for him.'] :
+    ['Well, you tried', 'By the end, only the goose was still listening. It gave you a standing honk.'];
+  ended = true;
+  fade(() => {
+    people.forEach(n => {
+      n.seated = null; n.legL.rotation.x = n.legR.rotation.x = 0;
+      n.g.position.set(n.home[0] + (Math.random() - 0.5) * 2, 0, n.home[1] + (Math.random() - 0.5) * 2);
+    });
+    P.x = 0; P.z = -7; yaw = 0; pitch = 0;
+    $('etitle').textContent = verdict[0];
+    $('etxt').textContent = verdict[1] + ` The Bishop has heard about Lower Puddleton. You are now officially "${RANKS[rankOf(S.holy)][1]}". The goose has been made Vice-${RANKS[rankOf(S.holy)][1]}.`;
+    $('es1').textContent = Math.round(S.holy); $('es2').textContent = S.sins; $('es3').textContent = S.blessCount;
+    $('end').classList.add('on');
+  });
+}
+$('eback').addEventListener('click', () => { $('end').classList.remove('on'); ended = false; dialogOpen = false; say('Free roam. The village is yours. Bless responsibly.'); relock(); });
+
+/* ---------------- input ---------------- */
+addEventListener('keydown', e => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && started) e.preventDefault();
+  keys[e.code] = true;
+  if (e.repeat) return;
+  if (dialogOpen) {
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= curChoices.length) choose(n - 1);
+    else if ((e.code === 'KeyE' || e.code === 'Enter') && curChoices.length === 1) choose(0);
+    return;
+  }
+  if (!started || ended) return;
+  if (e.code === 'KeyE') interact();
+  if (e.code === 'KeyF') bless();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let drag = null;
+canvas.addEventListener('mousedown', e => {
+  if (!started || dialogOpen || ended || touch) return;
+  if (locked) { if (e.button === 0) bless(); return; }
+  if (!lockFailed) { relock(); return; }
+  drag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('mouseup', () => { if (drag && Math.abs(drag.moved || 0) < 4 && started && !dialogOpen) bless(); drag = null; });
+addEventListener('mousemove', e => {
+  if (!started || dialogOpen) return;
+  if (locked) { yaw -= e.movementX * 0.0022; pitch = clamp(pitch - e.movementY * 0.0022, -1.45, 1.45); }
+  else if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = (drag.moved || 0) + Math.abs(dx) + Math.abs(dy); yaw -= dx * 0.005; pitch = clamp(pitch - dy * 0.005, -1.45, 1.45); drag.x = e.clientX; drag.y = e.clientY; }
+});
+// touch
+const tm = { move: null, look: null }, touchMove = { x: 0, y: 0 };
+let touchRun = false, touchJump = 0;
+const stick = $('stick'), knob = stick.querySelector('i');
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault(); if (!started || dialogOpen) return;
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth * 0.45 && !tm.move) { tm.move = { id: t.identifier, x: t.clientX, y: t.clientY }; stick.style.display = 'block'; stick.style.left = t.clientX + 'px'; stick.style.top = t.clientY + 'px'; }
+    else if (!tm.look) tm.look = { id: t.identifier, x: t.clientX, y: t.clientY };
+  }
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (tm.move && t.identifier === tm.move.id) {
+      const dx = clamp(t.clientX - tm.move.x, -50, 50), dy = clamp(t.clientY - tm.move.y, -50, 50);
+      touchMove.x = dx / 50; touchMove.y = -dy / 50; knob.style.transform = `translate(${dx}px,${dy}px)`;
+    } else if (tm.look && t.identifier === tm.look.id) {
+      yaw -= (t.clientX - tm.look.x) * 0.006; pitch = clamp(pitch - (t.clientY - tm.look.y) * 0.006, -1.45, 1.45);
+      tm.look.x = t.clientX; tm.look.y = t.clientY;
+    }
+  }
+}, { passive: false });
+const endTouch = e => {
+  for (const t of e.changedTouches) {
+    if (tm.move && t.identifier === tm.move.id) { tm.move = null; touchMove.x = touchMove.y = 0; stick.style.display = 'none'; knob.style.transform = ''; }
+    if (tm.look && t.identifier === tm.look.id) tm.look = null;
+  }
+};
+canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcancel', endTouch);
+$('bUse').addEventListener('click', () => { if (!dialogOpen && !ended) interact(); });
+$('bBless').addEventListener('click', () => { if (!ended) bless(); });
+$('bJump').addEventListener('click', () => { touchJump = 0.2; });
+$('bRun').addEventListener('click', e => { touchRun = !touchRun; e.currentTarget.classList.toggle('on', touchRun); });
+
+/* ---------------- physics ---------------- */
+function collide(p, r, h = 1.8) {
+  for (const c of cols) {
+    if (p.y >= c.y1 - 0.36 || p.y + h <= c.y0) continue;
+    const nx = clamp(p.x, c.x0, c.x1), nz = clamp(p.z, c.z0, c.z1);
+    const dx = p.x - nx, dz = p.z - nz, d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x += dx / d * (r - d); p.z += dz / d * (r - d); }
+    else {
+      const l = p.x - c.x0, rr = c.x1 - p.x, b = p.z - c.z0, f = c.z1 - p.z, m = Math.min(l, rr, b, f);
+      if (m === l) p.x = c.x0 - r; else if (m === rr) p.x = c.x1 + r; else if (m === b) p.z = c.z0 - r; else p.z = c.z1 + r;
+    }
+  }
+}
+function floorAt(p, r) {
+  let f = 0;
+  for (const c of cols) if (c.y1 <= p.y + 0.36 && p.x > c.x0 - r * 0.5 && p.x < c.x1 + r * 0.5 && p.z > c.z0 - r * 0.5 && p.z < c.z1 + r * 0.5) f = Math.max(f, c.y1);
+  return f;
+}
+let walkPh = 0, moving = false, pondT = 0, edgeT = 0;
+function updatePlayer(dt) {
+  const fwd = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0) + touchMove.y;
+  const str = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) + touchMove.x;
+  const run = keys.ShiftLeft || keys.ShiftRight || touchRun;
+  const dPond = Math.hypot(P.x - POND.x, P.z - POND.z), inPond = dPond < POND.r - 0.3;
+  let speed = run ? 7.6 : 4.3; if (inPond && pondT > 1.2) speed *= 0.5;
+  const len = Math.hypot(fwd, str);
+  moving = len > 0.1;
+  if (moving) {
+    const k = Math.min(1, len) / len;
+    const sx = -Math.sin(yaw), sz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    P.x += (sx * fwd + rx * str) * k * speed * dt; P.z += (sz * fwd + rz * str) * k * speed * dt;
+    walkPh += dt * speed * 1.9;
+    if (run && once('sprint')) say('Your cassock was not designed for this. Your ankles are visible to the whole parish.');
+  }
+  collide(P, 0.38);
+  const R = Math.hypot(P.x, P.z);
+  if (R > 90) { P.x *= 90 / R; P.z *= 90 / R; if (T > edgeT) { edgeT = T + 8; say(pick(['Beyond lies the Diocese of Upper Puddleton. You\'re banned since The Incident.', 'Your parish ends here. The Bishop was very clear. He used a laminated map.'])); } }
+  // vertical
+  P.vy -= 22 * dt; P.y += P.vy * dt;
+  let fl = floorAt(P, 0.38);
+  if (inPond && fl === 0) {
+    pondT += dt;
+    if (pondT < 1.2) { fl = 0.09; if (pondT < dt * 1.5 && once('pond')) say('You step onto the water... and you\'re walking on it! You are truly bles— oh no.'); }
+    else { fl = -0.65; if (pondT - dt < 1.2) { sfx.splash(); if (S.firsts.pond === 1) { S.firsts.pond = 2; setTimeout(() => say('You sink to the knees. Brenda got it on camera. It\'ll be on the parish newsletter.'), 300); } } }
+  } else pondT = 0;
+  P.ground = false;
+  if (P.y <= fl) { P.y = fl; P.vy = 0; P.ground = true; }
+  if ((keys.Space || touchJump > 0) && P.ground) { P.vy = 7.2; touchJump = 0; }
+  if (touchJump > 0) touchJump -= dt;
+  if (P.ground && P.y > 1 && Math.abs(P.x) < 2 && Math.abs(P.z + 28) < 0.7 && once('altar')) say('From somewhere behind you, Sister Agatha: "GET DOWN FROM THERE."');
+  const bob = moving && P.ground ? Math.sin(walkPh) * 0.05 : 0;
+  camera.position.set(P.x, P.y + 1.68 + bob, P.z);
+  camera.rotation.set(pitch, yaw, 0);
+}
+
+/* ---------------- world update ---------------- */
+let bellSwing = 0;
+function wander(o, cx, cz, r, spd, dt) {
+  if (o.wait > 0) { o.wait -= dt; return false; }
+  if (!o.tgt) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r; o.tgt = [cx + Math.cos(a) * d, cz + Math.sin(a) * d]; }
+  const p = o.g.position, dx = o.tgt[0] - p.x, dz = o.tgt[1] - p.z, d = Math.hypot(dx, dz);
+  if (d < 0.4 || (o.stuck || 0) > 2.5) { o.tgt = null; o.stuck = 0; o.wait = 1 + Math.random() * 4; return false; }
+  const ox = p.x, oz = p.z;
+  p.x += dx / d * spd * dt; p.z += dz / d * spd * dt;
+  o.g.rotation.y = turn(o.g.rotation.y, Math.atan2(dx, dz), dt * 6);
+  collide(p, 0.35);
+  if (Math.hypot(p.x - ox, p.z - oz) < spd * dt * 0.3) o.stuck = (o.stuck || 0) + dt; else o.stuck = 0;
+  return true;
+}
+function updatePeople(dt) {
+  for (const n of people) {
+    const p = n.g.position;
+    n.pupils.forEach((pu, i) => { pu.position.x = (i ? 0.1 : -0.1) + Math.sin(T * 7 + i * 2 + n.speed) * 0.025; pu.position.y = 1.95 + Math.cos(T * 5.3 + i) * 0.025; });
+    if (n.seated) { n.g.rotation.y = Math.PI + Math.sin(T * 0.8 + n.speed * 3) * 0.12; continue; }
+    const dx = P.x - p.x, dz = P.z - p.z, dp = Math.hypot(dx, dz);
+    let mv = false;
+    if (started && dp < 3.2) n.g.rotation.y = turn(n.g.rotation.y, Math.atan2(dx, dz), dt * 6);
+    else mv = wander(n, n.home[0], n.home[1], n.r, n.speed, dt);
+    if (mv) n.ph += dt * n.speed * 3.2; else n.ph *= 0.9;
+    const sw = Math.sin(n.ph) * (mv ? 0.6 : 0);
+    n.legL.rotation.x = sw; n.legR.rotation.x = -sw; n.armL.rotation.x = -sw; n.armR.rotation.x = sw;
+    if (started && dp < 7 && T > n.barkT) { bubble(n.tag, pick(n.barks)); n.barkT = T + 16 + Math.random() * 12; }
+  }
+}
+function updateAnimals(dt) {
+  for (const s of sheep) { wander(s, -20, 41.5, 15, 0.7, dt); s.g.position.x = clamp(s.g.position.x, -38.5, -1.5); s.g.position.z = clamp(s.g.position.z, 29.5, 53.5); }
+  ducks.forEach(d => { d.a += dt * d.s; d.g.position.set(POND.x + Math.cos(d.a) * d.r, 0.05 + Math.sin(T * 3 + d.r) * 0.02, POND.z + Math.sin(d.a) * d.r); d.g.rotation.y = -d.a; });
+  // goose
+  const gp = G.g.position, dx = gp.x - P.x, dz = gp.z - P.z, d = Math.hypot(dx, dz);
+  if (G.state === 'stunned') {
+    G.stun -= dt; G.g.rotation.y += dt * 9; gp.y = Math.abs(Math.sin(T * 10)) * 0.1;
+    if (G.stun <= 0) { G.state = 'wander'; gp.y = 0; bubble(G.tag, 'HONK. (It has remembered who it is.)', 2.5); }
+  } else if (G.state === 'follow') {
+    if (d > 2.4 && !ended) { const sp = Math.min(7.5, d * 1.6); gp.x -= dx / d * sp * dt; gp.z -= dz / d * sp * dt; G.g.rotation.y = turn(G.g.rotation.y, Math.atan2(-dx, -dz), dt * 8); collide(gp, 0.35); }
+    if (d > 40) gp.set(P.x - 2, 0, P.z - 2);
+    G.honkT -= dt; if (G.honkT < 0) { G.honkT = 14 + Math.random() * 14; if (d < 15) bubble(G.tag, pick(['honk (affectionately)', 'HONK. (Mother.)', 'honk honk (a hymn)'])); }
+  } else if (d < 9 && started) {
+    let fx = dx / d, fz = dz / d;
+    const R = Math.hypot(gp.x, gp.z); if (R > 70) { const tx = -gp.z / R, tz = gp.x / R, s = (tx * fx + tz * fz) >= 0 ? 1 : -1; fx = tx * s - gp.x / R * 0.6; fz = tz * s - gp.z / R * 0.6; }
+    fx += Math.sin(T * 1.3) * 0.35; fz += Math.cos(T * 1.1) * 0.35;
+    const fl = Math.hypot(fx, fz);
+    gp.x += fx / fl * 5.4 * dt; gp.z += fz / fl * 5.4 * dt;
+    G.g.rotation.y = turn(G.g.rotation.y, Math.atan2(fx, fz), dt * 10);
+    collide(gp, 0.35);
+    G.honkT -= dt; if (G.honkT < 0) { G.honkT = 2.5 + Math.random() * 3; sfx.honk(); bubble(G.tag, pick(['HONK!', 'HONK HONK!', 'HOOONK!! (You will never take them.)', 'HONK (rude)']), 1.6); }
+  } else if (!wander(G, -30, -20, 30, 1.2, dt)) G.g.rotation.y += Math.sin(T * 2) * dt;
+  // cat
+  if (!S.q.cat && !S.catCarried) {
+    const cd = Math.hypot(CAT.g.position.x - P.x, CAT.g.position.z - P.z);
+    CAT.meowT -= dt;
+    if (cd < 18 && CAT.meowT < 0) { CAT.meowT = 7; sfx.meow(); say(cd < 6 ? '...meow. (Very close. Very judgemental.)' : '...meow. (Somewhere among the graves, a cat disapproves of you.)'); }
+    CAT.g.children[6].rotation.z = Math.sin(T * 3) * 0.3;
+  }
+  if (S.catCarried) CAT.g.rotation.z = Math.sin(T * 2) * 0.1;
+  // toaster
+  if (TO.hp > 0) {
+    TO.g.position.x = 35 + Math.sin(T * 37) * 0.012; TO.hop = Math.max(0, TO.hop - dt * 2);
+    TO.g.position.y = 0.92 + Math.abs(Math.sin(T * 6)) * 0.08 + TO.hop * 0.4; TO.g.rotation.y = Math.sin(T * 2) * 0.4;
+    TO.light.intensity = 1.2 + Math.sin(T * 11) * 0.6;
+    TO.toast.forEach((t, i) => { t.position.y = 0.3 + Math.max(0, Math.sin(T * 2.2 + i * 1.5)) * 0.5; });
+    const td = Math.hypot(35 - P.x, 7 - P.z);
+    TO.sayT -= dt;
+    if (td < 14 && TO.sayT < 0 && TO.tag.bt <= 0) { TO.sayT = 6; bubble(TO.tag, pick(['I AM BREAD-ZEBUB!', 'BRING ME... BAGELS.', 'I SEE YOUR SINS. THEY ARE LIGHTLY BROWNED.', 'THE CRUMB TRAY IS FULL... OF SOULS.', 'FEAR ME, PRIEST. I HAVE A DEFROST SETTING.']), 3); sfx.evil(); }
+  } else { TO.light.intensity = 0; TO.g.position.set(35, 0.92, 7); TO.g.rotation.y = 0; TO.toast.forEach(t => t.position.y = 0.3); }
+  // bell
+  bellSwing *= Math.pow(0.4, dt); bellPivot.rotation.z = Math.sin(T * 5) * bellSwing * 0.6;
+}
+function updateDrops(dt) {
+  for (const d of drops) {
+    if (d.life <= 0) continue;
+    d.life -= dt * 1.3; d.v.y -= 14 * dt; d.m.position.addScaledVector(d.v, dt);
+    if (d.life <= 0 || d.m.position.y < 0) { d.life = 0; d.m.visible = false; }
+  }
+}
+const SKY = { dTop: lin(0x2f7fe0), dHor: lin(0xcfe8ff), sTop: lin(0x3a4f95), sHor: lin(0xff9a5c), nTop: lin(0x02040f), nHor: lin(0x0d1638), dSun: lin(0xfff1c8), sSun: lin(0xff8a3a) };
+const DAYS = ['Sunday'];
+let finalPass = null;
+function updateSky(dt) {
+  S.dayT = (S.dayT + dt / 420) % 1;
+  const a = 2 * Math.PI * (S.dayT - 0.25), elev = Math.sin(a), dayF = clamp(elev * 3 + 0.35, 0, 1), dusk = clamp(1 - Math.abs(elev) / 0.3, 0, 1) * (elev > -0.18 ? 1 : 0);
+  const night = 1 - dayF, sx = Math.cos(a), sy = elev;
+  skyU.top.value.copy(SKY.nTop).lerp(SKY.dTop, dayF).lerp(SKY.sTop, dusk * 0.55);
+  skyU.hor.value.copy(SKY.nHor).lerp(SKY.dHor, dayF).lerp(SKY.sHor, dusk * 0.8);
+  skyU.sunDir.value.set(sx, sy, -0.35).normalize();
+  skyU.sunCol.value.copy(SKY.dSun).lerp(SKY.sSun, dusk);
+  skyU.glow.value = clamp(sy * 5 + 0.7, 0, 1);
+  scene.fog.color.copy(skyU.hor.value);
+  skyGroup.position.copy(camera.position);
+  stars.material.opacity = clamp(night * 1.3 - 0.3, 0, 1);
+  moonBall.position.set(camera.position.x - sx * 420, -sy * 330 + 20, camera.position.z - 150); moonBall.visible = sy < 0.12;
+  const ly = Math.max(0.28, Math.abs(sy)), lx = sy >= 0 ? sx : -sx;
+  sun.position.set(P.x + lx * 80, ly * 100, P.z - 30); sun.target.position.set(P.x, 0, P.z);
+  sun.intensity = sy >= 0 ? 0.3 + 2.3 * dayF : 0.35;
+  sun.color.copy(sy >= 0 ? skyU.sunCol.value : lin(0x9fb4ff));
+  hemi.intensity = 0.2 + 0.55 * dayF; hemi.color.copy(skyU.hor.value).lerp(lin(0xffffff), 0.4);
+  const env = 0.12 + 0.88 * dayF; allStd.forEach(m => { m.envMapIntensity = env; });
+  winMat.emissiveIntensity = night * 2.4; lampMat.emissiveIntensity = night * 5;
+  churchLight.intensity = 0.8 + night * 1.2 + Math.sin(T * 13) * 0.05;
+  if (finalPass) finalPass.uniforms.warm.value = dusk * 0.7;
+  updateAmbience(dt, night);
+  const mins = Math.floor(S.dayT * 1440), hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(mins % 60).padStart(2, '0');
+  $('clock').textContent = `${DAYS[0]}, ${hh}:${mm}` + (night > 0.6 ? ' · Gary is out and about' : '');
+  byId('gary').r = night > 0.6 ? 18 : 1.5;
+}
+const pv = new V3();
+function updateTags(dt) {
+  const list = people.map(n => [n.tag, n.g.position, 2.55 * n.sc]).concat([[G.tag, G.g.position, 1.6], [TO.tag, TO.g.position, 0.7]]);
+  for (const [tag, pos, h] of list) {
+    tag.bt -= dt;
+    const d = camera.position.distanceTo(pos);
+    pv.set(pos.x, pos.y + h, pos.z).project(camera);
+    const show = started && pv.z < 1 && d < 30 && Math.abs(pv.x) < 1.2 && Math.abs(pv.y) < 1.2 && (tag.bt > 0 || d < 13);
+    if (!show) { tag.el.style.display = 'none'; continue; }
+    tag.el.style.display = 'flex';
+    tag.bub.style.display = tag.bt > 0 ? 'block' : 'none';
+    tag.nm.style.display = d < 13 ? 'inline' : 'none';
+    tag.el.style.transform = `translate(${(pv.x * 0.5 + 0.5) * innerWidth}px,${(-pv.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`;
+  }
+}
+let promptLast = '';
+function updatePrompt() {
+  const el = $('prompt');
+  if (!started || dialogOpen || ended) { el.style.display = 'none'; return; }
+  const u = bestUse(), t = u ? u.label : '';
+  if (t !== promptLast) { promptLast = t; el.innerHTML = ''; if (t) { const k = document.createElement('kbd'); k.textContent = touch ? 'Use' : 'E'; el.append(k, document.createTextNode(t)); } }
+  el.style.display = t ? 'block' : 'none';
+}
+function updateVM(dt) {
+  blessCD -= dt; blessAnim = Math.max(0, blessAnim - dt * 3);
+  vm.position.y = -0.3 + (moving ? Math.sin(walkPh) * 0.018 : Math.sin(T * 1.5) * 0.004);
+  vm.position.x = 0.3 + (moving ? Math.cos(walkPh * 0.5) * 0.012 : 0);
+  vm.rotation.x = Math.sin(blessAnim * Math.PI) * 0.9;
+  vm.rotation.z = -Math.sin(blessAnim * Math.PI) * 0.3;
+  vm.visible = vmL.visible = started && !ended;
+}
+
+/* ---------------- loop ---------------- */
+let last = performance.now(), orbit = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  if (started && !dialogOpen && !ended) updatePlayer(dt);
+  else if (started) { camera.position.set(P.x, P.y + 1.68, P.z); camera.rotation.set(pitch, yaw, 0); }
+  else {
+    orbit += dt * 0.05;
+    camera.position.set(Math.sin(orbit) * 42 - 4, 16, Math.cos(orbit) * 42 - 12);
+    camera.lookAt(0, 4, -14);
+  }
+  updatePeople(dt); updateAnimals(dt); updateDrops(dt); updateSky(dt); updateVM(dt);
+  updateTags(dt); updatePrompt();
+  if (composer) composer.render(); else renderer.render(scene, camera);
+}
+
+/* ---------------- start ---------------- */
+finalPass = fpass;
+scene.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { if ((m.isMeshBasicMaterial || m.isPointsMaterial || m.isSpriteMaterial) && !m.map && m.color && !m.userData.lin) { m.color.convertSRGBToLinear(); m.userData.lin = 1; } }); });
+placeCat();
+if (S.catCarried) grabCatSilent();
+function grabCatSilent() { scene.remove(CAT.g); vmL.add(CAT.g); CAT.g.position.set(0, -0.05, 0); CAT.g.rotation.set(0, Math.PI * 0.9, 0); CAT.g.scale.setScalar(0.7); }
+if (S.q.toaster) { TO.tag.el.classList.remove('evil'); TO.tag.nm.textContent = 'Toaster (reformed)'; }
+hud(); questsUI();
+const resumed = !!saved.S;
+$('startmsg').textContent = resumed ? 'Your progress was kept. Welcome back, Father.' : (touch ? 'Tip: tap Bless to sprinkle, Use to talk.' : 'Tip: holy water works on nearly everything. Nearly.');
+if (resumed) $('go').textContent = 'Continue your ministry';
+$('go').addEventListener('click', () => {
+  ac(); started = true;
+  document.body.classList.add('playing'); $('start').style.display = 'none';
+  camera.position.set(P.x, 1.68, P.z); camera.rotation.set(pitch, yaw, 0);
+  relock();
+  if (!resumed) setTimeout(() => say('Welcome to Lower Puddleton, Father Pip. Sister Agatha is waiting by the church door.'), 600);
+  sfx.bell();
+});
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
