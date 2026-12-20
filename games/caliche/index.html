@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caliche</title>
-<meta name="claude:search" content="Caliche is a gritty top-down open-world neo-western crime game set in a fictional West Texas border county in 1983. You play a well driller who finds a crashed plane full of cash and a ledger of payoffs, then drive and walk across desert, town and river while a patient hired killer hunts you. Dark, story-driven, with branching dialogue, day and night, and four endings.">
+<meta name="claude:search" content="Caliche is a gritty third-person 3D open-world neo-western crime game set in a fictional West Texas border county in 1983. You play a well driller who finds a crashed plane full of cash and a ledger of payoffs, then drive and walk across desert, town and river while a patient hired killer hunts you. Dark, story-driven, with branching dialogue, day and night, and four endings.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap');
 :root{--ink:#e8dcc4;--dim:rgba(232,220,196,.6);--blood:#9a1e16;--bg:#0a0705}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font-family:'IM Fell English',Georgia,serif}
-canvas#game{display:block;width:100vw;height:100vh;cursor:none}
+canvas#game{position:fixed;inset:0;display:block;width:100vw;height:100vh;cursor:crosshair;filter:contrast(1.12) saturate(.78) sepia(.16) brightness(.94)}
+canvas#hud{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+#nogl{align-items:center;justify-content:center;text-align:center;padding:40px;background:#0a0705;z-index:50}
 .ov{position:fixed;inset:0;display:none}
 button{font:inherit;color:var(--ink);background:transparent;border:1px solid rgba(232,220,196,.35);padding:10px 22px;cursor:pointer;font-size:17px;min-height:44px;transition:background .15s,border-color .15s}
 button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:var(--ink);outline:none}
 /* title */
 #title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
-  background:radial-gradient(ellipse at 50% 120%,#7a3a18 0%,#3a1c0c 28%,#120a06 62%,#070504 100%)}
+  background:radial-gradient(ellipse at 50% 45%,rgba(10,6,3,.35) 0%,rgba(8,5,3,.72) 60%,rgba(5,3,2,.94) 100%)}
 #title .sun{position:absolute;left:50%;bottom:-18vh;width:46vh;height:46vh;margin-left:-23vh;border-radius:50%;background:radial-gradient(circle,#e8823a 0%,#b8501e 55%,rgba(120,40,10,0) 72%);filter:blur(2px);opacity:.75}
 #title .ridge{position:absolute;left:0;right:0;bottom:0;height:24vh;background:#070504;clip-path:polygon(0 60%,8% 52%,15% 58%,22% 40%,30% 42%,34% 30%,46% 31%,50% 45%,60% 48%,66% 36%,78% 37%,82% 50%,92% 46%,100% 55%,100% 100%,0 100%)}
 #title .post{position:absolute;bottom:20vh;width:3px;height:42px;background:#070504}
@@ -69,11 +71,10 @@ button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:v
 </head>
 <body>
 <canvas id="game"></canvas>
+<canvas id="hud"></canvas>
+<div id="nogl" class="ov"><p>Caliche needs WebGL, and this browser didn't give it. Try a current desktop Chrome, Firefox, Safari or Edge with hardware acceleration on.</p></div>
 
 <div id="title" class="ov" style="display:flex">
-  <div class="sun"></div><div class="wire"></div>
-  <div class="post" style="left:12%"></div><div class="post" style="left:24%"></div><div class="post" style="left:36%"></div><div class="post" style="left:64%"></div><div class="post" style="left:76%"></div><div class="post" style="left:88%"></div>
-  <div class="ridge"></div>
   <h1>CALICHE</h1>
   <div class="sub">Arroyo Seco County, Texas — 1983</div>
   <div class="epi">"There's water under all of this country. You only have to be willing to dig — and to pay for what you find."</div>
@@ -82,7 +83,7 @@ button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:v
     <button id="bcont" style="display:none">Continue</button>
   </div>
   <div class="keys">
-    <b>W A S D</b> walk / drive &nbsp; <b>Mouse</b> aim &nbsp; <b>Click</b> shoot &nbsp; <b>Shift</b> run &nbsp; <b>R</b> reload &nbsp; <b>1 2 Q</b> weapons<br>
+    <b>W A S D</b> walk / drive &nbsp; <b>Mouse</b> look &nbsp; <b>Click</b> shoot &nbsp; <b>Right-click</b> aim close &nbsp; <b>Shift</b> run &nbsp; <b>R</b> reload &nbsp; <b>1 2 Q</b> weapons<br>
     <b>E</b> talk, take, drive &nbsp; <b>F</b> flashlight &nbsp; <b>H</b> bandage &nbsp; <b>J</b> journal &nbsp; <b>M</b> map &nbsp; <b>Esc</b> pause<br>
     Keyboard and mouse. Sound on.
   </div>
@@ -96,7 +97,7 @@ button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:v
 
 <div id="pause" class="ov panel"><div class="in">
   <h2>Paused</h2>
-  <div class="keys">WASD walk / drive · Mouse aim · Click shoot · Shift run · R reload<br>1 / 2 / Q switch weapon · E interact · F flashlight · H bandage<br>J journal · M map · Esc pause</div>
+  <div class="keys">WASD walk / drive · Mouse look · Click shoot · Right-click aim close · Shift run · R reload<br>1 / 2 / Q switch weapon · E interact · F flashlight · H bandage<br>J journal · M map · Esc pause</div>
   <div class="row" style="justify-content:center"><button id="presume">Resume</button><button id="pjournal">Journal</button><button id="pquit">Save &amp; quit to title</button></div>
 </div></div>
 
@@ -107,11 +108,13 @@ button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:v
   <div class="row"><button id="eretry">Back to the last choice</button><button id="etitlebtn">Return to title</button></div>
 </div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/util.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/world.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/story.js"></script>
+<script src="js/render3d.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

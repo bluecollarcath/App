@@ -66,7 +66,7 @@ const BLD = {}; BUILDINGS.forEach(b => BLD[b.id] = b);
 
 const WALLS = [];
 (function buildWalls() {
-  const T = 8, g = 36;
+  const T = 8, g = 22;
   for (const b of BUILDINGS) {
     const sides = { n: [b.x, b.y, b.w, T], s: [b.x, b.y + b.h - T, b.w, T], w: [b.x, b.y, T, b.h], e: [b.x + b.w - T, b.y, T, b.h] };
     for (const k in sides) {
@@ -222,7 +222,7 @@ function wallsNear(x0, y0, x1, y1) {
   return WALLS.filter(w => w.x + w.w > a && w.x < b && w.y + w.h > c && w.y < d);
 }
 function los(x0, y0, x1, y1) {
-  const ws = wallsNear(x0, y0, x1, y1), d = dist(x0, y0, x1, y1), n = Math.ceil(d / 10);
+  const ws = wallsNear(x0, y0, x1, y1), d = dist(x0, y0, x1, y1), n = Math.ceil(d / 5);
   for (let i = 1; i < n; i++) { const t = i / n; if (solidPt(lerp(x0, x1, t), lerp(y0, y1, t), ws)) return false; }
   return true;
 }
@@ -302,14 +302,10 @@ function getChunk(cx, cy) {
   g.fillRect(3660, 3030, 190, 70); g.fillRect(6060, 3030, 470, 55);
   // graveyard
   g.fillStyle = 'rgba(120,110,80,.4)'; g.fillRect(4280, 3295, 140, 95);
-  // mesas
-  for (const m of MESAS) {
-    if (m[0] + m[2] + 60 < ox || m[0] - m[2] - 60 > ox + CHUNK || m[1] + m[2] + 60 < oy || m[1] - m[2] - 60 > oy + CHUNK) continue;
-    drawMesa(g, m);
-  }
-  // props
+  // props and mesas are real 3D geometry now; only a soft shade under bushes
   const c0x = Math.floor((ox - 40) / CELL), c1x = Math.floor((ox + CHUNK + 40) / CELL), c0y = Math.floor((oy - 40) / CELL), c1y = Math.floor((oy + CHUNK + 40) / CELL);
-  for (let y = c0y; y <= c1y; y++) for (let x = c0x; x <= c1x; x++) for (const p of propsInCell(x, y)) drawProp(g, p);
+  g.fillStyle = 'rgba(60,40,25,.16)';
+  for (let y = c0y; y <= c1y; y++) for (let x = c0x; x <= c1x; x++) for (const p of propsInCell(x, y)) { g.beginPath(); g.arc(p.x + 2, p.y + 2, (p.r || 6) * 1.1, 0, TAU); g.fill(); }
   g.restore();
   chunkCache.set(key, c);
   if (chunkCache.size > 90) chunkCache.delete(chunkCache.keys().next().value);

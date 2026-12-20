@@ -189,7 +189,7 @@ const STAGES = {
   wake: {
     obj: 'Check the windmill in the north pasture.', targets: () => [LOCS.windmill],
     update() {
-      if (!G.flags.sawSmoke && near(LOCS.windmill, 95)) {
+      if (!G.flags.sawSmoke && near(LOCS.windmill, 50)) {
         G.flags.sawSmoke = 1;
         say(`Pump rod's fine. Tank's half full. Same as yesterday.`, 4);
         later(4.3, () => say(`Then you see it. Smoke. Far east over the salt flats — thin and black, straight up in the still air.`, 6));
@@ -200,7 +200,7 @@ const STAGES = {
   smoke: {
     obj: 'Drive east to the salt flats. Find out what is burning.', targets: () => [LOCS.crash],
     enter() { G.flags.wreckBurning = 1; },
-    update() { if (!G.flags.sawWreck && near(LOCS.crash, 480)) { G.flags.sawWreck = 1; say(`A plane. Twin engine. It came in long and flat and tore itself open on the salt.`, 5); } }
+    update() { if (!G.flags.sawWreck && near(LOCS.crash, 260)) { G.flags.sawWreck = 1; say(`A plane. Twin engine. It came in long and flat and tore itself open on the salt.`, 5); } }
   },
   home: {
     obj: `Get home. Don't be seen.`, targets: () => [LOCS.home],
@@ -231,15 +231,15 @@ const STAGES = {
     obj: 'Walk Nora to the bus stop out front of the Fill-Up. The 9:40 to Odessa.', targets: () => [LOCS.busstop],
     update() {
       const f = G.flags, nora = getEnt('nora');
-      if (!f.ambush && near(LOCS.busstop, 120) && nora && dist(nora.x, nora.y, P.x, P.y) < 220 && !P.inTruck) {
+      if (!f.ambush && near(LOCS.busstop, 60) && nora && dist(nora.x, nora.y, P.x, P.y) < 90 && !P.inTruck) {
         f.ambush = 1;
         say('Headlights on the highway, west. Coming slow. No bus rides that low.', 4);
-        nora.follow = false; nora.goto = { x: BLD.fillup.x + 60, y: BLD.fillup.y + 30, s: 170 };
+        nora.follow = false; nora.goto = { x: BLD.fillup.x + 60, y: BLD.fillup.y + 30, s: 40 };
         removeEnt('pruitt');
         later(2.5, () => {
-          const w = addEnemy('wes', 3320, 3000, { alert: 1 });
+          const w = addEnemy('wes', 3500, 3000, { alert: 1 });
           w.onDeath = () => { if (!G.flags.wesFate) { G.flags.wesFate = 'killed'; G.flags.noraSaw = 1; } };
-          for (let i = 0; i < 3; i++) addEnemy('gunman', 3260 - i * 50, 2960 + i * 40, { alert: 1 });
+          for (let i = 0; i < 3; i++) addEnemy('gunman', 3460 - i * 26, 2965 + i * 22, { alert: 1 });
           checkpointSave();
         });
         G.objOverride = 'Survive.';
@@ -264,7 +264,7 @@ const STAGES = {
     obj: 'Drive Inés south on FM 2627 to the bridge at Paso Viejo.', targets: () => [LOCS.bridge],
     update() {
       const f = G.flags, ines = getEnt('ines');
-      if (!f.atBridge && near({ x: 5200, y: 7050 }, 170) && !P.inTruck && ines && !ines.hidden) {
+      if (!f.atBridge && near({ x: 5200, y: 7050 }, 90) && !P.inTruck && ines && !ines.hidden) {
         f.atBridge = 1; G.objOverride = 'Walk her across. Slowly.';
         addNPC('ybarra', 5200, 7400, { a: -Math.PI / 2, armed: true, gun: 'rifle' });
         addNPC('tomas', 5215, 7440, { a: -Math.PI / 2 });
@@ -297,14 +297,14 @@ const STAGES = {
 
 function startBus() {
   G.objOverride = 'The bus.';
-  G.bus = { x: 2500, y: 3016, v: 190, st: 'in' };
+  G.bus = { x: 3100, y: 3016, v: 75, st: 'in' };
 }
 function updateBus(dt) {
   const b = G.bus; if (!b) return;
-  if (b.st === 'in') { b.x += b.v * dt; if (b.x > 3700) b.v = Math.max(20, b.v - 160 * dt); if (b.x >= 3850) { b.st = 'wait'; b.v = 0; const n = getEnt('nora'); if (n) n.goto = { x: 3850, y: 3045, s: 110, cb: () => talk('nora_bye', () => { removeEnt('nora'); b.st = 'out'; }) }; else b.st = 'out'; } }
+  if (b.st === 'in') { b.x += b.v * dt; if (b.x > 3780) b.v = Math.max(8, b.v - 70 * dt); if (b.x >= 3850) { b.st = 'wait'; b.v = 0; const n = getEnt('nora'); if (n) n.goto = { x: 3850, y: 3040, s: 26, cb: () => talk('nora_bye', () => { removeEnt('nora'); b.st = 'out'; }) }; else b.st = 'out'; } }
   else if (b.st === 'out') {
-    b.v = Math.min(260, b.v + 60 * dt); b.x += b.v * dt;
-    if (b.x > 5600) {
+    b.v = Math.min(100, b.v + 22 * dt); b.x += b.v * dt;
+    if (b.x > 4700) {
       G.bus = null; G.objOverride = null;
       card('hollister', () => { G.flags.hollisterDead = 1; removeEnt('hollister'); G.time = 7.2; G.day++; setStage('decision'); addJournal('The bus', describeBus()); });
     }
@@ -323,17 +323,17 @@ function startFinale(kind) {
   let lx, ly, extra = [];
   if (kind === 'law') {
     G.flags.lightsOut = 1;
-    lx = 5150; ly = 2990;
-    extra = [[5050, 2900], [5080, 3080], [3500, 2930]];
+    lx = 4700; ly = 2990;
+    extra = [[4650, 2900], [4680, 3080], [3600, 2930]];
     const pr = getEnt('pruitt'); if (pr) { ents = ents.filter(e => e !== pr); }
     const al = addAlly('pruitt', LOCS.sheriff.x + 20, LOCS.sheriff.y + 20);
     al.name = 'Sheriff Pruitt';
     for (const e of ents) if (e.kind === 'civ') { e.hidden = true; }
   } else if (kind === 'ash') {
     const hd = doorPos(BLD.home, 26); lx = hd.x; ly = hd.y;
-    extra = [[1700, 2350], [1760, 2380]];
+    extra = [[1640, 2060], [1700, 2080]];
   } else if (kind === 'river') {
-    lx = 5200; ly = 6880; extra = [[5140, 6930], [5260, 6930]];
+    lx = 5200; ly = 6860; extra = [[5170, 6900], [5235, 6900]];
   }
   const L = addEnemy('lisle', lx, ly, { alert: 1 });
   L.onDeath = () => { G.flags.lisleDead = 1; };

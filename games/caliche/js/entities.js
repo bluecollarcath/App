@@ -1,19 +1,19 @@
 'use strict';
 // ================= ENTITIES =================
 const GUNS = {
-  rev: { name: '.38 Revolver', cap: 6, dmg: 34, rate: 0.3, spread: 0.03, range: 720, pellets: 1, reload: 1.7, snd: 'rev', ammo: 'r38' },
-  sg: { name: 'Remington 870', cap: 5, dmg: 15, rate: 0.75, spread: 0.12, range: 380, pellets: 8, reload: 2.4, snd: 'sg', ammo: 'shells' },
-  pistol: { dmg: 11, rate: 0.75, spread: 0.08, range: 620, pellets: 1, snd: 'rev' },
-  rifle: { dmg: 16, rate: 1.2, spread: 0.05, range: 900, pellets: 1, snd: 'rifle' },
-  lisleRifle: { dmg: 30, rate: 2.6, spread: 0.012, range: 1150, pellets: 1, snd: 'rifle' },
-  lisleRev: { dmg: 19, rate: 0.8, spread: 0.045, range: 520, pellets: 1, snd: 'rev' },
-  allyRifle: { dmg: 30, rate: 1.1, spread: 0.04, range: 900, pellets: 1, snd: 'rifle' },
+  rev: { name: '.38 Revolver', cap: 6, dmg: 34, rate: 0.3, spread: 0.03, range: 420, pellets: 1, reload: 1.7, snd: 'rev', ammo: 'r38' },
+  sg: { name: 'Remington 870', cap: 5, dmg: 15, rate: 0.75, spread: 0.12, range: 170, pellets: 8, reload: 2.4, snd: 'sg', ammo: 'shells' },
+  pistol: { dmg: 11, rate: 0.75, spread: 0.06, range: 300, pellets: 1, snd: 'rev' },
+  rifle: { dmg: 16, rate: 1.2, spread: 0.04, range: 450, pellets: 1, snd: 'rifle' },
+  lisleRifle: { dmg: 30, rate: 2.6, spread: 0.01, range: 600, pellets: 1, snd: 'rifle' },
+  lisleRev: { dmg: 19, rate: 0.8, spread: 0.04, range: 220, pellets: 1, snd: 'rev' },
+  allyRifle: { dmg: 30, rate: 1.1, spread: 0.035, range: 450, pellets: 1, snd: 'rifle' },
 };
 
 const P = {};
 function resetPlayer() {
   Object.assign(P, {
-    x: 1500, y: 1700, r: 10, a: 0, hp: 100, maxhp: 100, stamina: 100, alive: true, walk: 0,
+    x: 1500, y: 1700, r: 3.4, a: 0, hp: 100, maxhp: 100, stamina: 100, alive: true, walk: 0,
     weapon: 'rev', mag: { rev: 6, sg: 0 }, ammo: { r38: 18, shells: 0 }, hasShotgun: false,
     cool: 0, reloadT: 0, bandages: 2, bandT: 0, flashlight: false, inTruck: false, wallet: 86, cash: 0,
     hurtT: 0, lastHurt: 99, body: '#6a5a40', skin: '#d4a27a', hat: '#8a7458', pants: '#3a3a44', name: 'Cal'
@@ -48,7 +48,7 @@ const TOWNSFOLK = [
 ];
 
 function makeEnt(o) {
-  return Object.assign({ x: 0, y: 0, r: 10, a: 0, hp: 60, maxhp: 60, alive: true, kind: 'npc', faction: 'neutral', walk: 0, cool: rand(0.5, 1.5), state: 'idle', t: 0, stuck: 0 }, o);
+  return Object.assign({ x: 0, y: 0, r: 3.4, a: 0, hp: 60, maxhp: 60, alive: true, kind: 'npc', faction: 'neutral', walk: 0, cool: rand(0.5, 1.5), state: 'idle', t: 0, stuck: 0 }, o);
 }
 function addNPC(id, x, y, o) {
   const d = NPCDEF[id] || {};
@@ -60,18 +60,18 @@ function removeEnt(id) { ents = ents.filter(e => e.id !== id); }
 function addEnemy(type, x, y, o) {
   let e;
   if (type === 'lisle') {
-    e = makeEnt(Object.assign({ id: 'lisle', ...NPCDEF.lisle, hp: 300, maxhp: 300, r: 11, speed: 72, gun: 'lisleRifle', armed: true }, o));
+    e = makeEnt(Object.assign({ id: 'lisle', ...NPCDEF.lisle, hp: 300, maxhp: 300, r: 3.8, speed: 19, gun: 'lisleRifle', armed: true }, o));
   } else if (type === 'wes') {
-    e = makeEnt(Object.assign({ id: 'wes', ...NPCDEF.wes, hp: 90, maxhp: 90, speed: 105, gun: 'pistol', armed: true }, o));
+    e = makeEnt(Object.assign({ id: 'wes', ...NPCDEF.wes, hp: 90, maxhp: 90, speed: 24, gun: 'pistol', armed: true }, o));
   } else {
     const look = pick([{ body: '#3a3a3a', hat: '#2a2a2a' }, { body: '#6a3a2a', hat: '#d8c8a8' }, { body: '#2a3a4a', hair: '#111' }, { body: '#5a5a3a', hat: '#3a3028' }]);
-    e = makeEnt(Object.assign({ ...look, skin: pick(['#b07a50', '#c08860', '#d0a080']), pants: '#2a2a2a', hp: 60, maxhp: 60, speed: 110, gun: Math.random() < 0.35 ? 'rifle' : 'pistol', armed: true, name: 'Gunman' }, o));
+    e = makeEnt(Object.assign({ ...look, skin: pick(['#b07a50', '#c08860', '#d0a080']), pants: '#2a2a2a', hp: 60, maxhp: 60, speed: 24, gun: Math.random() < 0.35 ? 'rifle' : 'pistol', armed: true, name: 'Gunman' }, o));
   }
-  Object.assign(e, { type, kind: 'enemy', faction: 'hostile', x, y, alert: o && o.alert ? 1 : 0, lastX: x, lastY: y, strafe: Math.random() < 0.5 ? 1 : -1, pref: type === 'lisle' ? 320 : rand(200, 320) });
+  Object.assign(e, { type, kind: 'enemy', faction: 'hostile', x, y, alert: o && o.alert ? 1 : 0, lastX: x, lastY: y, strafe: Math.random() < 0.5 ? 1 : -1, pref: type === 'lisle' ? 160 : rand(80, 140) });
   ents.push(e); return e;
 }
 function addAlly(id, x, y) {
-  const e = addNPC(id, x, y, { kind: 'ally', faction: 'player', gun: 'allyRifle', armed: true, invuln: false, hp: 160, maxhp: 160, speed: 100, pref: 260 });
+  const e = addNPC(id, x, y, { kind: 'ally', faction: 'player', gun: 'allyRifle', armed: true, invuln: false, hp: 160, maxhp: 160, speed: 24, pref: 120 });
   return e;
 }
 
@@ -79,10 +79,10 @@ function addAlly(id, x, y) {
 function shotTargets(shooterFaction) {
   const list = [];
   if (shooterFaction === 'hostile') {
-    if (P.alive) list.push(P.inTruck ? { ref: P, x: TRUCK.x, y: TRUCK.y, r: 22 } : { ref: P, x: P.x, y: P.y, r: P.r });
-    for (const e of ents) if (e.alive && e.faction === 'player') list.push({ ref: e, x: e.x, y: e.y, r: e.r });
+    if (P.alive) list.push(P.inTruck ? { ref: P, x: TRUCK.x, y: TRUCK.y, r: 8 } : { ref: P, x: P.x, y: P.y, r: P.r });
+    for (const e of ents) if (e.alive && e.faction === 'player') list.push({ ref: e, x: e.x, y: e.y, r: e.r + 1.6 });
   } else {
-    for (const e of ents) if (e.alive && (e.faction === 'hostile' || (shooterFaction === 'me' && e.kind !== 'ally' && !e.hidden))) list.push({ ref: e, x: e.x, y: e.y, r: e.r + 1 });
+    for (const e of ents) if (e.alive && (e.faction === 'hostile' || (shooterFaction === 'me' && e.kind !== 'ally' && !e.hidden))) list.push({ ref: e, x: e.x, y: e.y, r: e.r + 1.6 });
   }
   return list;
 }
@@ -109,19 +109,19 @@ function castShot(x, y, a, range, targets, ignore) {
 }
 function fire(shooter, a, gunKey, faction) {
   const gun = GUNS[gunKey];
-  const mx = shooter.x + Math.cos(a) * 16, my = shooter.y + Math.sin(a) * 16;
+  const mx = shooter.x + Math.cos(a) * 5, my = shooter.y + Math.sin(a) * 5;
   const targets = shotTargets(faction);
   const moving = shooter === P && (Input.down('w') || Input.down('a') || Input.down('s') || Input.down('d'));
   for (let i = 0; i < gun.pellets; i++) {
-    const aa = a + (Math.random() - 0.5) * 2 * gun.spread * (moving ? 1.6 : 1);
+    const aa = a + (Math.random() - 0.5) * 2 * gun.spread * (moving ? 1.6 : 1) * (shooter === P && P.aimDown ? 0.55 : 1);
     const res = castShot(shooter.x, shooter.y, aa, gun.range, targets, shooter);
-    res.t = Math.max(res.t, 16);
+    res.t = Math.max(res.t, 5);
     tracers.push({ x1: mx, y1: my, x2: res.x, y2: res.y, t: 0.07, c: faction === 'hostile' ? '255,200,140' : '255,240,200' });
     if (res.hit) {
       const fall = clamp(1.25 - res.t / gun.range, 0.4, 1);
       damage(res.hit, gun.dmg * fall, shooter, aa);
     } else if (res.t < gun.range - 1) {
-      for (let k = 0; k < 3; k++) parts.push({ x: res.x, y: res.y, vx: rand(-60, 60), vy: rand(-60, 60), t: 0.4, max: 0.4, c: '200,180,150', s: 2 });
+      for (let k = 0; k < 3; k++) parts.push({ x: res.x, y: res.y, vx: rand(-20, 20), vy: rand(-20, 20), t: 0.4, max: 0.4, c: '200,180,150', s: 2, z: 5 });
     }
   }
   flashes.push({ x: mx, y: my, t: 0.06 });
@@ -132,8 +132,8 @@ function fire(shooter, a, gunKey, faction) {
   for (const e of ents) {
     if (!e.alive) continue;
     const de = dist(e.x, e.y, shooter.x, shooter.y);
-    if (e.kind === 'enemy' && de < 700 && faction !== 'hostile') { e.alert = 1; e.lastX = shooter.x; e.lastY = shooter.y; }
-    if ((e.kind === 'civ' || e.kind === 'animal') && de < 600) { e.scared = 6; e.fromX = shooter.x; e.fromY = shooter.y; }
+    if (e.kind === 'enemy' && de < 380 && faction !== 'hostile') { e.alert = 1; e.lastX = shooter.x; e.lastY = shooter.y; }
+    if ((e.kind === 'civ' || e.kind === 'animal') && de < 320) { e.scared = 6; e.fromX = shooter.x; e.fromY = shooter.y; }
   }
   if (faction === 'me') {
     const inTown = dist(P.x, P.y, LOCS.town.x, LOCS.town.y) < 1000;
@@ -166,12 +166,12 @@ function kill(e, src, a) {
     if (e.kind === 'animal') addHeat(0);
   }
   if (e.kind === 'enemy' && e.id !== 'lisle') {
-    G.items.push({ id: 'drop' + Math.random(), kind: Math.random() < 0.6 ? 'r38' : 'shells', amt: e.gun === 'rifle' ? 4 : 6, x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), tmp: true });
+    G.items.push({ id: 'drop' + Math.random(), kind: Math.random() < 0.6 ? 'r38' : 'shells', amt: e.gun === 'rifle' ? 4 : 6, x: e.x + rand(-4, 4), y: e.y + rand(-4, 4), tmp: true });
   }
   if (e.onDeath) e.onDeath(e);
 }
 function bleed(x, y, a, n) {
-  for (let i = 0; i < n * 4; i++) { const aa = (a || 0) + rand(-0.6, 0.6), s = rand(40, 160); parts.push({ x, y, vx: Math.cos(aa) * s, vy: Math.sin(aa) * s, t: 0.35, max: 0.35, c: '120,12,10', s: 2.5, blood: true }); }
+  for (let i = 0; i < n * 4; i++) { const aa = (a || 0) + rand(-0.6, 0.6), s = rand(10, 40); parts.push({ x, y, vx: Math.cos(aa) * s, vy: Math.sin(aa) * s, t: 0.35, max: 0.35, c: '120,12,10', s: 2.5, blood: true }); }
   decals.push({ x: x + Math.cos(a || 0) * rand(8, 24), y: y + Math.sin(a || 0) * rand(8, 24), r: rand(3, 8), c: '100,12,10', al: 0.7 });
   if (decals.length > 400) decals.splice(0, decals.length - 400);
 }
@@ -187,13 +187,13 @@ function nearestFoe(e) {
 }
 function navPoint(e, tx, ty) {
   const bIn = buildingAt(e.x, e.y), bT = buildingAt(tx, ty);
-  if (bIn && bIn !== bT) { const mid = doorPos(bIn, 0); return dist(e.x, e.y, mid.x, mid.y) < 30 ? doorPos(bIn, 34) : doorPos(bIn, -18); }
-  if (!bIn && bT) { const mid = doorPos(bT, 0); return dist(e.x, e.y, mid.x, mid.y) < 30 ? doorPos(bT, -22) : doorPos(bT, 30); }
+  if (bIn && bIn !== bT) { const mid = doorPos(bIn, 0); return dist(e.x, e.y, mid.x, mid.y) < 14 ? doorPos(bIn, 14) : doorPos(bIn, -9); }
+  if (!bIn && bT) { const mid = doorPos(bT, 0); return dist(e.x, e.y, mid.x, mid.y) < 14 ? doorPos(bT, -12) : doorPos(bT, 12); }
   return null;
 }
 function walkTo(e, tx, ty, speed, dt) {
   const d = dist(e.x, e.y, tx, ty);
-  if (d < 4) { e.moving = false; return true; }
+  if (d < 2) { e.moving = false; return true; }
   const nav = navPoint(e, tx, ty);
   let a = nav ? angTo(e.x, e.y, nav.x, nav.y) : angTo(e.x, e.y, tx, ty);
   if (e.detour > 0) { e.detour -= dt; a += e.detourDir * 1.3; }
@@ -201,13 +201,13 @@ function walkTo(e, tx, ty, speed, dt) {
   moveBody(e, Math.cos(a) * speed * dt, Math.sin(a) * speed * dt);
   const moved = dist(ox, oy, e.x, e.y);
   if (moved < speed * dt * 0.3) { e.stuck += dt; if (e.stuck > 0.4) { e.detour = 0.9; e.detourDir = Math.random() < 0.5 ? 1 : -1; e.stuck = 0; } } else e.stuck = 0;
-  e.moving = true; e.walk += dt * speed * 0.12; e.face = a;
+  e.moving = true; e.walk += dt * speed * 0.42; e.face = a;
   return false;
 }
 function sightRange(e) {
   const dark = darkness(G.time);
-  let r = lerp(560, 230, dark);
-  if (P.flashlight || P.inTruck) r = Math.max(r, 480);
+  let r = lerp(300, 110, dark);
+  if (P.flashlight || P.inTruck) r = Math.max(r, 250);
   r *= 1 - (G.storm || 0) * 0.5;
   if (e.id === 'lisle') r *= 1.4;
   return r;
@@ -217,19 +217,19 @@ function updateEnemy(e, dt) {
   if (e.surrendered) { e.moving = false; return; }
   const f = nearestFoe(e);
   if (!f) { e.moving = false; return; }
-  if (e.losT <= 0) { e.losT = 0.2; e.sees = f.d < (f.ref === P ? sightRange(e) : 500) && los(e.x, e.y, f.x, f.y); }
+  if (e.losT <= 0) { e.losT = 0.2; e.sees = f.d < (f.ref === P ? sightRange(e) : 260) && los(e.x, e.y, f.x, f.y); }
   if (e.sees) { e.alert = 1; e.lastX = f.x; e.lastY = f.y; e.lost = 0; }
   // Lisle always knows roughly
   if (e.id === 'lisle' && !e.sees) { e.alert = 1; e.lastX = f.x + Math.sin(G.clock * 0.3) * 60; e.lastY = f.y + Math.cos(G.clock * 0.3) * 60; }
   if (e.retreat) {
     const a = angTo(P.x, P.y, e.x, e.y);
-    walkTo(e, e.x + Math.cos(a) * 200, e.y + Math.sin(a) * 200, e.speed, dt);
+    walkTo(e, e.x + Math.cos(a) * 80, e.y + Math.sin(a) * 80, e.speed, dt);
     e.a = e.face;
-    if (dist(e.x, e.y, P.x, P.y) > 950) { e.alive = false; ents = ents.filter(o => o !== e); G.heat = 20; G.lisleCD = 150; say('He\'s gone. For now.', 3); }
+    if (dist(e.x, e.y, P.x, P.y) > 480) { e.alive = false; ents = ents.filter(o => o !== e); G.heat = 20; G.lisleCD = 150; say('He\'s gone. For now.', 3); }
     return;
   }
   if (!e.alert) {
-    if (!e.wx || dist(e.x, e.y, e.wx, e.wy) < 8) { e.wx = (e.hx || e.x) + rand(-120, 120); e.wy = (e.hy || e.y) + rand(-120, 120); e.wait = rand(1, 4); }
+    if (!e.wx || dist(e.x, e.y, e.wx, e.wy) < 8) { e.wx = (e.hx || e.x) + rand(-50, 50); e.wy = (e.hy || e.y) + rand(-50, 50); e.wait = rand(1, 4); }
     if (e.wait > 0) { e.wait -= dt; e.moving = false; } else walkTo(e, e.wx, e.wy, e.speed * 0.4, dt);
     e.a = e.face != null ? e.face : e.a;
     return;
@@ -238,15 +238,16 @@ function updateEnemy(e, dt) {
     const aim = angTo(e.x, e.y, f.x, f.y);
     e.a += angDiff(e.a, aim) * Math.min(1, dt * 8);
     let gunKey = e.gun;
-    if (e.id === 'lisle') gunKey = f.d < 260 ? 'lisleRev' : 'lisleRifle';
-    const pref = e.id === 'lisle' ? (gunKey === 'lisleRev' ? 160 : 380) : e.pref;
+    if (e.id === 'lisle') gunKey = f.d < 110 ? 'lisleRev' : 'lisleRifle';
+    e.gunNow = gunKey;
+    const pref = e.id === 'lisle' ? (gunKey === 'lisleRev' ? 60 : 180) : e.pref;
     let mx = 0, my = 0;
-    if (f.d > pref + 60) { mx = Math.cos(aim); my = Math.sin(aim); }
-    else if (f.d < pref - 90 && e.id !== 'lisle') { mx = -Math.cos(aim); my = -Math.sin(aim); }
+    if (f.d > pref + 25) { mx = Math.cos(aim); my = Math.sin(aim); }
+    else if (f.d < pref - 40 && e.id !== 'lisle') { mx = -Math.cos(aim); my = -Math.sin(aim); }
     if (e.id !== 'lisle') { mx += Math.cos(aim + Math.PI / 2) * e.strafe * 0.7; my += Math.sin(aim + Math.PI / 2) * e.strafe * 0.7; }
     if (Math.random() < dt * 0.4) e.strafe *= -1;
     const l = Math.hypot(mx, my);
-    if (l > 0.1) { const ox = e.x, oy = e.y; moveBody(e, mx / l * e.speed * dt, my / l * e.speed * dt); e.moving = dist(ox, oy, e.x, e.y) > 0.2; if (e.moving) e.walk += dt * e.speed * 0.12; else e.strafe *= -1; } else e.moving = false;
+    if (l > 0.1) { const ox = e.x, oy = e.y; moveBody(e, mx / l * e.speed * dt, my / l * e.speed * dt); e.moving = dist(ox, oy, e.x, e.y) > 0.2; if (e.moving) e.walk += dt * e.speed * 0.42; else e.strafe *= -1; } else e.moving = false;
     // Lisle telegraphs the rifle with a glint
     if (gunKey === 'lisleRifle') {
       if (e.cool <= 0 && !e.glint) { e.glint = 0.75; }
@@ -265,37 +266,37 @@ function updateEnemy(e, dt) {
 function updateAlly(e, dt) {
   e.cool -= dt;
   const f = nearestFoe(e);
-  if (f && f.d < 800 && los(e.x, e.y, f.x, f.y)) {
+  if (f && f.d < 420 && los(e.x, e.y, f.x, f.y)) {
     const aim = angTo(e.x, e.y, f.x, f.y);
     e.a += angDiff(e.a, aim) * Math.min(1, dt * 6);
     if (e.cool <= 0 && Math.abs(angDiff(e.a, aim)) < 0.15) { fire(e, e.a, e.gun, 'ally'); e.cool = GUNS[e.gun].rate * rand(0.9, 1.6); }
     e.moving = false;
   } else {
-    if (dist(e.x, e.y, P.x, P.y) > 120 && !P.inTruck) { walkTo(e, P.x, P.y, e.speed, dt); e.a = e.face; } else e.moving = false;
+    if (dist(e.x, e.y, P.x, P.y) > 30 && !P.inTruck) { walkTo(e, P.x, P.y, e.speed, dt); e.a = e.face; } else e.moving = false;
   }
 }
 function updateNPC(e, dt) {
   if (e.follow && !e.hidden) {
-    if (P.inTruck) { if (dist(e.x, e.y, TRUCK.x, TRUCK.y) < 160) { e.inTruck = true; e.hidden = true; } else walkTo(e, TRUCK.x, TRUCK.y, 150, dt); }
-    else if (dist(e.x, e.y, P.x, P.y) > 60) { walkTo(e, P.x, P.y, dist(e.x, e.y, P.x, P.y) > 200 ? 175 : 120, dt); e.a = e.face; }
+    if (P.inTruck) { if (dist(e.x, e.y, TRUCK.x, TRUCK.y) < 50) { e.inTruck = true; e.hidden = true; } else walkTo(e, TRUCK.x, TRUCK.y, 36, dt); }
+    else if (dist(e.x, e.y, P.x, P.y) > 14) { walkTo(e, P.x, P.y, dist(e.x, e.y, P.x, P.y) > 60 ? 40 : 26, dt); e.a = e.face; }
     else { e.moving = false; e.a = angTo(e.x, e.y, P.x, P.y); }
     return;
   }
   if (e.hidden) return;
-  if (e.goto) { if (walkTo(e, e.goto.x, e.goto.y, e.goto.s || 90, dt)) { const cb = e.goto.cb; e.goto = null; cb && cb(e); } e.a = e.face; return; }
+  if (e.goto) { if (walkTo(e, e.goto.x, e.goto.y, e.goto.s || 24, dt)) { const cb = e.goto.cb; e.goto = null; cb && cb(e); } e.a = e.face; return; }
   if (e.kind === 'civ' || e.kind === 'animal') {
     if (e.scared > 0) {
       e.scared -= dt;
       const a = angTo(e.fromX, e.fromY, e.x, e.y);
-      walkTo(e, e.x + Math.cos(a) * 100, e.y + Math.sin(a) * 100, e.kind === 'animal' ? 260 : 170, dt); e.a = e.face; return;
+      walkTo(e, e.x + Math.cos(a) * 40, e.y + Math.sin(a) * 40, e.kind === 'animal' ? 60 : 36, dt); e.a = e.face; return;
     }
-    if (e.kind === 'animal' && dist(e.x, e.y, P.x, P.y) < 120) { e.scared = 2; e.fromX = P.x; e.fromY = P.y; return; }
-    if (!e.wx || dist(e.x, e.y, e.wx, e.wy) < 8) { e.wx = e.hx + rand(-180, 180); e.wy = e.hy + rand(-60, 60); e.wait = rand(2, 7); }
-    if (e.wait > 0) { e.wait -= dt; e.moving = false; } else { walkTo(e, e.wx, e.wy, e.kind === 'animal' ? 50 : 45, dt); e.a = e.face; }
+    if (e.kind === 'animal' && dist(e.x, e.y, P.x, P.y) < 50) { e.scared = 2; e.fromX = P.x; e.fromY = P.y; return; }
+    if (!e.wx || dist(e.x, e.y, e.wx, e.wy) < 8) { e.wx = e.hx + rand(-90, 90); e.wy = e.hy + rand(-30, 30); e.wait = rand(2, 7); }
+    if (e.wait > 0) { e.wait -= dt; e.moving = false; } else { walkTo(e, e.wx, e.wy, e.kind === 'animal' ? 14 : 9, dt); e.a = e.face; }
     return;
   }
   e.moving = false;
-  if (dist(e.x, e.y, P.x, P.y) < 120 && !P.inTruck) e.a += angDiff(e.a, angTo(e.x, e.y, P.x, P.y)) * Math.min(1, dt * 4);
+  if (dist(e.x, e.y, P.x, P.y) < 30 && !P.inTruck) e.a += angDiff(e.a, angTo(e.x, e.y, P.x, P.y)) * Math.min(1, dt * 4);
 }
 function updateEnts(dt) {
   for (const e of ents) {
@@ -306,9 +307,9 @@ function updateEnts(dt) {
     else if (e.kind === 'ally') updateAlly(e, dt);
     else updateNPC(e, dt);
     // truck strikes
-    if (Math.abs(TRUCK.v) > 130 && P.inTruck && !e.hidden && dist(e.x, e.y, TRUCK.x, TRUCK.y) < 26 + e.r) {
-      if (!e.invuln) { damage(e, Math.abs(TRUCK.v) * 0.35, P, TRUCK.a); TRUCK.v *= 0.7; Sfx.thud(); }
-      const a = angTo(TRUCK.x, TRUCK.y, e.x, e.y); moveBody(e, Math.cos(a) * 20, Math.sin(a) * 20);
+    if (Math.abs(TRUCK.v) > 50 && P.inTruck && !e.hidden && dist(e.x, e.y, TRUCK.x, TRUCK.y) < 11 + e.r) {
+      if (!e.invuln) { damage(e, Math.abs(TRUCK.v) * 0.9, P, TRUCK.a); TRUCK.v *= 0.7; Sfx.thud(); }
+      const a = angTo(TRUCK.x, TRUCK.y, e.x, e.y); moveBody(e, Math.cos(a) * 8, Math.sin(a) * 8);
     }
   }
   if (ents.length > 120) ents = ents.filter(e => !e.dead || e.deadT < 300);
@@ -323,12 +324,11 @@ function updatePlayer(dt) {
   let mx = (Input.down('d') ? 1 : 0) - (Input.down('a') ? 1 : 0), my = (Input.down('s') ? 1 : 0) - (Input.down('w') ? 1 : 0);
   const l = Math.hypot(mx, my), moving = l > 0;
   const run = Input.down('shift') && P.stamina > 5 && moving && P.bandT <= 0;
-  let sp = run ? 195 : 118; if (P.bandT > 0) sp *= 0.35; if (P.reloadT > 0) sp *= 0.8;
-  if (moving) { moveBody(P, mx / l * sp * dt, my / l * sp * dt); P.walk += dt * sp * 0.11; }
+  let sp = run ? 44 : 25; if (P.bandT > 0) sp *= 0.35; if (P.reloadT > 0) sp *= 0.8;
+  if (moving) { const yw = R3.CAM.yaw, fx = Math.cos(yw), fy = Math.sin(yw), wx = fx * -my - fy * mx, wy = fy * -my + fx * mx, wl = Math.hypot(wx, wy) || 1; moveBody(P, wx / wl * sp * dt, wy / wl * sp * dt); P.walk += dt * sp * 0.42; }
   P.moving = moving;
   P.stamina = clamp(P.stamina + (run ? -28 : 16) * dt, 0, 100);
-  const m = screenToWorld(Input.mouse.x, Input.mouse.y);
-  P.a = angTo(P.x, P.y, m.x, m.y);
+  P.a = playerAim();
   // reload
   const gun = GUNS[P.weapon];
   if (P.reloadT > 0) {
@@ -356,22 +356,22 @@ function updateTruck(dt) {
     const thr = (Input.down('w') ? 1 : 0) - (Input.down('s') ? 1 : 0);
     const st = (Input.down('d') ? 1 : 0) - (Input.down('a') ? 1 : 0);
     const onRoad = !!roadAt(T.x, T.y);
-    const max = onRoad ? 400 : 270;
+    const max = onRoad ? 165 : 105;
     if (T.fuel <= 0) { if (thr && !G.fuelWarned) { say('Engine coughs and dies. Out of gas.', 3); G.fuelWarned = true; } }
-    else if (thr > 0) T.v += (T.v < 0 ? 700 : 300) * dt;
-    else if (thr < 0) T.v -= (T.v > 0 ? 650 : 220) * dt;
-    T.v = clamp(T.v, -130, max + 20);
-    if (T.v > max) T.v -= 300 * dt;
+    else if (thr > 0) T.v += (T.v < 0 ? 260 : 70) * dt;
+    else if (thr < 0) T.v -= (T.v > 0 ? 240 : 60) * dt;
+    T.v = clamp(T.v, -50, max + 10);
+    if (T.v > max) T.v -= 120 * dt;
     T.v *= 1 - (onRoad ? 0.35 : 0.9) * dt * (thr ? 0.4 : 1);
     if (Math.abs(T.v) < 3 && !thr) T.v = 0;
     T.steer = lerp(T.steer, st, Math.min(1, dt * 8));
-    T.a += T.steer * dt * 2.3 * clamp(T.v / 140, -1, 1);
-    T.fuel = Math.max(0, T.fuel - Math.abs(T.v) * dt * 0.0016 - (thr ? 0.004 * dt : 0));
-    if (!onRoad && Math.abs(T.v) > 60 && Math.random() < 0.7) {
-      const bx = T.x - Math.cos(T.a) * 28, by = T.y - Math.sin(T.a) * 28;
-      parts.push({ x: bx + rand(-8, 8), y: by + rand(-8, 8), vx: rand(-20, 20), vy: rand(-20, 20), t: 1.3, max: 1.3, c: '190,160,120', s: rand(6, 12), dust: true });
+    T.a += T.steer * dt * 1.9 * clamp(T.v / 45, -1, 1);
+    T.fuel = Math.max(0, T.fuel - Math.abs(T.v) * dt * 0.0019 - (thr ? 0.004 * dt : 0));
+    if (!onRoad && Math.abs(T.v) > 25 && Math.random() < 0.8) {
+      const bx = T.x - Math.cos(T.a) * 12, by = T.y - Math.sin(T.a) * 12;
+      parts.push({ x: bx + rand(-4, 4), y: by + rand(-4, 4), vx: rand(-8, 8), vy: rand(-8, 8), t: 1.6, max: 1.6, c: '190,160,120', s: rand(6, 12), dust: true, z: 2 });
     }
-    if (Input.hit('e') && Math.abs(T.v) < 60) exitTruck();
+    if (Input.hit('e') && Math.abs(T.v) < 22) exitTruck();
   } else {
     T.v *= 1 - 3 * dt; if (Math.abs(T.v) < 2) T.v = 0;
   }
@@ -380,32 +380,33 @@ function updateTruck(dt) {
     const ox = T.x, oy = T.y;
     T.x += dx; T.y += dy;
     let blocked = false;
-    for (const k of [-17, 0, 17]) {
+    for (const k of [-8, 0, 8]) {
       const px = T.x + Math.cos(T.a) * k, py = T.y + Math.sin(T.a) * k;
-      const p = resolve(px, py, 14, { noProps: false });
-      if (p.hit || inWater(px, py, 14)) { blocked = true; break; }
+      const p = resolve(px, py, 5.5, { noProps: false });
+      if (p.hit || inWater(px, py, 5.5)) { blocked = true; break; }
     }
     if (blocked) {
       T.x = ox; T.y = oy;
-      if (Math.abs(T.v) > 120) { Sfx.thud(); G.shake = Math.max(G.shake, 8); if (P.inTruck) damage(P, Math.abs(T.v) * 0.02, null, 0); }
+      if (Math.abs(T.v) > 45) { Sfx.thud(); G.shake = Math.max(G.shake, 8); if (P.inTruck) damage(P, Math.abs(T.v) * 0.06, null, 0); }
       T.v *= -0.25;
     }
     T.x = clamp(T.x, 30, WORLD.W - 30); T.y = clamp(T.y, 30, WORLD.H - 30);
   }
 }
 function enterTruck() {
+  Input.pressed.e = false;
   P.inTruck = true; P.flashlight = false;
-  for (const e of ents) if (e.follow && dist(e.x, e.y, TRUCK.x, TRUCK.y) < 220) { e.inTruck = true; e.hidden = true; }
+  for (const e of ents) if (e.follow && dist(e.x, e.y, TRUCK.x, TRUCK.y) < 70) { e.inTruck = true; e.hidden = true; }
   Sfx.tone(120, 0.15, 0.2, 'sawtooth');
 }
 function exitTruck() {
   const T = TRUCK;
   for (const s of [1, -1]) {
-    const x = T.x + Math.cos(T.a + s * Math.PI / 2) * 30, y = T.y + Math.sin(T.a + s * Math.PI / 2) * 30;
-    const p = resolve(x, y, 10);
-    if (!p.hit && !inWater(x, y, 10)) {
-      P.x = x; P.y = y; P.inTruck = false;
-      for (const e of ents) if (e.inTruck) { e.inTruck = false; e.hidden = false; e.x = T.x + Math.cos(T.a - s * Math.PI / 2) * 30; e.y = T.y + Math.sin(T.a - s * Math.PI / 2) * 30; const q = resolve(e.x, e.y, 10); e.x = q.x; e.y = q.y; }
+    const x = T.x + Math.cos(T.a + s * Math.PI / 2) * 10, y = T.y + Math.sin(T.a + s * Math.PI / 2) * 10;
+    const p = resolve(x, y, 3.4);
+    if (!p.hit && !inWater(x, y, 3.4)) {
+      P.x = x; P.y = y; P.inTruck = false; Input.pressed.e = false;
+      for (const e of ents) if (e.inTruck) { e.inTruck = false; e.hidden = false; e.x = T.x + Math.cos(T.a - s * Math.PI / 2) * 10; e.y = T.y + Math.sin(T.a - s * Math.PI / 2) * 10; const q = resolve(e.x, e.y, 3.4); e.x = q.x; e.y = q.y; }
       return;
     }
   }
@@ -425,55 +426,3 @@ function updateFx(dt) {
   if (parts.length > 900) parts.splice(0, parts.length - 900);
 }
 
-// ---------- drawing ----------
-function drawPerson(c, e) {
-  if (e.hidden) return;
-  c.save(); c.translate(e.x, e.y);
-  if (e.dead) {
-    c.rotate(e.a);
-    c.fillStyle = e.body; c.beginPath(); c.ellipse(4, 0, 15, 7, 0, 0, TAU); c.fill();
-    c.fillStyle = e.pants || '#333'; c.fillRect(-16, -5, 10, 4); c.fillRect(-16, 1, 10, 4);
-    c.fillStyle = e.skin; c.beginPath(); c.arc(17, 0, 5, 0, TAU); c.fill();
-    if (e.hat) { c.fillStyle = e.hat; c.beginPath(); c.ellipse(28, 6, 9, 7, 0.5, 0, TAU); c.fill(); }
-    c.restore(); return;
-  }
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(4, 5, 12, 9, 0, 0, TAU); c.fill();
-  if (e.glint > 0) { c.fillStyle = `rgba(255,255,230,${0.5 + 0.5 * Math.sin(G.clock * 40)})`; c.beginPath(); c.arc(Math.cos(e.a) * 22, Math.sin(e.a) * 22, 4, 0, TAU); c.fill(); }
-  c.rotate(e.a);
-  const sw = e.moving ? Math.sin(e.walk) * 5 : 0;
-  c.fillStyle = e.pants || '#333';
-  if (e.surrendered) { c.fillRect(-10, -6, 8, 5); c.fillRect(-10, 2, 8, 5); }
-  else { c.fillRect(-3 + sw, -6, 8, 4); c.fillRect(-3 - sw, 2, 8, 4); }
-  c.fillStyle = e.hurtT > 0 ? '#c84a3a' : e.body; c.beginPath(); c.ellipse(0, 0, 7, 11, 0, 0, TAU); c.fill();
-  if (e.armed || e === P) {
-    const gk = e === P ? P.weapon : e.gun;
-    const long = gk === 'sg' || gk === 'rifle' || gk === 'allyRifle' || (e.id === 'lisle');
-    c.fillStyle = '#1a1a1a'; c.fillRect(6, 2, long ? 22 : 13, 3);
-    c.fillStyle = e.skin; c.beginPath(); c.arc(8, 3.5, 3, 0, TAU); c.fill();
-    if (long) { c.beginPath(); c.arc(14, -1, 2.6, 0, TAU); c.fill(); }
-  } else if (e.surrendered) {
-    c.fillStyle = e.skin; c.beginPath(); c.arc(0, -10, 3, 0, TAU); c.arc(0, 10, 3, 0, TAU); c.fill();
-  }
-  c.fillStyle = e.skin; c.beginPath(); c.arc(0, 0, 5.5, 0, TAU); c.fill();
-  if (e.hat) {
-    c.fillStyle = e.hat; c.beginPath(); c.ellipse(0, 0, 10.5, 9.5, 0, 0, TAU); c.fill();
-    c.fillStyle = shade(e.hat, 0.78); c.beginPath(); c.ellipse(0.5, 0, 5.5, 4.5, 0, 0, TAU); c.fill();
-  } else if (e.hair) { c.fillStyle = e.hair; c.beginPath(); c.arc(-1, 0, 5.6, Math.PI * 0.5, Math.PI * 1.5); c.fill(); }
-  c.restore();
-}
-function drawTruck(c, T) {
-  c.save(); c.translate(T.x, T.y); c.rotate(T.a);
-  c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.roundRect ? c.roundRect(-26, -11, 60, 30, 6) : c.rect(-26, -11, 60, 30); c.fill();
-  c.fillStyle = '#1a1a1a'; [[-21, -15], [-21, 12], [14, -15], [14, 12]].forEach(([x, y]) => c.fillRect(x, y, 11, 4));
-  c.fillStyle = '#3d5a78'; c.beginPath(); c.roundRect ? c.roundRect(-30, -13, 60, 26, 4) : c.rect(-30, -13, 60, 26); c.fill();
-  c.fillStyle = '#2e465e'; c.fillRect(-29, -11, 26, 22);
-  c.fillStyle = '#263a4e'; c.fillRect(-26, -8, 20, 16);
-  c.fillStyle = '#5a7a9a'; c.fillRect(-2, -11, 15, 22);
-  c.fillStyle = '#9ab0c0'; c.fillRect(12, -10, 5, 20);
-  c.fillStyle = '#34506c'; c.fillRect(17, -12, 12, 24);
-  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(18, 0); c.lineTo(29, 0); c.stroke();
-  c.fillStyle = '#c8c0a0'; c.fillRect(28, -11, 3, 5); c.fillRect(28, 6, 3, 5);
-  c.fillStyle = '#7a2a20'; c.fillRect(-31, -11, 2, 4); c.fillRect(-31, 7, 2, 4);
-  c.fillStyle = 'rgba(160,120,80,.25)'; c.fillRect(-30, -13, 60, 26);
-  c.restore();
-}
