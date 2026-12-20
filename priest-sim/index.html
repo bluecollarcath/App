@@ -23,6 +23,8 @@ body.playing .play{display:block}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff3c4);transition:width .4s}
 #hud small{display:block;font-size:13px;opacity:.85}
+.qbtn{margin-top:8px;background:rgba(255,255,255,.08);border:1px solid rgba(242,193,78,.6);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px;min-height:32px}
+.qbtn:hover{background:rgba(242,193,78,.2)}
 #quests{position:fixed;right:12px;top:12px;width:min(310px,50vw);font-size:14px;max-height:60vh;overflow:auto}
 #quests h3{margin:0 0 4px;font:600 22px 'Grenze Gotisch',serif;color:var(--gold)}
 #quests ul{margin:0;padding:0}
@@ -100,6 +102,7 @@ body.touch #cross{display:none}
   <div class="bar"><i id="holybar"></i></div>
   <small id="holytxt">Holiness 0</small>
   <small id="clock">Sunday, 07:40</small>
+  <button id="qbtn" class="qbtn">Graphics: High · Q</button>
 </div>
 <div id="quests" class="panel play"></div>
 <div id="cross" class="play"></div>
@@ -125,6 +128,7 @@ body.touch #cross{display:none}
       <li><kbd>E</kbd> talk &amp; use</li>
       <li><kbd>Space</kbd> jump (dignity optional)</li>
       <li><kbd>1</kbd>–<kbd>3</kbd> pick answers</li>
+      <li><kbd>Q</kbd> graphics quality</li>
     </ul>
     <button class="big" id="go">Begin your ministry</button>
     <div id="startmsg">Loading the village…</div>
@@ -165,6 +169,8 @@ body.touch #cross{display:none}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -210,13 +216,24 @@ function ac() {
   if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
   return AC;
 }
+let BUS = null;
+function bus() {
+  const a = ac(); if (!a) return null;
+  if (!BUS) {
+    const inp = a.createGain(), wet = a.createGain(), cv = a.createConvolver(), len = Math.floor(a.sampleRate * 3.4), ir = a.createBuffer(2, len, a.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    cv.buffer = ir; wet.gain.value = 0.12; inp.connect(a.destination); inp.connect(cv); cv.connect(wet); wet.connect(a.destination);
+    BUS = { inp, wet };
+  }
+  return BUS.inp;
+}
 function tone(f, dur, type = 'sine', vol = 0.2, to = null, delay = 0) {
   const a = ac(); if (!a) return;
   const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  o.connect(g); g.connect(bus()); o.start(t); o.stop(t + dur + 0.05);
 }
 function noise(dur, vol = 0.2, freq = 1500) {
   const a = ac(); if (!a) return;
@@ -224,10 +241,16 @@ function noise(dur, vol = 0.2, freq = 1500) {
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
-  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  s.connect(f); f.connect(g); g.connect(bus()); s.start();
+}
+function chant() {
+  // a short Kyrie-like phrase in the Dorian mode, sung by an invisible schola
+  const D = 146.83, steps = [0, 3, 5, 7, 7, 5, 3, 5, 2, 0], durs = [0.6, 0.5, 0.5, 0.9, 0.5, 0.5, 0.5, 0.7, 0.6, 1.6], ratio = s => Math.pow(2, s / 12);
+  let t = 0;
+  steps.forEach((s, i) => { const f = D * ratio(s); tone(f, durs[i] + 0.25, 'triangle', 0.035, null, t); tone(f * 2, durs[i] + 0.2, 'sine', 0.012, null, t); tone(f / 2, durs[i] + 0.3, 'sine', 0.02, null, t); t += durs[i]; });
 }
 const sfx = {
-  bell() { [[415, 0], [330, 1.1]].forEach(([f, d]) => { tone(f, 3, 'sine', 0.25, null, d); tone(f * 2.76, 1.6, 'sine', 0.07, null, d); tone(f * 5.4, 0.7, 'sine', 0.03, null, d); }); },
+  bell() { [[196, 0], [147, 1.6], [196, 3.2]].forEach(([f, d]) => { tone(f, 5, 'sine', 0.28, null, d); tone(f * 0.5, 5.5, 'sine', 0.14, null, d); tone(f * 2.4, 2.6, 'sine', 0.08, null, d); tone(f * 3.01, 1.8, 'sine', 0.05, null, d); tone(f * 5.4, 0.9, 'sine', 0.025, null, d); }); },
   splash() { noise(0.35, 0.3, 2600); },
   honk() { tone(390, 0.22, 'sawtooth', 0.12, 260); tone(370, 0.28, 'square', 0.05, 240, 0.04); },
   meow() { tone(720, 0.5, 'triangle', 0.1, 430); },
@@ -242,7 +265,10 @@ const sfx = {
 
 /* ---------------- renderer & scene ---------------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const PR = Math.min(devicePixelRatio, touch ? 1.25 : 1.5);
+const QUAL = [{ n: 'Low', pr: 1, sh: 1024, bloom: false, grass: 0.35, water: false }, { n: 'High', pr: Math.min(devicePixelRatio, 1.5), sh: 2048, bloom: true, grass: 0.7, water: true }, { n: 'Ultra', pr: Math.min(devicePixelRatio, 2), sh: 4096, bloom: true, grass: 1, water: true }];
+let qi = touch ? 0 : 2;
+try { const v = localStorage.getItem('holymoly.q'); if (v !== null && QUAL[+v]) qi = +v; } catch (e) {}
+const PR = QUAL[qi].pr;
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -287,7 +313,7 @@ scene.add(moonBall);
 
 const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x5d7a3a, 0.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d6, 2.4);
-sun.castShadow = true; sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(QUAL[qi].sh, QUAL[qi].sh);
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 300 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun); scene.add(sun.target);
@@ -305,21 +331,33 @@ if (THREE.EffectComposer && THREE.UnrealBloomPass && THREE.RenderPass && THREE.S
     bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.42, 0.55, 0.86);
     composer.addPass(bloom);
     composer.addPass(fpass = new THREE.ShaderPass({
-      uniforms: { tDiffuse: { value: null }, vig: { value: 0.95 }, warm: { value: 0 } },
+      uniforms: { tDiffuse: { value: null }, vig: { value: 0.95 }, warm: { value: 0 }, time: { value: 0 }, flare: { value: 0 }, aspect: { value: 1 }, sunUV: { value: new THREE.Vector2(0.5, 0.5) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, warm; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, warm, time, flare, aspect; uniform vec2 sunUV; varying vec2 vUv;
         vec3 toS(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
-        void main(){ vec3 c = toS(clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0));
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        void main(){
+          vec2 dc = vUv - 0.5; float ca = dot(dc, dc) * 0.014;
+          vec3 l3 = vec3(texture2D(tDiffuse, vUv + dc * ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - dc * ca).b);
+          vec3 c = toS(clamp(l3, 0.0, 1.0));
           float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.14);
           c = mix(c, c * vec3(1.06, 1.0, 0.9), warm);
-          vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * vig;
+          c = c * c * (3.0 - 2.0 * c) * 0.3 + c * 0.7;
+          if (flare > 0.001) {
+            vec2 d = vUv - sunUV; d.x *= aspect; float r = length(d);
+            c += vec3(1.0, 0.86, 0.62) * (exp(-r * 7.0) * 0.32 + exp(-abs(d.y) * 140.0) * exp(-abs(d.x) * 2.2) * 0.16) * flare;
+            vec2 ax = vec2(0.5) - sunUV;
+            for (int i = 0; i < 5; i++) { float fi = float(i); vec2 gp = sunUV + ax * (0.35 + fi * 0.42) * 2.0; vec2 dd = vUv - gp; dd.x *= aspect; float rr = 0.022 + 0.018 * fi; c += vec3(0.45 + 0.1 * fi, 0.6, 0.9 - 0.12 * fi) * smoothstep(rr, rr * 0.5, length(dd)) * 0.05 * flare; }
+          }
+          c *= 1.0 - dot(dc, dc) * vig;
+          c += (hash(vUv * 977.0 + fract(time)) - 0.5) * 0.028;
           gl_FragColor = vec4(c, 1.0); }`
     }));
   } catch (e) { composer = null; }
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  if (composer) { composer.setSize(innerWidth, innerHeight); if (composer.setPixelRatio) composer.setPixelRatio(PR); }
+  if (composer) { if (composer.setPixelRatio) composer.setPixelRatio(QUAL[qi].pr); composer.setSize(innerWidth, innerHeight); }
 }
 addEventListener('resize', resize); resize();
 
@@ -350,11 +388,12 @@ const TEX = {
   plaster: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, W, H); speck(g, W, H, 2500, 222, 255); g.fillStyle = 'rgba(0,0,0,.04)'; for (let i = 0; i < 14; i++) g.fillRect(Math.random() * W, Math.random() * H, 20 + Math.random() * 40, 10 + Math.random() * 20); }),
   dirt: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#e0d8c8'; g.fillRect(0, 0, W, H); speck(g, W, H, 6000, 150, 255); for (let i = 0; i < 90; i++) { const v = 150 + Math.random() * 90 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(Math.random() * W, Math.random() * H, 2 + Math.random() * 4, 2 + Math.random() * 3, Math.random() * 3, 0, 7); g.fill(); } }),
   grass: canvasTexRaw(256, 256, (g, W, H) => { g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const v = 150 + Math.random() * 105 | 0; g.fillStyle = `rgb(${v},${v},${v - 20})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 2 + Math.random() * 4); } }),
+  checker: canvasTexRaw(256, 256, (g, W) => { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, W, W); g.fillStyle = '#3a3530'; for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) if ((x + y) % 2) g.fillRect(x * W / 2, y * W / 2, W / 2, W / 2); g.strokeStyle = 'rgba(120,110,100,.35)'; g.lineWidth = 2; for (let i = 0; i < 14; i++) { g.beginPath(); let x = Math.random() * W, y = Math.random() * W; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (Math.random() - 0.5) * 50; y += (Math.random() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); } }),
   glow: canvasTexRaw(64, 64, (g, W) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); }),
   puff: canvasTexRaw(64, 64, (g, W) => { for (let i = 0; i < 6; i++) { const x = 20 + Math.random() * 24, y = 20 + Math.random() * 24, r = g.createRadialGradient(x, y, 0, x, y, 18); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); } })
 };
 Object.values(TEX).forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
-const TILE = { stone: 2.2, tile: 1.6, wood: 1.2, plaster: 3, dirt: 3 };
+const TILE = { stone: 2.2, tile: 1.6, wood: 1.2, plaster: 3, dirt: 3, checker: 2.4 };
 const KIND = { 0xbdb5a6: 'stone', 0x8d8f96: 'stone', 0x7a4a26: 'wood', 0x4a2c16: 'wood', 0x6b4423: 'wood', 0x5a3418: 'wood', 0x8a6a44: 'wood', 0x4a2a14: 'wood', 0x7a5a3a: 'wood', 0x5a3a1e: 'wood', 0x6b4a2b: 'wood', 0xc2a878: 'dirt' };
 const METAL = { 0xe0b13c: [0.85, 0.3], 0xc9ced6: [0.9, 0.25], 0xb8bec8: [0.9, 0.3], 0xd8dde5: [0.9, 0.2] };
 const mats = {}, allStd = [];
@@ -363,13 +402,26 @@ function M(c, kind) {
   const k = c + kind;
   if (!mats[k]) {
     const mt = METAL[c];
-    const m = new THREE.MeshStandardMaterial({ color: lin(c), roughness: mt ? mt[1] : kind === 'tile' ? 0.7 : kind === 'plaster' ? 0.97 : 0.88, metalness: mt ? mt[0] : 0, map: TEX[kind] || null });
+    const m = new THREE.MeshStandardMaterial({ color: lin(c), roughness: mt ? mt[1] : kind === 'tile' ? 0.7 : kind === 'plaster' ? 0.97 : kind === 'leaf' ? 0.75 : 0.88, metalness: mt ? mt[0] : 0, map: TEX[kind] || null });
     if (c === 0xf7f7f2 || c === 0xf4f1ea || c === 0xfbfaf5) m.roughness = 1;
+    if (kind === 'checker') { m.roughness = 0.38; m.metalness = 0.0; }
+    if (c === 0xf1ede4) { m.roughness = 0.45; m.color.copy(lin(0xc4bba9)); }
+    patchMat(m, kind === 'leaf');
     mats[k] = m; allStd.push(m);
   }
   return mats[k];
 }
 function std(o) { const m = new THREE.MeshStandardMaterial(o); allStd.push(m); return m; }
+function patchMat(m, sway) {
+  m.customProgramCacheKey = () => sway ? 'pp-sway' : 'pp-ao';
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uT = windU;
+    sh.vertexShader = 'uniform float uT;\nvarying float vWY;\nvarying vec3 vWN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      (sway ? 'vec4 swp = modelMatrix * vec4(transformed, 1.0); float sph = swp.x * 0.21 + swp.z * 0.17; transformed += vec3(sin(uT * 1.3 + sph), sin(uT * 2.1 + sph) * 0.3, cos(uT * 1.1 + sph)) * 0.012 * max(swp.y - 2.0, 0.0);\n' : '') +
+      'vWY = (modelMatrix * vec4(transformed, 1.0)).y; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'varying float vWY;\nvarying vec3 vWN;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, mix(0.5, 1.0, smoothstep(0.0, 1.5, vWY)), 1.0 - abs(vWN.y));');
+  };
+}
 const flat = g => { const n = g.toNonIndexed(); n.computeVertexNormals(); return n; };
 const winMat = std({ color: lin(0x22304a), emissive: lin(0xffb84a), emissiveIntensity: 0, roughness: 0.15, metalness: 0.2 });
 const lampMat = std({ color: lin(0x666666), emissive: lin(0xffd27a), emissiveIntensity: 0, roughness: 0.5 });
@@ -472,51 +524,307 @@ const groundH = (x, z) => { const r = Math.hypot(x, z); return smooth(96, 190, r
 }
 const DIRT = 0xc2a878;
 box(172, 0.04, 4, DIRT, 0, 0, 0, { noShadow: true });
-box(3, 0.04, 8, DIRT, 0, 0, -6, { noShadow: true });
-box(2, 0.04, 20, DIRT, 25, 0, -12, { noShadow: true });
+box(6, 0.04, 8, DIRT, 0, 0, -6, { noShadow: true });
+box(2, 0.04, 20, DIRT, 29, 0, -12, { noShadow: true });
 box(2, 0.04, 26, DIRT, -20, 0, 15, { noShadow: true });
 
-// ---- church: St. Gerald of the Mild Inconvenience
-const STONE = 0xbdb5a6, WOOD = 0x7a4a26, GOLD = 0xe0b13c;
-box(12.6, 7, 0.6, STONE, 0, 0, -30, { col: true });
-box(0.6, 7, 20, STONE, -6, 0, -20, { col: true });
-box(0.6, 7, 20, STONE, 6, 0, -20, { col: true });
-box(4.8, 7, 0.6, STONE, -3.9, 0, -10, { col: true });
-box(4.8, 7, 0.6, STONE, 3.9, 0, -10, { col: true });
-box(3, 3.5, 0.6, STONE, 0, 3.5, -10, { col: true });
-[-13, -18, -23, -28].forEach(z => { box(0.8, 4.5, 1, STONE, -6.6, 0, z, { col: true }); box(0.8, 4.5, 1, STONE, 6.6, 0, z, { col: true }); });
-prism(0, 7, -20, 13.6, 21.2, 5, 0x4a4f6a, false, 0xbdb5a6);
-box(11.4, 0.05, 19.4, 0x9a9184, 0, 0, -20, { noShadow: true });
-box(1.6, 0.07, 17, 0x8e1b26, 0, 0, -19, { noShadow: true });
-[-14, -19, -24].forEach((z, i) => { const c = [0xc8102e, 0x2f56d8, 0xf2c14e][i]; glass(-6.32, 3.2, z, Math.PI / 2, c); glass(6.32, 3.2, z, Math.PI / 2, c); glass(-5.68, 3.2, z, Math.PI / 2, c); glass(5.68, 3.2, z, Math.PI / 2, c); });
-rose(0, 5.2, -9.68, 1.3); rose(0, 5.2, -10.32, 1.3); rose(0, 5, -29.68, 1.5);
-const churchLight = new THREE.PointLight(0xffd9a0, 0.9, 28); churchLight.position.set(0, 5.5, -20); scene.add(churchLight);
-[-13, -15.5, -18, -20.5, -23].forEach(z => [-1, 1].forEach(sx => {
-  box(4.2, 0.5, 0.7, WOOD, sx * 3.3, 0, z, { col: true });
-  box(4.2, 1.1, 0.12, WOOD, sx * 3.3, 0, z + 0.4, { col: true });
+// ---- the Basilica of St. Gerald of the Mild Inconvenience: a Latin Mass megastructure
+const STONE = 0xbdb5a6, WOOD = 0x7a4a26, GOLD = 0xe0b13c, MARBLE = 0xf1ede4, DSTONE = 0xa59c8c, ROOF = 0x3c4458;
+const cathStart = scene.children.length;
+function archPts(cx, y, w, h, seg = 8) {
+  const ys = Math.max(y, y + h - 0.866 * w), pts = [[cx - w / 2, y], [cx - w / 2, ys]];
+  for (let i = 1; i <= seg; i++) { const a = Math.PI - i / seg * Math.PI / 3; pts.push([cx + w / 2 + Math.cos(a) * w, ys + Math.sin(a) * w]); }
+  for (let i = 1; i <= seg; i++) { const a = Math.PI / 3 - i / seg * Math.PI / 3; pts.push([cx - w / 2 + Math.cos(a) * w, ys + Math.sin(a) * w]); }
+  pts.push([cx + w / 2, y]);
+  return pts;
+}
+function toPath(pts, P = THREE.Path) { const p = new P(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); return p; }
+function circlePts(cx, cy, r, n = 40) { const pts = []; for (let i = 0; i < n; i++) { const a = -i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return pts; }
+// stained glass
+const glassTex = [0, 1, 2, 3].map(v => canvasTexRaw(128, 256, (g, W, H) => {
+  const pal = [['#16207a', '#c8102e', '#f2c14e', '#1f8a5b'], ['#7a1020', '#1e3fae', '#f2c14e', '#7b2fa0'], ['#0f5a4a', '#f2c14e', '#c8102e', '#2f56d8'], ['#3a167a', '#f2a03e', '#1e8ad0', '#c8102e']][v];
+  for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) { g.fillStyle = Math.random() < 0.6 ? pal[0] : pal[1 + Math.floor(Math.random() * 3)]; g.fillRect(x, y, 16, 16); }
+  g.fillStyle = pal[1]; g.beginPath(); g.ellipse(W / 2, H * 0.55, W * 0.32, H * 0.3, 0, 0, 7); g.fill();
+  g.fillStyle = pal[2]; g.beginPath(); g.arc(W / 2, H * 0.36, 16, 0, 7); g.fill();
+  g.fillStyle = '#f4d7b0'; g.beginPath(); g.arc(W / 2, H * 0.37, 9, 0, 7); g.fill();
+  g.fillStyle = pal[3]; g.beginPath(); g.moveTo(W / 2 - 22, H * 0.8); g.lineTo(W / 2 + 22, H * 0.8); g.lineTo(W / 2 + 10, H * 0.42); g.lineTo(W / 2 - 10, H * 0.42); g.fill();
+  g.strokeStyle = '#111'; g.lineWidth = 2; for (let y = 0; y <= H; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  g.lineWidth = 6; g.strokeRect(0, 0, W, H);
 }));
-[-12, -16, -20, -24, -28].forEach(z => box(11.4, 0.35, 0.35, 0x5a3a1e, 0, 6.6, z, { noShadow: true }));
-box(0.3, 0.3, 19.4, 0x5a3a1e, 0, 6.95, -20, { noShadow: true });
-box(4, 1.1, 1.2, 0xf3efe6, 0, 0, -28, { col: true });
-box(4.05, 0.3, 0.3, GOLD, 0, 0.7, -27.4, { noShadow: true });
-box(0.25, 2.2, 0.12, GOLD, 0, 2.2, -29.6); box(1.2, 0.25, 0.12, GOLD, 0, 3.6, -29.6);
-[-1.5, 1.5].forEach(x => { cyl(0.06, 0.06, 0.5, 6, 0xfaf3dd, x, 1.1, -28.2); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc040 })); fl.position.set(x, 1.68, -28.2); scene.add(fl); });
-box(1.2, 1.3, 1.2, WOOD, 3.5, 0, -26.5, { col: true });
-box(1.3, 0.1, 0.8, WOOD, 3.5, 1.35, -26.3, { rx: 0.3 });
-box(1.6, 2.6, 1.8, 0x4a2c16, -4.7, 0, -26, { col: true });
-box(0.05, 2, 1.3, 0x8e1b26, -3.88, 0.2, -26, { noShadow: true });
-box(0.6, 1, 0.4, 0x6b4423, -2.4, 0, -9.3, { col: true });
-// bell tower
-box(4, 14.5, 4, STONE, 9.5, 0, -12, { col: true });
-[[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(([a, b]) => box(0.55, 3, 0.55, STONE, 9.5 + a, 14.5, -12 + b));
-box(4.4, 0.5, 4.4, STONE, 9.5, 17.5, -12);
-cone(3.1, 7, 4, 0x4a4f6a, 9.5, 18, -12, Math.PI / 4);
-box(0.25, 1.6, 0.25, GOLD, 9.5, 25, -12); box(0.9, 0.25, 0.25, GOLD, 9.5, 25.9, -12);
-const bellPivot = new THREE.Group(); bellPivot.position.set(9.5, 17.2, -12); scene.add(bellPivot);
-cyl(0.45, 1.05, 1.3, 12, GOLD, 0, -1.6, 0, { parent: bellPivot });
-box(1.4, 2.4, 0.1, 0x4a2a14, 9.5, 0, -9.95, { noShadow: true });
-cyl(0.04, 0.04, 2.6, 5, 0xd8c79a, 10.6, 0.7, -9.75);
-sign('St. Gerald of the\nMild Inconvenience', 3.4, 1.2, 4, 1.9, -7.5, 0);
+const glassMats = glassTex.map(t => { const m = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, fog: false }); m.color.setScalar(1.5); return m; });
+const roseMat = new THREE.MeshBasicMaterial({ map: roseTex, side: THREE.DoubleSide, fog: false }); roseMat.color.setScalar(1.6);
+function glassFor(pts, x0, y0, w, h, mat) {
+  const g = new THREE.ShapeGeometry(toPath(pts, THREE.Shape));
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - x0) / w, (uv.getY(i) - y0) / h);
+  return new THREE.Mesh(g, mat);
+}
+// a wall with arched holes; holes: {u, y, w, h, glass, circle}
+function holedWall(L, H, holes, t, c) {
+  const sh = toPath([[0, 0], [L, 0], [L, H], [0, H]], THREE.Shape);
+  const glassMeshes = [];
+  holes.forEach((o, i) => {
+    const pts = o.circle ? circlePts(o.u, o.y, o.r) : archPts(o.u, o.y, o.w, o.h);
+    sh.holes.push(toPath(pts));
+    if (o.glass) { const gm = glassFor(pts, o.circle ? o.u - o.r : o.u - o.w / 2, o.circle ? o.y - o.r : o.y, o.circle ? o.r * 2 : o.w, o.circle ? o.r * 2 : o.h, o.mat || glassMats[(i + Math.round(L)) % 4]); glassMeshes.push(gm); }
+  });
+  const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 4 });
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TILE.stone, uv.getY(i) / TILE.stone);
+  g.translate(-L / 2, 0, -t / 2);
+  const grp = new THREE.Group(), m = new THREE.Mesh(g, M(c)); m.castShadow = m.receiveShadow = true; grp.add(m);
+  glassMeshes.forEach(gm => { gm.geometry.translate(-L / 2, 0, 0); grp.add(gm); });
+  scene.add(grp); return grp;
+}
+// wall running along z at x, from z0 (south) to z1 (north)
+function wallZ(x, z0, z1, H, holes, t, c = STONE, y0 = 0, col = true) {
+  const L = z0 - z1, g = holedWall(L, H, holes.map(o => Object.assign({}, o, { u: z0 - o.z })), t, c);
+  g.position.set(x, y0, (z0 + z1) / 2); g.rotation.y = Math.PI / 2;
+  if (col) addCol(x - t / 2, x + t / 2, z1, z0, y0, y0 + H);
+  return g;
+}
+// wall running along x at z, from x0 to x1
+function wallX(z, x0, x1, H, holes, t, c = STONE, y0 = 0, col = true) {
+  const L = x1 - x0, g = holedWall(L, H, holes.map(o => Object.assign({}, o, { u: o.x - x0 })), t, c);
+  g.position.set((x0 + x1) / 2, y0, z);
+  if (col) addCol(x0, x1, z - t / 2, z + t / 2, y0, y0 + H);
+  return g;
+}
+// pointed vault shell
+const starTex = canvasTexRaw(256, 256, (g, W) => {
+  g.fillStyle = '#1b2b78'; g.fillRect(0, 0, W, W);
+  for (let i = 0; i < 26; i++) { const x = Math.random() * W, y = Math.random() * W, r = 3 + Math.random() * 4; g.fillStyle = '#f2c14e'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
+});
+starTex.wrapS = starTex.wrapT = THREE.RepeatWrapping;
+const vaultMat = std({ color: 0xffffff, map: starTex, roughness: 0.75, side: THREE.DoubleSide });
+function ringShape(span, th, spring) {
+  const outer = archPts(0, spring, span + th * 2, (span + th * 2) * 0.866 + 0.01, 12), inner = archPts(0, spring, span, span * 0.866 + 0.01, 12);
+  const pts = outer.slice(1, -1).concat(inner.slice(1, -1).reverse());
+  return toPath(pts, THREE.Shape);
+}
+function vault(span, spring, len, x, z, alongX, mat = vaultMat, th = 0.6) {
+  const g = new THREE.ExtrudeGeometry(ringShape(span, th, spring), { depth: len, bevelEnabled: false, curveSegments: 4 });
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 5, uv.getY(i) / 5);
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
+  if (alongX) { m.rotation.y = Math.PI / 2; m.position.set(x, 0, z); } else m.position.set(x, 0, z);
+  scene.add(m); return m;
+}
+function statue(x, y, z, ry, robe = 0x3a5fa8, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); scene.add(g);
+  const add = (geo, c, px, py, pz) => { const m = new THREE.Mesh(geo, M(c)); m.position.set(px, py, pz); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(0.9, 0.35, 0.9), MARBLE, 0, 0.17, 0);
+  add(new THREE.CylinderGeometry(0.28, 0.48, 1.6, 10), robe, 0, 1.15, 0);
+  add(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 10), 0xf3efe6, 0, 1.6, 0.05);
+  add(new THREE.SphereGeometry(0.2, 12, 10), 0xf0d2b4, 0, 2.15, 0);
+  const halo = add(new THREE.TorusGeometry(0.26, 0.03, 6, 20), GOLD, 0, 2.25, -0.12); halo.castShadow = false;
+  [-1, 1].forEach(sx => { const a = add(new THREE.BoxGeometry(0.12, 0.5, 0.12), robe, sx * 0.2, 1.65, 0.18); a.rotation.x = -0.9; a.rotation.z = -sx * 0.4; });
+  return g;
+}
+function flame(x, y, z, s = 0.35) {
+  const f = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd27a })); f.scale.y = 1.8; f.position.set(x, y, z); scene.add(f);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffa040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }));
+  sp.position.set(x, y, z); sp.scale.setScalar(s); scene.add(sp); FLAMES.push(sp);
+}
+const FLAMES = [];
+function candle(x, y, z, h = 0.5, stick = true) {
+  if (stick) { cyl(0.05, 0.12, h * 0.9, 8, GOLD, x, y, z); }
+  cyl(0.035, 0.035, 0.35, 6, 0xfaf3dd, x, y + (stick ? h * 0.9 : 0), z, { noShadow: true });
+  flame(x, y + (stick ? h * 0.9 : 0) + 0.4, z);
+}
+
+// ----- floors
+box(27, 0.06, 40, MARBLE, 0, 0, -30, { noShadow: true, kind: 'checker' });
+box(44, 0.06, 12, MARBLE, 0, 0, -56, { noShadow: true, kind: 'checker' });
+box(2.2, 0.08, 44, 0x8e1b26, 0, 0, -35, { noShadow: true });
+// ----- facade (z = -9.5) with portal, rose window, gable, statues, archivolts
+wallX(-9.5, -10.5, 10.5, 30, [{ x: 0, y: 0, w: 5, h: 9.5 }, { x: 0, y: 19, r: 4.3, circle: true, glass: true, mat: roseMat }], 1.2, STONE, 0, false);
+addCol(-10.5, -2.5, -10.1, -8.9, 0, 30); addCol(2.5, 10.5, -10.1, -8.9, 0, 30);
+for (let k = 0; k < 3; k++) { [-1, 1].forEach(s => cyl(0.17, 0.17, 5.17, 8, DSTONE, s * (2.85 + k * 0.7), 0, -8.75 + k * 0.12)); const sh = ringShape(5 + k * 0.7, 0.32, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.3 + k * 0.25, bevelEnabled: false }); const m = new THREE.Mesh(g, M(k % 2 ? DSTONE : STONE)); m.position.set(0, 9.5 - 0.866 * 5 - k * 0.02, -8.9); m.scale.set(1, 1, 1); m.castShadow = true; scene.add(m); }
+{ const tri = toPath([[-10.5, 0], [10.5, 0], [0, 11]], THREE.Shape); tri.holes.push(toPath(circlePts(0, 4.2, 1.8, 24)));
+  const g = new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TILE.stone, uv.getY(i) / TILE.stone);
+  const m = new THREE.Mesh(g, M(STONE)); m.position.set(0, 30, -10); m.castShadow = true; scene.add(m);
+  const rg = new THREE.Mesh(new THREE.CircleGeometry(1.8, 24), roseMat); rg.position.set(0, 34.2, -9.5); scene.add(rg); }
+box(21.4, 0.6, 1.6, DSTONE, 0, 13, -9.3); box(21.4, 0.6, 1.6, DSTONE, 0, 29.6, -9.3);
+for (let i = -4; i <= 4; i++) if (i) statue(i * 2.1, 13.6, -8.8, 0, [0x3a5fa8, 0x8e1b26, 0x2f6b4a, 0x6b3a8a][(i + 4) % 4], 0.9);
+cone(0.5, 3, 8, STONE, 0, 41, -9.6); box(0.18, 1.8, 0.18, GOLD, 0, 44, -9.6); box(1, 0.18, 0.18, GOLD, 0, 45.1, -9.6);
+// open portal doors
+box(2.5, 9, 0.25, 0x4a2a14, -3.4, 0, -8.4, { ry: 0.9, noShadow: true }); box(2.5, 9, 0.25, 0x4a2a14, 3.4, 0, -8.4, { ry: -0.9, noShadow: true });
+// ----- twin towers with spires (east one holds Big Gerald)
+[-1, 1].forEach(s => {
+  const tx = s * 14;
+  box(7, 30, 8, STONE, tx, 0, -13, { col: true });
+  [[-3.6, -4.1], [3.6, -4.1], [-3.6, 4.1], [3.6, 4.1]].forEach(([a, b]) => { box(1.4, 42, 1.4, DSTONE, tx + a, 0, -13 + b, { col: b < 0 ? false : true }); cone(0.9, 4, 8, STONE, tx + a, 42, -13 + b); });
+  [10, 20].forEach(y => box(7.6, 0.5, 8.6, DSTONE, tx, y, -13));
+  [0, 1].forEach(k => { const w = holedWall(7, 9, [{ u: 1.9, y: 1.5, w: 1.6, h: 6.5 }, { u: 5.1, y: 1.5, w: 1.6, h: 6.5 }], 0.8, STONE); w.position.set(tx, 30, -13 + (k ? 3.6 : -3.6)); });
+  [0, 1].forEach(k => { const w = holedWall(8, 9, [{ u: 2.2, y: 1.5, w: 1.6, h: 6.5 }, { u: 5.8, y: 1.5, w: 1.6, h: 6.5 }], 0.8, STONE); w.position.set(tx + (k ? 3.1 : -3.1), 30, -13); w.rotation.y = Math.PI / 2; });
+  box(7.6, 0.8, 8.6, DSTONE, tx, 39, -13);
+  box(7.2, 2.2, 8.2, STONE, tx, 39.8, -13);
+  const sp = cone(4.6, 28, 8, ROOF, tx, 42, -13, Math.PI / 8); sp.material = M(ROOF, 'tile');
+  box(0.25, 2.4, 0.25, GOLD, tx, 70, -13); box(1.4, 0.25, 0.25, GOLD, tx, 71.4, -13);
+  [3.5, 8.5, 14, 19.5, 24.5].forEach(y => { const w = new THREE.Mesh(new THREE.ShapeGeometry(toPath(archPts(0, 0, 0.9, 2.4), THREE.Shape)), M(0x1a1c26)); w.position.set(tx, y, -8.94); scene.add(w); });
+});
+const bellPivot = new THREE.Group(); bellPivot.position.set(14, 38, -13); scene.add(bellPivot);
+cyl(0.9, 2, 2.4, 16, GOLD, 0, -2.6, 0, { parent: bellPivot });
+box(1.6, 2.6, 0.12, 0x4a2a14, 14, 0, -8.9, { noShadow: true });
+cyl(0.05, 0.05, 2.8, 5, 0xd8c79a, 15.3, 0.6, -8.75);
+// ----- nave arcade + clerestory (x = ±8), aisles (x = ±13.5)
+const BAYS = [-17, -22.5, -28, -33.5, -39, -44.5, -50];
+[-1, 1].forEach(s => {
+  const holes = [];
+  for (let i = 0; i < BAYS.length - 1; i++) { const zc = (BAYS[i] + BAYS[i + 1]) / 2; holes.push({ z: zc, y: 0, w: 4.4, h: 11.5 }, { z: zc, y: 15, w: 2.2, h: 8.5, glass: true }); }
+  wallZ(s * 8, -10, -50, 28, holes, 1.1, STONE, 0, false);
+  BAYS.forEach(z => {
+    if (z === -17) return;
+    cyl(0.75, 0.85, 11, 14, STONE, s * 8, 0, z); box(2, 0.7, 2, DSTONE, s * 8, 11, z);
+    addCol(s * 8 - 0.85, s * 8 + 0.85, z - 0.85, z + 0.85, 0, 11);
+    box(0.5, 17, 0.5, DSTONE, s * 7.3, 11, z, { noShadow: true });
+  });
+  addCol(s > 0 ? 7.4 : -8.6, s > 0 ? 8.6 : -7.4, -17, -10, 0, 28);
+  const aisle = [];
+  for (let i = 0; i < BAYS.length - 1; i++) aisle.push({ z: (BAYS[i] + BAYS[i + 1]) / 2, y: 3, w: 2.2, h: 7.2, glass: true });
+  wallZ(s * 13.5, -17, -50, 13, aisle, 1);
+  const r = box(6.6, 0.35, 33.2, ROOF, s * 10.8, 14.2, -33.5, { rz: s * -0.42, kind: 'tile' }); r.castShadow = true;
+  // buttress piers + flying buttresses
+  BAYS.slice(1, -1).forEach(z => {
+    box(1.6, 18, 1.8, DSTONE, s * 14.8, 0, z, { col: true });
+    cone(0.75, 4, 8, STONE, s * 14.8, 18, z);
+    const fx0 = s * 14.2, fy0 = 17, fx1 = s * 8.6, fy1 = 23.5, L = Math.hypot(fx1 - fx0, fy1 - fy0);
+    const f = box(L, 0.7, 0.9, STONE, (fx0 + fx1) / 2, (fy0 + fy1) / 2 - 0.35, z); f.rotation.z = Math.atan2(fy1 - fy0, fx1 - fx0);
+  });
+});
+prism(0, 28, -42, 17.6, 64.6, 13, ROOF, false, STONE);
+// ----- crossing, transepts, choir
+[-1, 1].forEach(s => {
+  wallZ(s * 8, -50, -74, 28, [{ z: -56, y: 0, w: 11, h: 21 }, { z: -65.5, y: 13, w: 2.4, h: 9.5, glass: true }, { z: -70.5, y: 13, w: 2.4, h: 9.5, glass: true }], 1.1, STONE, 0, false);
+  addCol(s > 0 ? 7.4 : -8.6, s > 0 ? 8.6 : -7.4, -74, -61.5, 0, 28);
+  addCol(s > 0 ? 7.4 : -8.6, s > 0 ? 8.6 : -7.4, -50.5, -49.5, 0, 28);
+  const x0 = s > 0 ? 13.5 : -22, x1 = s > 0 ? 22 : -13.5;
+  wallX(-50, x0, x1, 28, [{ x: s * 17.75, y: 9, w: 2.4, h: 11, glass: true }], 1);
+  wallX(-50, s > 0 ? 8 : -13.5, s > 0 ? 13.5 : -8, 15, [], 1, STONE, 13, false);
+  wallX(-62, s > 0 ? 8 : -22, s > 0 ? 22 : -8, 28, [{ x: s * 11.5, y: 9, w: 2.4, h: 11, glass: true }, { x: s * 17.5, y: 9, w: 2.4, h: 11, glass: true }], 1);
+  wallZ(s * 22, -50, -62, 28, [{ z: -53.6, y: 4, w: 2, h: 10, glass: true }, { z: -56, y: 4, w: 2, h: 12, glass: true }, { z: -58.4, y: 4, w: 2, h: 10, glass: true }, { z: -56, y: 19, r: 2.6, circle: true, glass: true, mat: roseMat }], 1.1);
+  [-50, -62].forEach(z => { box(1.6, 30, 1.6, DSTONE, s * 22.3, 0, z, { col: true }); cone(0.9, 5, 8, STONE, s * 22.3, 30, z); });
+  // side altar + statue
+  box(1.3, 1, 3, MARBLE, s * 20.6, 0, -56, { col: true }); box(1.35, 0.15, 3.05, GOLD, s * 20.6, 1, -56);
+  statue(s * 21.2, 1.15, -56, -s * Math.PI / 2, s > 0 ? 0x3a5fa8 : 0x8e1b26, 1.1);
+  [-1, 1].forEach(k => candle(s * 20.3, 1.15, -56 + k * 1.1));
+});
+vault(16, 21, 64, 0, -74, false);
+vault(12, 21, 44, -22, -56, true);
+BAYS.concat([-56, -62, -68]).forEach(z => { const sh = ringShape(15.2, 0.5, 21); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false }); const m = new THREE.Mesh(g, M(0xd8cfb8)); m.position.set(0, 0, z - 0.25); scene.add(m); });
+prism(0, 28, -56, 13.2, 45, 11, ROOF, true, STONE);
+// crossing lantern + spire
+box(9, 12, 9, STONE, 0, 34, -56); [[-4.5, -4.5], [4.5, -4.5], [-4.5, 4.5], [4.5, 4.5]].forEach(([a, b]) => cone(0.7, 5, 8, STONE, a, 46, -56 + b));
+const flc = cone(5.5, 26, 8, ROOF, 0, 46, -56, Math.PI / 8); flc.material = M(ROOF, 'tile');
+box(0.3, 2.6, 0.3, GOLD, 0, 72, -56); box(1.6, 0.3, 0.3, GOLD, 0, 73.5, -56);
+// apse
+{
+  const am = M(STONE).clone(); am.side = THREE.DoubleSide; allStd.push(am);
+  const ap = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.4, 28, 24, 1, true, Math.PI / 2, Math.PI), am);
+  const uv = ap.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 26 / TILE.stone, uv.getY(i) * 28 / TILE.stone);
+  ap.position.set(0, 14, -74); ap.castShadow = ap.receiveShadow = true; scene.add(ap);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(8.3, 24, 12, Math.PI, Math.PI, 0, Math.PI / 2), vaultMat); dome.position.set(0, 21, -74); dome.scale.y = 1.25; scene.add(dome);
+  const rc = new THREE.Mesh(new THREE.ConeGeometry(9, 11, 24, 1, true, Math.PI / 2, Math.PI), M(ROOF, 'tile')); rc.material = rc.material.clone(); rc.material.side = THREE.DoubleSide; rc.position.set(0, 33.5, -74); rc.castShadow = true; scene.add(rc);
+  for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 + i / 16 * Math.PI; addCol(Math.sin(a) * 8.6 - 0.9, Math.sin(a) * 8.6 + 0.9, -74 + Math.cos(a) * 8.6 - 0.9, -74 + Math.cos(a) * 8.6 + 0.9, 0, 28); }
+  [-0.55, -0.2, 0.2, 0.55].forEach((t, i) => {
+    const a = Math.PI + t, x = Math.sin(a) * 8.1, z = -74 + Math.cos(a) * 8.1;
+    const gm = glassFor(archPts(0, 0, 2, 9), -1, 0, 2, 9, glassMats[i]); gm.position.set(x, 8, z); gm.rotation.y = a; scene.add(gm);
+  });
+  for (let i = 1; i < 8; i++) { const a = Math.PI / 2 + i / 8 * Math.PI; box(1.2, 22, 1.4, DSTONE, Math.sin(a) * 9, 0, -74 + Math.cos(a) * 9, { ry: a }); }
+  box(16, 0.06, 12, MARBLE, 0, 0, -68, { noShadow: true, kind: 'checker' });
+}
+// sanctuary: steps, platform, communion rail, high altar, reredos
+box(16, 0.3, 0.8, MARBLE, 0, 0, -58, { col: true }); box(16, 0.6, 0.8, MARBLE, 0, 0, -58.8, { col: true }); box(16, 0.9, 15.6, MARBLE, 0, 0, -67, { col: true });
+{ const hp = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 0.9, 24, 1, false, Math.PI / 2, Math.PI), M(MARBLE)); hp.position.set(0, 0.45, -74.8); hp.receiveShadow = true; scene.add(hp); addCol(-6, 6, -80, -74.8, 0, 0.9); }
+[-1, 1].forEach(s => { box(6.4, 0.85, 0.4, MARBLE, s * 4.4, 0, -57.2, { col: true }); box(6.5, 0.12, 0.55, GOLD, s * 4.4, 0.85, -57.2); for (let i = 0; i < 10; i++) cyl(0.08, 0.1, 0.7, 8, 0xe6dfd0, s * (1.6 + i * 0.6), 0.05, -57.05, { noShadow: true }); });
+box(5, 1.1, 1.4, MARBLE, 0, 0.9, -72, { col: true });
+box(4.6, 0.95, 0.06, 0x8e1b26, 0, 0.95, -71.27, { noShadow: true }); box(1.2, 0.7, 0.07, GOLD, 0, 1.05, -71.25, { noShadow: true });
+box(4.4, 0.35, 0.6, GOLD, 0, 2, -72.4); box(4, 0.35, 0.5, GOLD, 0, 2.35, -72.6);
+box(1, 1.1, 0.8, GOLD, 0, 2.7, -72.4); cone(0.55, 0.6, 8, GOLD, 0, 3.8, -72.4);
+box(0.12, 3, 0.12, GOLD, 0, 4.4, -72.4); box(1.2, 0.12, 0.12, GOLD, 0, 6.6, -72.4);
+for (let i = 0; i < 3; i++) [-1, 1].forEach(s => candle(s * (0.9 + i * 0.55), 2.35 + (i ? 0 : 0.35), -72.5, 0.9 + i * 0.15));
+const reredos = wallX(-73.6, -5.5, 5.5, 15, [{ x: -3.4, y: 3.5, w: 1.8, h: 4.5 }, { x: 0, y: 6.5, w: 2.2, h: 5.5 }, { x: 3.4, y: 3.5, w: 1.8, h: 4.5 }], 0.7, GOLD, 0.9, false);
+box(11, 6, 0.1, 0x1b2b78, 0, 3.5, -74, { noShadow: true });
+statue(-3.4, 4.4, -73.7, 0, 0x8e1b26, 1.1); statue(0, 7.4, -73.7, 0, 0x3a5fa8, 1.25); statue(3.4, 4.4, -73.7, 0, 0x2f6b4a, 1.1);
+[-5, -2.5, 0, 2.5, 5].forEach((x, i) => cone(0.35, i === 2 ? 4 : 2.6, 8, GOLD, x, 15.9, -73.6));
+// sanctuary lamp
+{ cyl(0.02, 0.02, 14, 4, 0x333333, 3, 7.5, -64, { noShadow: true }); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.35, 12), new THREE.MeshBasicMaterial({ color: 0xff2020 })); l.material.color.setScalar(1); l.material.color.setRGB(3, 0.2, 0.15); l.position.set(3, 7.4, -64); scene.add(l); }
+// rood beam with Latin inscription
+box(15, 0.7, 0.7, WOOD, 0, 18.5, -50); box(15.1, 0.15, 0.75, GOLD, 0, 19.2, -50);
+box(0.35, 5, 0.3, GOLD, 0, 19.2, -50); box(2.6, 0.35, 0.3, GOLD, 0, 22.2, -50);
+function inscription(text, w, h, x, y, z, ry = 0, bg = '#5a0f18', fg = '#f2c14e') {
+  const tex = canvasTexRaw(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = H * 0.6; g.font = `bold ${fs}px Georgia, serif`; while (g.measureText(text).width > W - 60) { fs -= 2; g.font = `bold ${fs}px Georgia, serif`; } g.fillText(text, W / 2, H / 2 + 2); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.2 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
+}
+inscription('INTROIBO AD ALTARE DEI', 14, 1.1, 0, 17.6, -49.62);
+inscription('TERRIBILIS EST LOCUS ISTE', 11, 1, 0, 12.3, -8.68);
+inscription('CONFESSIO', 2.6, 0.5, -11.15, 3.9, -30, Math.PI / 2);
+// pews
+for (let z = -19; z >= -43; z -= 2) [-1, 1].forEach(s => {
+  box(5.6, 0.5, 0.7, WOOD, s * 3.9, 0, z, { col: true });
+  box(5.6, 1.1, 0.12, WOOD, s * 3.9, 0, z + 0.4, { col: true });
+  [1.1, 6.7].forEach(x => box(0.12, 1.25, 0.95, 0x5a3418, s * x, 0, z + 0.05, { noShadow: true }));
+});
+// pulpit with stairs and sounding board
+cyl(0.32, 0.45, 2, 10, MARBLE, -6.4, 0, -46.4);
+cyl(1.1, 0.75, 1.2, 8, WOOD, -6.4, 2, -46.4); cyl(1.15, 1.15, 0.12, 8, GOLD, -6.4, 3.15, -46.4);
+cyl(1.5, 1.5, 0.25, 8, WOOD, -6.4, 6.2, -46.4); cone(1.2, 1.6, 8, GOLD, -6.4, 6.45, -46.4);
+box(0.25, 3.2, 0.25, WOOD, -7.2, 3.1, -46.4, { noShadow: true });
+for (let i = 0; i < 6; i++) box(0.9, 0.35 * (i + 1), 0.4, WOOD, -5.2 + i * 0.0, 0, -44.6 - i * 0.35, { noShadow: true });
+addCol(-7.6, -5.2, -47.6, -45.2, 0, 2.05);
+// confessional (three bays, gothic crown)
+box(1.8, 3.4, 5, 0x4a2c16, -12.1, 0, -30, { col: true });
+[-1.6, 1.6].forEach(dz => box(0.06, 2.6, 1.3, 0x5b2a6e, -11.17, 0.15, -30 + dz, { noShadow: true }));
+box(0.06, 2.6, 1.2, 0x2e1a0c, -11.17, 0.15, -30, { noShadow: true });
+box(2, 0.3, 5.2, GOLD, -12.1, 3.4, -30); [-2, 0, 2].forEach(dz => cone(0.25, 1.1, 6, GOLD, -11.6, 3.7, -30 + dz));
+// collection box + holy water fonts
+box(0.6, 1, 0.4, 0x6b4423, -3.6, 0, -11.2, { col: true });
+[-2.6, 2.6].forEach(x => { cyl(0.14, 0.24, 0.9, 10, MARBLE, x, 0, -11.6); cyl(0.48, 0.28, 0.25, 14, MARBLE, x, 0.9, -11.6); const w = new THREE.Mesh(new THREE.CircleGeometry(0.4, 16), std({ color: lin(0x6fb6d8), roughness: 0.05, metalness: 0.3 })); w.rotation.x = -Math.PI / 2; w.position.set(x, 1.12, -11.6); scene.add(w); addCol(x - 0.45, x + 0.45, -12.05, -11.15, 0, 1.1); });
+// organ loft
+box(16, 0.5, 6.4, WOOD, 0, 8, -13.3); box(16, 1, 0.25, WOOD, 0, 8.5, -16.4); box(16.1, 0.12, 0.35, GOLD, 0, 9.5, -16.4);
+[-5, 5].forEach(x => { cyl(0.4, 0.45, 8, 10, MARBLE, x, 0, -16); addCol(x - 0.45, x + 0.45, -16.45, -15.55, 0, 8); });
+box(12, 5.4, 1.4, WOOD, 0, 8.5, -11);
+for (let i = -11; i <= 11; i++) { const h = 2.4 + (11 - Math.abs(i)) * 0.28 + (i % 2 ? 0 : 0.4); cyl(0.17, 0.17, h, 10, 0xc9ced6, i * 0.5, 9.2, -11.9, { noShadow: true }); cone(0.17, 0.3, 10, 0xc9ced6, i * 0.5, 9.2 - 0.3, -11.9); }
+// chandeliers
+[-25, -36.5, -47].forEach(z => {
+  cyl(0.03, 0.03, 9, 4, 0x2a2a2a, 0, 12.4, z, { noShadow: true });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.07, 6, 28), M(GOLD)); ring.rotation.x = Math.PI / 2; ring.position.set(0, 12.2, z); scene.add(ring);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; candle(Math.cos(a) * 1.8, 12.25, z + Math.sin(a) * 1.8, 0.2, false); }
+});
+const churchLight = new THREE.PointLight(0xffc98a, 1, 46, 1.6); churchLight.position.set(0, 10, -34); scene.add(churchLight);
+const sanctLight = new THREE.PointLight(0xffd59a, 0.55, 24, 1.8); sanctLight.position.set(0, 11, -62); scene.add(sanctLight);
+// god rays from the east clerestory windows
+const rayU = { k: { value: 0.15 }, col: { value: lin(0xffe2a8) } };
+const rayMat = new THREE.ShaderMaterial({
+  uniforms: rayU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float k; uniform vec3 col; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float e = abs(dot(normalize(vN), normalize(vV))); float a = pow(e, 2.5) * pow(vUv.y, 1.6) * smoothstep(0.0, 0.15, vUv.y) * k; gl_FragColor = vec4(col * a, 1.0); }'
+});
+const RAYS = [];
+for (let i = 0; i < BAYS.length - 1; i++) {
+  const zc = (BAYS[i] + BAYS[i + 1]) / 2, top = new V3(7.6, 19.5, zc), bot = new V3(-3.5, 0, zc + 2.5), dir = top.clone().sub(bot), L = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 2.6, L, 14, 1, true), rayMat);
+  m.position.copy(top).add(bot).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir.normalize()); m.renderOrder = 5; scene.add(m); RAYS.push(m);
+}
+// dust motes + incense
+const motes = (() => {
+  const N = 600, pos = new Float32Array(N * 3), base = [];
+  for (let i = 0; i < N; i++) base.push([(Math.random() - 0.5) * 15, 0.5 + Math.random() * 18, -12 - Math.random() * 60, Math.random() * 6]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ map: TEX.glow, color: 0xfff0d0, size: 0.09, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(p); return { p, pos, base };
+})();
+const incense = [];
+for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.puff, color: 0xeeeae2, transparent: true, depthWrite: false, opacity: 0 })); scene.add(sp); incense.push({ sp, ph: k / 14 }); }
+function updateCathedral(dt, dayF) {
+  rayU.k.value = (0.05 + 0.22 * dayF) * (0.85 + Math.sin(T * 0.4) * 0.15);
+  const mp = motes.pos; motes.base.forEach((b, i) => { mp[i * 3] = b[0] + Math.sin(T * 0.15 + b[3]) * 0.6; mp[i * 3 + 1] = b[1] + Math.sin(T * 0.1 + b[3] * 2) * 0.8; mp[i * 3 + 2] = b[2] + Math.cos(T * 0.12 + b[3]) * 0.6; });
+  motes.p.geometry.attributes.position.needsUpdate = true;
+  incense.forEach(p => { const t = (T * 0.07 + p.ph) % 1; p.sp.position.set(1.6 + Math.sin(T * 0.5 + p.ph * 7) * (0.2 + t), 2.4 + t * 9, -70.5 + t * 2); p.sp.scale.setScalar(0.5 + t * 3.5); p.sp.material.opacity = 0.3 * Math.sin(t * Math.PI); });
+  FLAMES.forEach((f, i) => { f.scale.setScalar(0.32 + Math.sin(T * 13 + i * 1.7) * 0.04 + Math.sin(T * 31 + i) * 0.02); });
+  churchLight.intensity = 1.2 + Math.sin(T * 9) * 0.06 + Math.sin(T * 23) * 0.04;
+}
+const occluders = scene.children.slice(cathStart).filter(o => o.isMesh || o.isGroup);
+const inCath = (x, z) => (Math.abs(x) < 13.5 && z < -9 && z > -83) || (Math.abs(x) < 22 && z < -50 && z > -62);
+sign('Basilica of St. Gerald of the\nMild Inconvenience\nMissa Latina · Sundays 10:00\n(No geese.)', 4.6, 2.2, 7.5, 2.6, -4.5, 0);
 
 // ---- houses
 const CHIM = [];
@@ -558,7 +866,7 @@ const moon = new THREE.Mesh(new THREE.CircleGeometry(0.15, 8, 0.5, 4.5), new THR
 box(2.2, 1.2, 1.4, 0xc0392b, 8, 0.5, 34, { col: true }); box(1, 1, 1.2, 0xc0392b, 7.4, 1.7, 34);
 [[6.9, 33.2, 0.6], [6.9, 34.8, 0.6], [9, 33.2, 0.4], [9, 34.8, 0.4]].forEach(([x, z, r]) => cyl(r, r, 0.3, 10, 0x222222, x, r - 0.15, z, { rx: Math.PI / 2 }));
 // graveyard
-fence(16, -22, 24, -22); fence(26, -22, 34, -22); fence(34, -22, 34, -42); fence(34, -42, 16, -42); fence(16, -42, 16, -22);
+fence(20, -22, 28, -22); fence(30, -22, 38, -22); fence(38, -22, 38, -42); fence(38, -42, 20, -42); fence(20, -42, 20, -22);
 const EPI = [
   'Here lies Dave.\nHe pressed the wrong button.', 'Reginald Plum.\nHe was told the goose was friendly.', '"I told you I was ill."\n— Mabel',
   'Brian. Went out for milk.\nWill be back eventually.', 'Edna Fitch. Beat the vicar at chess.\nOnce.', 'Unknown.\nProbably fine.',
@@ -570,12 +878,12 @@ const EPI = [
 ];
 const stones = [];
 for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
-  const x = 18.6 + c * 3.4, z = -39 + r * 4.2, i = r * 5 + c;
+  const x = 22.6 + c * 3.4, z = -39 + r * 4.2, i = r * 5 + c;
   box(1, 1.25, 0.28, 0x8d8f96, x, 0, z, { col: true, rz: (rnd() - 0.5) * 0.2 });
   box(0.7, 0.12, 0.3, 0x8d8f96, x, 1.25, z);
   stones.push({ x, z, text: EPI[i % EPI.length] });
 }
-box(0.4, 4, 0.4, 0x3a2a20, 31, 0, -24, { col: true }); box(2.2, 0.25, 0.25, 0x3a2a20, 31.6, 3, -24, { rz: 0.5 }); box(1.6, 0.2, 0.2, 0x3a2a20, 30.2, 2.4, -24, { rz: -0.6 });
+box(0.4, 4, 0.4, 0x3a2a20, 35, 0, -24, { col: true }); box(2.2, 0.25, 0.25, 0x3a2a20, 35.6, 3, -24, { rz: 0.5 }); box(1.6, 0.2, 0.2, 0x3a2a20, 34.2, 2.4, -24, { rz: -0.6 });
 // pond
 const POND = { x: -45, z: -38, r: 9 };
 { const bed = new THREE.Mesh(new THREE.CircleGeometry(POND.r + 0.7, 40), M(0x7a6a48, 'dirt')); bed.rotation.x = -Math.PI / 2; bed.position.set(POND.x, 0.02, POND.z); bed.receiveShadow = true; scene.add(bed); }
@@ -598,19 +906,19 @@ for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, rr = POND.r + 0.2 + rnd()
 // sheep field
 fence(-40, 28, -22, 28); fence(-18, 28, 0, 28); fence(0, 28, 0, 55); fence(0, 55, -40, 55); fence(-40, 55, -40, 28);
 // trees
-const blobGeo = flat(new THREE.IcosahedronGeometry(1, 1));
+const blobGeo = flat(new THREE.IcosahedronGeometry(1, 1)), TREEM = [];
 const PINES = [0x2f6b3a, 0x3a7a40, 0x46884a], OAKS = [0x4f8f3a, 0x5d9e42, 0x6aa848, 0x47823a, 0x7aa83e];
 function tree(x, z, s = 1, y0 = 0, kind) {
   kind = kind || (rnd() < 0.45 ? 'pine' : 'oak');
   if (y0 === 0) addCol(x - 0.3 * s, x + 0.3 * s, z - 0.3 * s, z + 0.3 * s, 0, 3 * s);
   if (kind === 'pine') {
     cyl(0.16 * s, 0.28 * s, 2 * s, 7, 0x6b4a2b, x, y0, z);
-    for (let i = 0; i < 4; i++) cone((2.3 - i * 0.48) * s, (2.4 - i * 0.2) * s, 8, PINES[i % 3], x, y0 + (1.2 + i * 1.2) * s, z, rnd());
+    for (let i = 0; i < 4; i++) { const cm = cone((2.3 - i * 0.48) * s, (2.4 - i * 0.2) * s, 8, PINES[i % 3], x, y0 + (1.2 + i * 1.2) * s, z, rnd()); cm.material = M(PINES[i % 3], 'leaf'); TREEM.push(cm); }
   } else {
     cyl(0.2 * s, 0.36 * s, 2.8 * s, 7, 0x6b4a2b, x, y0, z);
     const n = 4 + Math.floor(rnd() * 3), c = OAKS[Math.floor(rnd() * OAKS.length)];
     for (let i = 0; i < n; i++) {
-      const m = new THREE.Mesh(blobGeo, M(i % 2 ? c : OAKS[(OAKS.indexOf(c) + 1) % OAKS.length]));
+      const m = new THREE.Mesh(blobGeo, M(i % 2 ? c : OAKS[(OAKS.indexOf(c) + 1) % OAKS.length], 'leaf')); TREEM.push(m);
       const a = rnd() * 6.28, rr = i ? 1.1 * s : 0;
       m.position.set(x + Math.cos(a) * rr, y0 + (3.5 + rnd() * 1.1 + (i ? 0 : 0.7)) * s, z + Math.sin(a) * rr);
       m.scale.set((1.3 + rnd() * 0.6) * s, (1.1 + rnd() * 0.5) * s, (1.3 + rnd() * 0.6) * s); m.rotation.set(rnd() * 3, rnd() * 3, 0);
@@ -618,8 +926,8 @@ function tree(x, z, s = 1, y0 = 0, kind) {
     }
   }
 }
-const noTree = [[-88, 88, -7, 7], [-9, 14, -34, -5], [13, 37, -45, -19], [-43, 3, 25, 58], [-57, -33, -50, -26], [-68, 71, 8, 22], [-68, 68, -23, -7], [2, 12, 30, 38], [-42, -34, -27, -20]];
-tree(-13.5, -12, 1.1, 0, 'oak'); tree(-16, -9.5, 0.9, 0, 'oak');
+const noTree = [[-88, 88, -7, 7], [-26, 26, -86, -4], [17, 41, -45, -19], [-43, 3, 25, 58], [-57, -33, -50, -26], [-68, 71, 8, 22], [-68, 68, -23, -7], [2, 12, 30, 38], [-42, -34, -27, -20]];
+tree(-20.5, -6.5, 1.1, 0, 'oak'); tree(-19.5, -3.8, 0.9, 0, 'oak');
 for (let n = 0; n < 160 && cols.length < 900; n++) {
   const x = (rnd() - 0.5) * 176, z = (rnd() - 0.5) * 176;
   if (Math.hypot(x, z) > 88 || noTree.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)) continue;
@@ -645,9 +953,9 @@ for (let x0 = -80, i = 0; x0 <= 80; x0 += 20, i++) {
 }
 
 /* ---------------- ambience: grass, flowers, clouds, smoke, birds, fireflies ---------------- */
-const windU = { value: 0 };
+const windU = { value: 0 }, GRASS = [];
 const blocked = (x, z) => (Math.abs(z) < 2.3 && Math.abs(x) < 86) || Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.6 ||
-  (x > -6.6 && x < 6.6 && z > -30.6 && z < -9.4) || (Math.abs(x) < 1.7 && z > -10 && z < -2) ||
+  (Math.abs(x) < 18.2 && z > -84 && z < -8.3) || (Math.abs(x) < 23.2 && z > -63 && z < -49) || (Math.abs(x) < 3.2 && z > -10 && z < -2) ||
   cols.some(c => c.y1 > 0.3 && x > c.x0 - 0.15 && x < c.x1 + 0.15 && z > c.z0 - 0.15 && z < c.z1 + 0.15);
 function scatter(geo, mat, N, R, colors, sMin, sMax, yOff = 0) {
   const im = new THREE.InstancedMesh(geo, mat, N), dm = new THREE.Object3D();
@@ -663,9 +971,9 @@ function scatter(geo, mat, N, R, colors, sMin, sMax, yOff = 0) {
       im.setMatrixAt(n, dm.matrix); im.setColorAt(n, colors[Math.floor(Math.random() * colors.length)]); n++;
     }
   }
-  im.count = n; im.receiveShadow = true; scene.add(im); return im;
+  im.count = n; im.receiveShadow = true; scene.add(im); GRASS.push({ im, max: n }); return im;
 }
-const swayMat = o => { const m = std(o); m.onBeforeCompile = sh => { sh.uniforms.uT = windU; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat wph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27;\ntransformed.x += sin(uT * 1.8 + wph) * 0.1 * position.y;\ntransformed.z += cos(uT * 1.3 + wph) * 0.06 * position.y;'); }; return m; };
+const swayMat = o => { const m = std(o); m.onBeforeCompile = sh => { sh.uniforms.uT = windU; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat wph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27;\ntransformed.x += sin(uT * 1.8 + wph) * 0.1 * position.y;\ntransformed.z += cos(uT * 1.3 + wph) * 0.06 * position.y;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nvColor.xyz *= mix(0.45, 1.25, clamp(position.y * 2.4, 0.0, 1.0));\n#endif'); }; m.customProgramCacheKey = () => 'grass'; return m; };
 {
   const blade = new THREE.ConeGeometry(0.045, 0.38, 3); blade.translate(0, 0.19, 0);
   scatter(blade, swayMat({ color: 0xffffff, roughness: 0.9 }), touch ? 7000 : 16000, 115, [lin(0x5c9a3a), lin(0x76b04a), lin(0x8cc055), lin(0x4f8a34), lin(0x9cc25a)], 0.5, 1.3);
@@ -674,7 +982,7 @@ const swayMat = o => { const m = std(o); m.onBeforeCompile = sh => { sh.uniforms
   const fm = scatter(head, swayMat({ color: 0xffffff, roughness: 0.7 }), touch ? 500 : 1200, 95, [lin(0xffffff), lin(0xf7d43a), lin(0xf27aa8), lin(0xb889f0), lin(0xff8a3a)], 0.8, 1.3);
   const sm = new THREE.InstancedMesh(stem, swayMat({ color: lin(0x4f8a34) }), fm.count);
   for (let i = 0; i < fm.count; i++) { const mm = new THREE.Matrix4(); fm.getMatrixAt(i, mm); sm.setMatrixAt(i, mm); }
-  scene.add(sm);
+  scene.add(sm); GRASS.push({ im: sm, max: fm.count });
 }
 const clouds = [];
 {
@@ -695,7 +1003,7 @@ for (let i = 0; i < 7; i++) {
   const wl = new THREE.Group(), wr = new THREE.Group(); g.add(wl, wr);
   const wg = new THREE.BoxGeometry(0.5, 0.02, 0.2); wg.translate(0.25, 0, 0);
   wl.add(new THREE.Mesh(wg, wm)); const r = new THREE.Mesh(wg, wm); r.rotation.y = Math.PI; wr.add(r);
-  scene.add(g); birds.push({ g, wl, wr, a: i * 0.9, r: 9 + i * 1.7, h: 20 + (i % 3) * 3, s: 0.35 + (i % 4) * 0.07 });
+  scene.add(g); birds.push({ g, wl, wr, a: i * 0.9, r: 16 + i * 2.5, h: 48 + (i % 3) * 5, s: 0.35 + (i % 4) * 0.07 });
 }
 const flies = (() => {
   const N = 180, pos = new Float32Array(N * 3), base = [];
@@ -704,12 +1012,42 @@ const flies = (() => {
   const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: TEX.glow, color: 0xd8ff6a, size: 0.35, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(pts); return { pts, pos, base };
 })();
-const nightLights = [[0, 4.5, -8.4], [-28, 3.6, -10.2], [9.5, 3, -9.2], [35, 2.5, 9]].map(([x, y, z]) => { const l = new THREE.PointLight(0xffb560, 0, 14, 2); l.position.set(x, y, z); scene.add(l); return l; });
+const nightLights = [[0, 6, -7], [-28, 3.6, -10.2], [14, 3.4, -7.6], [35, 2.5, 9]].map(([x, y, z]) => { const l = new THREE.PointLight(0xffb560, 0, 14, 2); l.position.set(x, y, z); scene.add(l); return l; });
+let mirror = null;
+if (THREE.Water) {
+  try {
+    const wn = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N), TAU = Math.PI * 2;
+      const h = (x, y) => Math.sin(TAU * (3 * x + 2 * y) / N) + 0.6 * Math.sin(TAU * (5 * x - 7 * y) / N + 1) + 0.4 * Math.sin(TAU * (11 * x + 4 * y) / N + 2) + 0.3 * Math.sin(TAU * (-9 * x + 13 * y) / N + 3) + 0.2 * Math.sin(TAU * (17 * x - 15 * y) / N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let nx = -(h(x + 1, y) - h(x - 1, y)) * 0.8, ny = -(h(x, y + 1) - h(x, y - 1)) * 0.8, nz = 1; const l = Math.hypot(nx, ny, nz); const o = (y * N + x) * 4; img.data[o] = (nx / l * 0.5 + 0.5) * 255; img.data[o + 1] = (ny / l * 0.5 + 0.5) * 255; img.data[o + 2] = (nz / l * 0.5 + 0.5) * 255; img.data[o + 3] = 255; }
+      g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+    mirror = new THREE.Water(new THREE.CircleGeometry(POND.r, 48), { textureWidth: 512, textureHeight: 512, waterNormals: wn, sunDirection: new V3(0.3, 0.8, -0.4).normalize(), sunColor: 0xffffff, waterColor: 0x0b3350, distortionScale: 1.4, fog: true });
+    mirror.rotation.x = -Math.PI / 2; mirror.position.set(POND.x, 0.09, POND.z); mirror.material.uniforms.size.value = 2.5; scene.add(mirror);
+  } catch (e) { mirror = null; }
+}
+const sunW = new V3(), sunNdc = new V3(), flareRay = new THREE.Raycaster();
+let flareVis = 0, flareTarget = 0, flareN = 0;
+function updateFlare(dt) {
+  if (!finalPass) return;
+  const sd = skyU.sunDir.value;
+  sunW.copy(sd).multiplyScalar(400).add(camera.position); sunNdc.copy(sunW).project(camera);
+  const on = started && sunNdc.z < 1 && Math.abs(sunNdc.x) < 1.15 && Math.abs(sunNdc.y) < 1.15 && sd.y > -0.02;
+  if (!on) flareTarget = 0;
+  else if (flareN++ % 6 === 0) { flareRay.set(camera.position, sd); flareRay.far = 380; flareTarget = flareRay.intersectObjects(occluders, true).length || flareRay.intersectObjects(TREEM, false).length ? 0 : 1; }
+  flareVis += (flareTarget - flareVis) * Math.min(1, dt * 8);
+  const u = finalPass.uniforms;
+  u.sunUV.value.set(sunNdc.x * 0.5 + 0.5, sunNdc.y * 0.5 + 0.5); u.flare.value = flareVis * clamp(sd.y * 4 + 0.3, 0, 1) * (1 - inT); u.aspect.value = innerWidth / innerHeight; u.time.value = T;
+}
 function updateAmbience(dt, night) {
+  if (mirror) {
+    const near = QUAL[qi].water && Math.hypot(camera.position.x - POND.x, camera.position.z - POND.z) < 95;
+    mirror.visible = near; pondMesh.visible = !near;
+    if (near) { const u = mirror.material.uniforms; u.time.value += dt * 0.5; u.sunDirection.value.copy(skyU.sunDir.value); u.sunColor.value.copy(skyU.sunCol.value).multiplyScalar(1 - night * 0.9); }
+  }
+  updateFlare(dt);
   windU.value = T;
   clouds.forEach(c => { c.g.position.x += c.v * dt; if (c.g.position.x > 400) c.g.position.x = -400; });
   smoke.forEach(p => { const t = (T * 0.12 + p.ph) % 1; p.sp.position.set(p.x + t * 2.5 + Math.sin(T + p.ph * 9) * 0.2, p.y + t * 7, p.z + t * 0.8); p.sp.scale.setScalar(0.7 + t * 3.2); p.sp.material.opacity = 0.42 * Math.sin(t * Math.PI) * (1 - night * 0.5); });
-  birds.forEach(b => { b.a += dt * b.s; b.g.position.set(9.5 + Math.cos(b.a) * b.r, b.h + Math.sin(b.a * 3) * 1.2, -12 + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a; const f = Math.sin(T * 9 + b.r) * 0.6; b.wl.rotation.z = f; b.wr.rotation.z = -f; });
+  birds.forEach(b => { b.a += dt * b.s; b.g.position.set(Math.cos(b.a) * b.r, b.h + Math.sin(b.a * 3) * 1.2, -50 + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a; const f = Math.sin(T * 9 + b.r) * 0.6; b.wl.rotation.z = f; b.wr.rotation.z = -f; });
   flies.pts.material.opacity = clamp(night * 1.4 - 0.4, 0, 1);
   if (flies.pts.material.opacity > 0) { flies.base.forEach((b, i) => { flies.pos[i * 3] = b[0] + Math.sin(T * 0.7 + b[3]) * 1.5; flies.pos[i * 3 + 1] = b[1] + Math.sin(T * 1.3 + b[3] * 2) * 0.4; flies.pos[i * 3 + 2] = b[2] + Math.cos(T * 0.6 + b[3]) * 1.5; }); flies.pts.geometry.attributes.position.needsUpdate = true; }
   nightLights.forEach(l => { l.intensity = night * 2.2; });
@@ -718,10 +1056,16 @@ function updateAmbience(dt, night) {
 }
 
 /* ---------------- characters ---------------- */
-const sphereGeo = new THREE.SphereGeometry(0.085, 8, 6), pupilGeo = new THREE.SphereGeometry(0.045, 6, 5);
+const sphereGeo = new THREE.SphereGeometry(0.09, 12, 10), pupilGeo = new THREE.SphereGeometry(0.047, 10, 8);
+const rbCache = {};
+function RB(w, h, d) { const k = w + '|' + h + '|' + d; if (!rbCache[k]) rbCache[k] = THREE.RoundedBoxGeometry ? new THREE.RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.32) : new THREE.BoxGeometry(w, h, d); return rbCache[k]; }
+const blobMat = new THREE.MeshBasicMaterial({ map: TEX.glow, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false });
+const blobG = new THREE.PlaneGeometry(1, 1); blobG.rotateX(-Math.PI / 2);
+function blob(par, sz) { const m = new THREE.Mesh(blobG, blobMat); m.scale.set(sz, 1, sz); m.position.y = 0.035; m.renderOrder = 1; par.add(m); return m; }
 function person(L, scale = 1) {
   const g = new THREE.Group();
-  const mk = (w, h, d, c, x, y, z, par) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; (par || g).add(m); return m; };
+  const mk = (w, h, d, c, x, y, z, par) => { const m = new THREE.Mesh(RB(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; (par || g).add(m); return m; };
+  blob(g, 1.2);
   const legL = new THREE.Group(), legR = new THREE.Group(), armL = new THREE.Group(), armR = new THREE.Group();
   legL.position.set(-0.15, 0.9, 0); legR.position.set(0.15, 0.9, 0); armL.position.set(-0.42, 1.6, 0); armR.position.set(0.42, 1.6, 0);
   g.add(legL, legR, armL, armR);
@@ -736,6 +1080,8 @@ function person(L, scale = 1) {
     const p = new THREE.Mesh(pupilGeo, M(0x111111)); p.position.set(x, 1.95, 0.29); g.add(p); pupils.push(p);
   });
   mk(0.12, 0.05, 0.04, 0x7a3a3a, 0, 1.78, 0.215);
+  mk(0.08, 0.1, 0.07, L.skin, 0, 1.87, 0.23);
+  [-1, 1].forEach(sx => { const b = mk(0.13, 0.035, 0.03, L.nun ? 0x333333 : (L.hair || 0x3a2a1a), sx * 0.1, 2.06, 0.215); b.rotation.z = sx * -0.15; mk(0.07, 0.04, 0.012, 0xe88a8a, sx * 0.15, 1.82, 0.212); });
   if (L.nun) { mk(0.54, 0.64, 0.5, 0x111116, 0, 1.94, -0.05); mk(0.48, 0.1, 0.04, 0xffffff, 0, 2.1, 0.22); }
   else if (!L.bald) { mk(0.46, 0.12, 0.44, L.hair, 0, 2.16, 0); mk(0.46, 0.34, 0.1, L.hair, 0, 1.98, -0.18); }
   if (L.tophat) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 10), M(0x1a1a1a)); h.position.y = 2.42; g.add(h); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.04, 12), M(0x1a1a1a)); b.position.y = 2.22; g.add(b); }
@@ -757,7 +1103,7 @@ function bubble(tag, text, sec = 3.5) { tag.bub.textContent = text; tag.bt = sec
 
 const PEOPLE = [
   { id: 'agatha', name: 'Sister Agatha', home: [1, -5], r: 3, speed: 1, look: { nun: 1, skin: 0xf1c8a5, shirt: 0x15151a, pants: 0x15151a },
-    barks: ['The bell won\'t ring itself, Father.', 'I saw that goose. It saw me. We have an understanding.', 'Stop sprinting in the cassock. People can see your shins.', 'Forty years a nun. Never seen a toaster this angry.'] },
+    barks: ['We\'ve gone full Latin, Father. Kevin thinks "Dominus vobiscum" is a Pokémon.', 'The bell won\'t ring itself, Father.', 'I saw that goose. It saw me. We have an understanding.', 'Stop sprinting in the cassock. People can see your shins.', 'Forty years a nun. Never seen a toaster this angry.'] },
   { id: 'penny', name: 'Mrs. Pennyworth', home: [-45, 8], r: 4, speed: 0.6, look: { shirt: 0x7b4fa0, pants: 0x5a3a7a, skin: 0xf0c9a8, hair: 0xdddddd },
     barks: ['Lucifer? LUCIFER? Here, kitty kitty.', 'He\'s never been a good boy. But he\'s MY boy.', 'My hip says it\'ll rain. My hip is usually wrong.'] },
   { id: 'hend', name: 'Mr. Henderson', home: [31, 6], r: 3, speed: 0.9, look: { shirt: 0x3f7d4a, pants: 0x4b3a2a, skin: 0xe8b48e, hair: 0x5a3a1a, tophat: 1 },
@@ -765,13 +1111,13 @@ const PEOPLE = [
   { id: 'gary', name: 'Gary (definitely not a vampire)', home: [-14.5, -8.6], r: 1.5, speed: 0.7, look: { shirt: 0x1a1a1a, pants: 0x1a1a1a, skin: 0xdfe6e8, hair: 0x111111, cape: 1 },
     barks: ['Is it sunny? Ugh. I mean: nice.', 'Invite me in sometime, Father. You have to say the words, though.', 'I\'m 34. I\'ve been 34 for a while.', 'Garlic? Never heard of her.'] },
   { id: 'barry', name: 'Barry the Barman', home: [-25, -9.6], r: 2, speed: 0.8, look: { shirt: 0xc9a227, pants: 0x333333, skin: 0xd9a07a, hair: 0x3a2a1a, bald: 1 },
-    barks: ['Happy hour is any hour you\'re happy, Father.', 'Confession\'s free. Beer isn\'t.', 'Some of us work nights, Father. NIGHTS.'] },
+    barks: ['Mass is in Latin now? Great. Nobody\'ll understand the bit about tithing.', 'Happy hour is any hour you\'re happy, Father.', 'Confession\'s free. Beer isn\'t.', 'Some of us work nights, Father. NIGHTS.'] },
   { id: 'jo', name: 'Farmer Jo', home: [-15, 24], r: 4, speed: 1, look: { shirt: 0xa33b2e, pants: 0x2f4e7a, skin: 0xc98a63, hair: 0xc7a14a, strawhat: 1 },
     barks: ['Don\'t make eye contact with the goose. It feeds on eye contact.', 'My sheep are Baaa-ptists. Sorry. I\'ve been alone with them a lot.', 'That goose belongs to no one. That goose belongs to chaos.'] },
   { id: 'kevin', name: 'Kevin, aged 8', home: [0, 5], r: 22, speed: 3.6, small: 1, look: { shirt: 0xff7a1a, pants: 0x2a5fae, skin: 0xf3c6a0, hair: 0xb5651d },
-    barks: ['FATHER! FATHER! FATHER! ...hi.', 'Can you do a miracle? Do a miracle!', 'I licked the church bell. In winter.', 'Is heaven real? Does it have a trampoline?'] },
+    barks: ['Et cum spaghetti tuo!', 'FATHER! FATHER! FATHER! ...hi.', 'Can you do a miracle? Do a miracle!', 'I licked the church bell. In winter.', 'Is heaven real? Does it have a trampoline?'] },
   { id: 'brenda', name: 'Brenda (tourist)', home: [-8, -4], r: 7, speed: 1, look: { shirt: 0xff6fb5, pants: 0xf2f2f2, skin: 0xf4cfb0, hair: 0xf6d55c, camera: 1 },
-    barks: ['*click* Lovely. *click* Do the holy face again.', 'Is it true you can walk on water? The pond\'s right there.', 'St. Gerald: patron saint of slightly-too-small parking spaces!'] }
+    barks: ['This basilica is bigger than my whole town. Is it bigger on the inside?', '*click* Lovely. *click* Do the holy face again.', 'Is it true you can walk on water? The pond\'s right there.', 'St. Gerald: patron saint of slightly-too-small parking spaces!'] }
 ];
 const people = PEOPLE.map(d => {
   const sc = d.small ? 0.68 : 1, p = person(d.look, sc);
@@ -780,7 +1126,7 @@ const people = PEOPLE.map(d => {
 });
 const byId = id => people.find(n => n.id === id);
 
-function animalBox(par, w, h, d, c, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; }
+function animalBox(par, w, h, d, c, x, y, z) { const m = new THREE.Mesh(RB(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; }
 // sheep
 const sheep = [];
 for (let i = 0; i < 7; i++) {
@@ -789,7 +1135,7 @@ for (let i = 0; i < 7; i++) {
   animalBox(g, 0.42, 0.42, 0.45, 0x222222, 0, 1, 0.8);
   [[-0.3, -0.45], [0.3, -0.45], [-0.3, 0.45], [0.3, 0.45]].forEach(([a, b]) => animalBox(g, 0.14, 0.5, 0.14, 0x222222, a, 0.25, b));
   [-0.1, 0.1].forEach(x => animalBox(g, 0.07, 0.07, 0.02, 0xffffff, x, 1.08, 1.03));
-  g.position.set(-35 + rnd() * 30, 0, 32 + rnd() * 20); scene.add(g);
+  blob(g, 1.8); g.position.set(-35 + rnd() * 30, 0, 32 + rnd() * 20); scene.add(g);
   sheep.push({ g, tgt: null, wait: Math.random() * 4, id: 's' + i });
 }
 // ducks
@@ -808,7 +1154,7 @@ const G = (() => {
   [-0.11, 0.11].forEach(x => animalBox(g, 0.04, 0.05, 0.05, 0x111111, x, 1.35, 0.52));
   [-0.12, 0.12].forEach(x => animalBox(g, 0.07, 0.3, 0.07, 0xf08a1a, x, 0.15, 0.05));
   const wafer = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 10), M(0xfff8e0)); wafer.position.set(0, 1.27, 0.78); wafer.rotation.x = 1.2; g.add(wafer);
-  g.position.set(-38, 0, -30); scene.add(g);
+  blob(g, 1.1); g.position.set(-38, 0, -30); scene.add(g);
   return { g, wafer, state: S.q.goose ? 'follow' : 'wander', tgt: null, stun: 0, honkT: 3, tag: makeTag('The Goose', true) };
 })();
 if (S.q.goose) G.wafer.visible = false;
@@ -819,7 +1165,7 @@ const CAT = (() => {
   [-0.08, 0.08].forEach(x => { const e = new THREE.Mesh(flat(new THREE.ConeGeometry(0.06, 0.12, 4)), M(0x161616)); e.position.set(x, 0.62, 0.3); g.add(e); });
   [-0.06, 0.06].forEach(x => { const e = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.02), new THREE.MeshBasicMaterial({ color: 0xffe14a })); e.position.set(x, 0.48, 0.43); g.add(e); });
   animalBox(g, 0.05, 0.4, 0.05, 0x161616, 0, 0.45, -0.3);
-  scene.add(g);
+  blob(g, 0.7); scene.add(g);
   return { g, stone: pick(stones), meowT: 0 };
 })();
 function placeCat() {
@@ -880,11 +1226,11 @@ function say(t, cls) {
   setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 900); }, 5200);
 }
 const QUESTS = [
-  { k: 'bell', t: 'Ring the morning bell', h: 'The rope hangs by the bell tower door.' },
+  { k: 'bell', t: 'Ring the morning bell', h: 'The rope hangs by the east tower door of the basilica.' },
   { k: 'goose', t: 'Recover the communion wafers', h: 'A goose has them. Bless it to stun it, then grab it.' },
   { k: 'toaster', t: 'Exorcise the Hendersons\' toaster', h: 'Garden table, east end of the village.' },
   { k: 'cat', t: 'Find Mrs. Pennyworth\'s cat, Lucifer', h: 'Try the graveyard. Listen for judgement.' },
-  { k: 'confess', t: 'Hear 3 confessions', h: 'The booth inside the church.' },
+  { k: 'confess', t: 'Hear 3 confessions', h: 'The confessional in the west aisle of the basilica.' },
   { k: 'sermon', t: 'Deliver the Sunday sermon', h: 'Do everything else first, then the pulpit.' }
 ];
 const allDone = () => S.q.bell && S.q.goose && S.q.toaster && S.q.cat && S.q.confess;
@@ -962,12 +1308,12 @@ const CONF = [
     o: [['Why would you do that?!', 'It was HALF PRICE, Father.', 2], ['Return it. Tonight.', 'The stall vanished in a puff of smoke. Also the man had hooves.', 3], ['I\'ll bless it. A lot.', 'Bless you, Father. And then bless it. Then me again. It\'s been a long week.', 4]] }
 ];
 const SERMON = [
-  { q: 'Everyone is in their pews. Even Gary, in the darkest corner. How do you open?',
+  { q: 'You climb the pulpit. Seventy metres of Gothic stone loom over you. The whole village is in the pews, even Gary, in the darkest corner (there are many). How do you open?',
     o: [['"Dearly beloved, we are gathered here today..."', 'Mrs. Pennyworth nods approvingly. Gary checks the windows for sunlight.', 6], ['"So. A goose walks into a church..."', 'Roaring laughter! Outside, the goose honks in approval.', 25], ['"Let me tell you about my gutters."', 'Farmer Jo is asleep. Farmer Jo may have been asleep before you started, but now it\'s official.', -25]] },
   { q: 'Now for the message. What is today\'s lesson?',
     o: [['"Love thy neighbour. Yes. Even Gary."', 'Gary weeps a single tear. It\'s slightly red. Nobody mentions it.', 20], ['"The toaster taught us that evil is just... a bit crumby."', 'An enormous groan. Mr. Henderson hides behind his hat. Kevin laughs so hard he falls off the pew.', 15], ['"The collection plate now accepts cash, cards and sheep."', 'Farmer Jo wakes up and looks very nervous.', -5]] },
   { q: 'Time to bring it home. How do you close?',
-    o: [['"Go in peace."', 'Classic. Respectful. Sister Agatha gives you a single, devastating nod.', 10], ['"Go in peace. Barry\'s buying."', 'A standing ovation! Barry did not agree to this. Barry is weeping in a different way.', 30], ['"Amen. Also, the goose is in charge now."', 'The goose waddles down the aisle and takes the front pew. Nobody dares object.', 22]] }
+    o: [['"Ite, missa est."', 'The whole basilica answers "DEO GRATIAS!" in perfect unison. Even the goose. Sister Agatha sheds a single tear.', 16], ['"Go in peace. Barry\'s buying."', 'A standing ovation! Barry did not agree to this. Barry is weeping in a different way.', 30], ['"Amen. Also, the goose is in charge now."', 'The goose waddles down the aisle and takes the front pew. Nobody dares object.', 22]] }
 ];
 
 /* ---------------- interactions ---------------- */
@@ -975,8 +1321,8 @@ function talk(n) {
   const id = n.id;
   if (id === 'agatha') {
     if (S.q.sermon) return openDialog(n.name, 'Forty years a nun, and that was the strangest Sunday of the lot. Well done, Father. Now dry off.');
-    if (allDone()) return openDialog(n.name, 'The whole village is waiting in the church, Father! Get to the pulpit before Kevin finds the organ.');
-    if (!S.q.bell) return openDialog(n.name, 'Father Pip! You\'re late. The bell hasn\'t been rung, a goose is loose with the wafers, and the Hendersons\' toaster is possessed. Start with the bell. The rope is by the tower door.', [{ t: 'On it, Sister.' }, { t: 'What happened to the last priest?', f: () => openDialog(n.name, 'Father Clive? He asked the goose to "move along, please." We found his hat in the pond. He\'s fine. He sells timeshares now.') }]);
+    if (allDone()) return openDialog(n.name, 'The whole village is in the pews, Father! Get up that pulpit before Kevin finds the organ. He knows where it is. He always knows.');
+    if (!S.q.bell) return openDialog(n.name, 'Father Pip! You\'re late. The bell hasn\'t been rung, a goose is loose with the wafers, and the Hendersons\' toaster is possessed. Start with the bell. The rope is by the east tower door. Mind your head, Big Gerald weighs nine tonnes.', [{ t: 'On it, Sister.' }, { t: 'What happened to the last priest?', f: () => openDialog(n.name, 'Father Clive? He asked the goose to "move along, please." We found his hat in the pond. He\'s fine. He sells timeshares now.') }]);
     if (!S.q.goose) return openDialog(n.name, 'The goose has the communion wafers. ALL of them. It was last seen near the pond, looking smug. Bless it to stun it, then grab it.', [{ t: 'I\'ll get them back.' }, { t: 'Can\'t we just use crackers?', f: () => openDialog(n.name, 'Father. We will not be using crackers. We tried that in 1994. The Bishop wept.') }]);
     return openDialog(n.name, 'You\'re doing marvellously, Father. Mostly. Check your list of duties.');
   }
@@ -985,7 +1331,7 @@ function talk(n) {
       S.catCarried = false; vmL.remove(CAT.g); scene.add(CAT.g); CAT.g.scale.setScalar(1); complete('cat'); placeCat(); holy(5);
       return openDialog(n.name, 'LUCIFER! My angel! Mummy missed you! ...He\'s scratching you, Father. That means he likes you. Mostly. Here, have a biscuit. It\'s from 2009.');
     }
-    if (S.q.cat) return openDialog(n.name, 'Lucifer has started sitting on the church altar. Glaring. Is that alright, Father?', [{ t: 'He\'s welcome in God\'s house.' }, { t: 'Does he... hiss at crosses?', f: () => openDialog(n.name, 'Only the expensive ones, dear.') }]);
+    if (S.q.cat) return openDialog(n.name, 'Lucifer has started sitting on the high altar. Glaring at the reredos. Is that alright, Father?', [{ t: 'He\'s welcome in God\'s house.' }, { t: 'Does he... hiss at crosses?', f: () => openDialog(n.name, 'Only the expensive ones, dear.') }]);
     return openDialog(n.name, 'Oh, Father, my cat Lucifer has gone missing again. He loves the graveyard. Says it\'s "peaceful." Well, he doesn\'t say it. He\'s a cat. But his eyes say it.', [{ t: 'I\'ll find him.' }, { t: 'Why is your cat called Lucifer?', f: () => openDialog(n.name, 'You\'ll understand when you meet him, dear.') }]);
   }
   if (id === 'hend') {
@@ -1008,26 +1354,31 @@ function confess() {
     openDialog('A voice through the grille', o[1] + `\n\n(Sins absolved: ${n}, including several they didn't mention.)`, [{ t: S.confN >= 3 ? 'Go in peace.' : 'Next!', f: () => { questsUI(); if (S.confN >= 3) complete('confess', 'the booth smells faintly of guilt and peppermints'); } }]);
   } })));
 }
+function font() { if (once('font')) holy(2); openDialog('Holy water font', pick(['You bless yourself. A small sign reads: NOT A BIRD BATH (THIS MEANS YOU, GOOSE).', 'You dip your fingers. The water is suspiciously warm. Kevin is whistling nearby.', 'You refill your aspergillum. It holds four litres now. The basilica has a budget.'])); }
 function ringBell() {
   sfx.bell(); bellSwing = 1; S.bellRings++;
-  if (!S.q.bell) { complete('bell', 'the village wakes up'); setTimeout(() => { say('Somewhere, a goose honks back. Aggressively.'); sfx.honk(); }, 2500); }
+  if (!S.q.bell) { complete('bell', 'Big Gerald tolls across three counties'); setTimeout(() => { say('Somewhere, a goose honks back. Aggressively.'); sfx.honk(); }, 2500); }
   else if (S.bellRings === 4) setTimeout(() => say('Barry, from the pub: "SOME OF US WORK NIGHTS, FATHER."'), 1800);
   else if (S.bellRings === 8) setTimeout(() => say('Kevin has started ringing along on a saucepan. This is your fault.'), 1800);
   else if (S.bellRings > 8 && S.bellRings % 5 === 0) setTimeout(() => say('The sheep have formed a choir. It\'s not good.'), 1800);
 }
 const STATIC_USE = [
-  { x: 10.4, z: -9.4, r: 2.2, label: 'Ring the bell', f: ringBell },
-  { x: -3.4, z: -26, r: 1.9, label: 'Hear confession', f: confess },
-  { x: 3.5, z: -25.5, r: 2.2, label: 'Step up to the pulpit', f: () => {
-      if (S.q.sermon) return openDialog('The pulpit', 'Your sermon notes are still here. Somebody has drawn a goose on them.');
-      if (!allDone()) return openDialog('The pulpit', 'The pews are empty. The village has problems to sort first. Check your duties.');
+  { x: 14.8, z: -7.6, r: 2.4, label: 'Ring Big Gerald', f: ringBell },
+  { x: -10.2, z: -30, r: 2.3, label: 'Hear confession', f: confess },
+  { x: -5, z: -44.6, r: 2.4, label: 'Climb the pulpit', f: () => {
+      if (S.q.sermon) return openDialog('The pulpit', 'Your sermon notes are still up here. Somebody has drawn a goose on them. In Latin.');
+      if (!allDone()) return openDialog('The pulpit', 'The pews are empty. The village has problems to sort out first. Check your duties.');
       startSermon();
     } },
-  { x: -2.4, z: -8.6, r: 1.6, label: 'Check the collection box', f: () => openDialog('The collection box', pick(['Inside: three buttons, a toffee and a note that says "sorry".', 'Inside: one euro, one Monopoly £50, and a single goose feather. Suspicious.', 'Inside: an IOU from Barry for "one (1) soul".'])) },
-  { x: 0, z: -26.8, r: 1.8, label: 'Pray at the altar', f: () => openDialog('The altar', 'You kneel. Your knees crack like a bonfire. What do you pray for?', [
-      { t: 'Guidance.', f: () => openDialog('The altar', 'A small voice in your heart says: "catch the goose."') },
-      { t: 'A sandwich.', f: () => openDialog('The altar', 'No sandwich appears. Your faith is being tested. So is your blood sugar.') },
-      { t: 'That the goose trips over.', f: () => { holy(-2); openDialog('The altar', 'Somewhere across the village, a goose trips. You feel bad. A bit.'); } }]) },
+  { x: -3.6, z: -10.4, r: 1.6, label: 'Check the collection box', f: () => openDialog('The collection box', pick(['Inside: three buttons, a toffee and a note that says "sorry".', 'Inside: one euro, one Monopoly £50, and a single goose feather. Suspicious.', 'Inside: an IOU from Barry for "one (1) soul".', 'Inside: a coin from 1953 and a note reading "for the roof (the big one)".'])) },
+  { x: -2.6, z: -10.6, r: 1.3, label: 'Use the holy water font', f: font },
+  { x: 2.6, z: -10.6, r: 1.3, label: 'Use the holy water font', f: font },
+  { x: 0, z: -70, r: 2.2, label: 'Approach the high altar', f: () => openDialog('The high altar', 'You stand before the high altar, facing liturgical east with everyone else. Forty candles flicker. The goose watches from the nave. What now?', [
+      { t: '"Introibo ad altare Dei."', f: () => { if (once('introibo')) holy(4); openDialog('Kevin (altar server)', '"Ad Deum qui laetificat... juventutem... my Xbox?"', [{ t: 'Close enough, Kevin.' }, { t: '"Juventutem MEAM, Kevin."', f: () => openDialog('Kevin (altar server)', '"Juventutem meam! I KNEW that. Can I ring the little bells now? Can I? Can I ring them? I\'m ringing them."') }]); } },
+      { t: 'Pray for a sandwich.', f: () => openDialog('The high altar', 'No sandwich appears. Your faith is being tested. So is your blood sugar.') },
+      { t: 'Pray that the goose trips over.', f: () => { holy(-2); openDialog('The high altar', 'Somewhere out in the nave, a goose trips. The echo lasts eleven seconds. You feel bad. A bit.'); } }]) },
+  { x: 19, z: -56, r: 2, label: 'Light a candle', f: () => { if (once('candleE')) holy(2); openDialog('Side altar', 'You light a candle for Father Clive. Wherever he is, he\'s probably selling a timeshare to a monk.'); } },
+  { x: -19, z: -56, r: 2, label: 'Light a candle', f: () => { if (once('candleW')) holy(2); openDialog('Side altar', 'You light a candle for the goose. Not because it needs prayers. Because you need it to like you.'); } },
   { x: -28, z: -10.6, r: 2, label: 'Try the pub door', f: () => openDialog('The Thirsty Monk', 'A sign says CLOSED FOR DEEP CLEANING. From inside, somebody is singing "Bohemian Rhapsody" to a dog.') },
   { x: -38, z: -22.8, r: 1.8, label: 'Knock on the outhouse', f: () => openDialog('The outhouse', 'A voice from inside: "GIVE IT A MINUTE, FATHER."') },
   { x: 8, z: 32.6, r: 2.2, label: 'Inspect the tractor', f: () => openDialog('The tractor', 'You honk the horn. It plays the first four notes of "Ave Maria". Farmer Jo has modified it. You don\'t ask why.') },
@@ -1087,16 +1438,17 @@ function blessTargets() {
   t.push({ p: new V3(35, 1.1, 7), r: 0.6, f: blessToaster });
   const st = [
     ['pub', -28, 2.5, -15, 6, 'The pub is blessed. The beer is now technically holy water. Barry raises the prices.'],
-    ['church', 0, 4, -20, 8, 'You bless the church. It was already blessed. Now it\'s just damp.'],
-    ['tower', 9.5, 8, -12, 2.5, 'You bless the bell tower. The bell gives a tiny, grateful "ding".'],
+    ['church', 0, 16, -40, 16, 'You bless the basilica. All 40,000 tonnes of it. It was already blessed. Now one corner is damp.'],
+    ['organ', 0, 11, -11.5, 3, 'You bless the organ. It wheezes out a single, holy F-sharp.'],
+    ['tower', 14, 20, -13, 4, 'You bless the bell tower. Big Gerald gives a deep, grateful "BWONG".'],
     ['tractor', 8, 1.2, 34, 1.8, 'The tractor will now only plough on Sundays. Farmer Jo will be furious.'],
     ['outhouse', -38, 1.2, -24, 1.1, 'You bless the outhouse. Some things are beyond salvation.'],
     ['pond', POND.x, 0, POND.z, 9, 'You have blessed the pond. It is now a holy pond. The ducks are uncomfortable.'],
-    ['altar', 0, 1, -28, 1.4, 'The altar was already blessed. Sister Agatha will want a word about the puddle.'],
-    ['booth', -4.7, 1.3, -26, 1, 'You bless the confessional. From inside, someone whispers, "thanks, I needed that."']
+    ['altar', 0, 2, -72, 1.6, 'The altar was already blessed. Sister Agatha will want a word about the puddle.'],
+    ['booth', -12.1, 1.7, -30, 1.6, 'You bless the confessional. From inside, someone whispers, "thanks, I needed that."']
   ];
   st.forEach(([k, x, y, z, r, line]) => {
-    if (k === 'church' && Math.hypot(P.x, P.z + 20) < 11) return;
+    if (k === 'church' && inCath(P.x, P.z)) return;
     t.push({ p: new V3(x, y, z), r, f: () => { if (once('st_' + k)) holy(3); S.blessCount++; say(line); } });
   });
   stones.forEach((s, i) => t.push({ p: new V3(s.x, 0.7, s.z), r: 0.6, f: () => { if (once('stone' + i)) holy(1); S.blessCount++; say(pick(['The departed thank you. Probably.', 'A faint voice from below: "Mind the flowers."', 'You hear a ghostly "cheers, Father".'])); } }));
@@ -1151,7 +1503,7 @@ function blessToaster() {
 }
 
 /* ---------------- sermon ---------------- */
-const PEW_SPOTS = [[-4.3, -15.5], [-2.3, -15.5], [2.3, -15.5], [4.3, -15.5], [-4.3, -18], [-2.3, -18], [2.3, -18], [4.3, -20.5]];
+const PEW_SPOTS = [[-2.4, -43], [-4.6, -43], [2.4, -43], [4.6, -43], [-2.4, -41], [-4.6, -41], [2.4, -41], [4.6, -41]];
 function fade(mid) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { mid(); f.classList.remove('on'); }, 650); }
 function startSermon() {
   if (document.exitPointerLock && locked) document.exitPointerLock();
@@ -1162,8 +1514,8 @@ function startSermon() {
       n.g.position.set(x, -0.33 * n.sc, z - 0.05); n.g.rotation.y = Math.PI;
       n.legL.rotation.x = n.legR.rotation.x = -Math.PI / 2; n.armL.rotation.x = n.armR.rotation.x = 0;
     });
-    if (G.state === 'follow') G.g.position.set(1.6, 0, -24.5);
-    P.x = 3.5; P.z = -28.1; P.y = 1.1; yaw = Math.PI; pitch = -0.28;
+    if (G.state === 'follow') G.g.position.set(0.6, 0, -45.5);
+    P.x = -6.4; P.z = -46.4; P.y = 2.05; yaw = Math.atan2(-(0.5 + 6.4), -(-41 + 46.4)); pitch = -0.24;
     sfx.organ(); sermonRound(0, 50);
   });
 }
@@ -1313,7 +1665,7 @@ function updatePlayer(dt) {
   if (P.y <= fl) { P.y = fl; P.vy = 0; P.ground = true; }
   if ((keys.Space || touchJump > 0) && P.ground) { P.vy = 7.2; touchJump = 0; }
   if (touchJump > 0) touchJump -= dt;
-  if (P.ground && P.y > 1 && Math.abs(P.x) < 2 && Math.abs(P.z + 28) < 0.7 && once('altar')) say('From somewhere behind you, Sister Agatha: "GET DOWN FROM THERE."');
+  if (P.ground && P.y > 1.7 && Math.abs(P.x) < 2.6 && Math.abs(P.z + 72) < 0.8 && once('altar')) say('From somewhere behind you, Sister Agatha: "GET DOWN FROM THERE."');
   const bob = moving && P.ground ? Math.sin(walkPh) * 0.05 : 0;
   camera.position.set(P.x, P.y + 1.68 + bob, P.z);
   camera.rotation.set(pitch, yaw, 0);
@@ -1400,7 +1752,7 @@ function updateDrops(dt) {
 }
 const SKY = { dTop: lin(0x2f7fe0), dHor: lin(0xcfe8ff), sTop: lin(0x3a4f95), sHor: lin(0xff9a5c), nTop: lin(0x02040f), nHor: lin(0x0d1638), dSun: lin(0xfff1c8), sSun: lin(0xff8a3a) };
 const DAYS = ['Sunday'];
-let finalPass = null;
+let finalPass = null, inT = 0, chantT = 0;
 function updateSky(dt) {
   S.dayT = (S.dayT + dt / 420) % 1;
   const a = 2 * Math.PI * (S.dayT - 0.25), elev = Math.sin(a), dayF = clamp(elev * 3 + 0.35, 0, 1), dusk = clamp(1 - Math.abs(elev) / 0.3, 0, 1) * (elev > -0.18 ? 1 : 0);
@@ -1421,7 +1773,12 @@ function updateSky(dt) {
   hemi.intensity = 0.2 + 0.55 * dayF; hemi.color.copy(skyU.hor.value).lerp(lin(0xffffff), 0.4);
   const env = 0.12 + 0.88 * dayF; allStd.forEach(m => { m.envMapIntensity = env; });
   winMat.emissiveIntensity = night * 2.4; lampMat.emissiveIntensity = night * 5;
-  churchLight.intensity = 0.8 + night * 1.2 + Math.sin(T * 13) * 0.05;
+  updateCathedral(dt, dayF);
+  inT += ((inCath(P.x, P.z) && started ? 1 : 0) - inT) * Math.min(1, dt * 2);
+  hemi.intensity *= 1 - inT * 0.6; sun.intensity *= 1 - inT * 0.55; allStd.forEach(m => { m.envMapIntensity = env * (1 - inT * 0.82); });
+  renderer.toneMappingExposure = 1 + inT * 0.15;
+  if (BUS) BUS.wet.gain.setTargetAtTime(0.12 + inT * 0.8, AC.currentTime, 0.4);
+  if (inT > 0.5 && T > chantT) { chantT = T + 26; chant(); }
   if (finalPass) finalPass.uniforms.warm.value = dusk * 0.7;
   updateAmbience(dt, night);
   const mins = Math.floor(S.dayT * 1440), hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(mins % 60).padStart(2, '0');
@@ -1476,6 +1833,22 @@ function loop(now) {
   updateTags(dt); updatePrompt();
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
+
+/* ---------------- quality ---------------- */
+function applyQuality(announce) {
+  const q = QUAL[qi];
+  renderer.setPixelRatio(q.pr); resize();
+  if (bloom) bloom.enabled = q.bloom;
+  sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  GRASS.forEach(g => { g.im.count = Math.floor(g.max * q.grass); });
+  $('qbtn').textContent = `Graphics: ${q.n} · Q`;
+  try { localStorage.setItem('holymoly.q', String(qi)); } catch (e) {}
+  if (announce) say(`Graphics set to ${q.n}.` + (q.n === 'Ultra' ? ' The goose has never looked more detailed. This is not a good thing.' : ''));
+}
+const cycleQ = () => { qi = (qi + 1) % QUAL.length; applyQuality(true); };
+$('qbtn').addEventListener('click', e => { e.stopPropagation(); cycleQ(); });
+addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && !dialogOpen) cycleQ(); });
+applyQuality(false);
 
 /* ---------------- start ---------------- */
 finalPass = fpass;
