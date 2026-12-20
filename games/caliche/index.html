@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caliche</title>
+<meta name="claude:search" content="Caliche is a gritty top-down open-world neo-western crime game set in a fictional West Texas border county in 1983. You play a well driller who finds a crashed plane full of cash and a ledger of payoffs, then drive and walk across desert, town and river while a patient hired killer hunts you. Dark, story-driven, with branching dialogue, day and night, and four endings.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap');
+:root{--ink:#e8dcc4;--dim:rgba(232,220,196,.6);--blood:#9a1e16;--bg:#0a0705}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font-family:'IM Fell English',Georgia,serif}
+canvas#game{display:block;width:100vw;height:100vh;cursor:none}
+.ov{position:fixed;inset:0;display:none}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid rgba(232,220,196,.35);padding:10px 22px;cursor:pointer;font-size:17px;min-height:44px;transition:background .15s,border-color .15s}
+button:hover,button:focus-visible{background:rgba(232,220,196,.1);border-color:var(--ink);outline:none}
+/* title */
+#title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 120%,#7a3a18 0%,#3a1c0c 28%,#120a06 62%,#070504 100%)}
+#title .sun{position:absolute;left:50%;bottom:-18vh;width:46vh;height:46vh;margin-left:-23vh;border-radius:50%;background:radial-gradient(circle,#e8823a 0%,#b8501e 55%,rgba(120,40,10,0) 72%);filter:blur(2px);opacity:.75}
+#title .ridge{position:absolute;left:0;right:0;bottom:0;height:24vh;background:#070504;clip-path:polygon(0 60%,8% 52%,15% 58%,22% 40%,30% 42%,34% 30%,46% 31%,50% 45%,60% 48%,66% 36%,78% 37%,82% 50%,92% 46%,100% 55%,100% 100%,0 100%)}
+#title .post{position:absolute;bottom:20vh;width:3px;height:42px;background:#070504}
+#title .wire{position:absolute;bottom:calc(20vh + 30px);left:0;right:0;height:1px;background:rgba(7,5,4,.9)}
+#title h1{position:relative;font-weight:normal;font-size:clamp(54px,12vw,132px);letter-spacing:.32em;margin:0 0 0 .32em;line-height:1;color:#ead6b0;text-shadow:0 4px 40px rgba(0,0,0,.8)}
+#title .sub{position:relative;font-style:italic;font-size:clamp(16px,2.2vw,21px);color:var(--dim);margin:14px 0 6px}
+#title .epi{position:relative;max-width:560px;font-style:italic;font-size:16px;line-height:1.55;color:rgba(232,220,196,.72);margin:22px 0 30px}
+#title .btns{position:relative;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#title .keys{position:relative;margin-top:34px;font-size:14px;color:rgba(232,220,196,.55);line-height:1.8;max-width:640px}
+#title .keys b{color:rgba(232,220,196,.85);font-weight:normal;border:1px solid rgba(232,220,196,.3);padding:0 6px;margin:0 2px;border-radius:3px;font-family:Georgia,serif;font-size:12px}
+/* dialog */
+#dlg{inset:auto 0 9vh 0;pointer-events:none}
+#dlg .box{pointer-events:auto;width:min(820px,94vw);margin:0 auto;background:linear-gradient(rgba(14,10,7,.94),rgba(8,6,4,.96));border-top:1px solid rgba(232,220,196,.25);border-bottom:1px solid rgba(232,220,196,.12);padding:20px 28px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#dwho{font-size:15px;letter-spacing:.12em;color:#d8a870;margin-bottom:8px;text-transform:uppercase;font-family:Georgia,serif}
+#dtxt{font-size:19px;line-height:1.55;min-height:58px;white-space:pre-wrap}
+#dtxt.narr{font-style:italic;color:rgba(240,228,204,.88)}
+#dch{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+#dch button{text-align:left;border:none;border-left:2px solid rgba(216,168,112,.4);padding:8px 14px;font-size:17px;background:rgba(232,220,196,.03)}
+#dch button:hover,#dch button:focus-visible{border-left-color:#d8a870;background:rgba(216,168,112,.12)}
+#dhint{text-align:right;font-size:13px;color:var(--dim);transition:opacity .3s;margin-top:6px}
+/* card */
+#card{background:#050403;align-items:center;justify-content:center;padding:6vh 6vw;cursor:pointer}
+#ctxt{font-family:'Special Elite','Courier New',monospace;font-size:clamp(15px,1.7vw,19px);line-height:1.75;max-width:720px;white-space:pre-wrap;color:#d8ccb2}
+#ctxt.big{font-size:clamp(20px,3vw,30px);letter-spacing:.22em;text-align:center;line-height:2}
+#chint{position:fixed;bottom:5vh;right:6vw;font-size:14px;color:var(--dim);transition:opacity .4s;font-style:italic}
+/* panels */
+.panel{align-items:center;justify-content:center;background:rgba(5,4,3,.82);padding:20px}
+.panel .in{width:min(760px,94vw);max-height:86vh;overflow:auto;background:#0f0b08;border:1px solid rgba(232,220,196,.2);padding:28px 32px}
+.panel h2{font-weight:normal;font-size:30px;margin:0 0 6px;letter-spacing:.08em}
+.panel h3{font-weight:normal;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d8a870;margin:24px 0 8px;font-family:Georgia,serif}
+.panel p{font-size:17px;line-height:1.6;margin:0 0 10px}
+.panel .obj{font-style:italic;font-size:18px}
+.je{margin:0 0 14px;font-size:16px;line-height:1.55}
+.je b{display:block;font-weight:normal;color:#ead6b0;font-size:17px}
+.je span{color:rgba(232,220,196,.78);white-space:pre-wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#pause .in{text-align:center}
+#pause .keys{font-size:15px;color:var(--dim);line-height:1.9;margin:18px 0}
+#note .in{max-width:620px;background:#e8dcc0;color:#2a1e14;border:none;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+#note h2{color:#2a1e14}#note p{white-space:pre-wrap;font-size:18px}
+#note button{color:#2a1e14;border-color:rgba(42,30,20,.4)}
+/* ending */
+#ending{align-items:center;justify-content:center;background:#050403;padding:5vh 6vw;overflow:auto}
+#ending .in{max-width:700px}
+#etitle{font-weight:normal;font-size:clamp(30px,5vw,52px);letter-spacing:.2em;margin:0 0 28px;color:#ead6b0;line-height:1.1}
+#etxt p{font-size:18px;line-height:1.7;margin:0 0 16px;color:rgba(240,228,204,.9)}
+#estats{font-style:italic;color:var(--dim);margin:26px 0 10px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="title" class="ov" style="display:flex">
+  <div class="sun"></div><div class="wire"></div>
+  <div class="post" style="left:12%"></div><div class="post" style="left:24%"></div><div class="post" style="left:36%"></div><div class="post" style="left:64%"></div><div class="post" style="left:76%"></div><div class="post" style="left:88%"></div>
+  <div class="ridge"></div>
+  <h1>CALICHE</h1>
+  <div class="sub">Arroyo Seco County, Texas — 1983</div>
+  <div class="epi">"There's water under all of this country. You only have to be willing to dig — and to pay for what you find."</div>
+  <div class="btns">
+    <button id="bnew">New game</button>
+    <button id="bcont" style="display:none">Continue</button>
+  </div>
+  <div class="keys">
+    <b>W A S D</b> walk / drive &nbsp; <b>Mouse</b> aim &nbsp; <b>Click</b> shoot &nbsp; <b>Shift</b> run &nbsp; <b>R</b> reload &nbsp; <b>1 2 Q</b> weapons<br>
+    <b>E</b> talk, take, drive &nbsp; <b>F</b> flashlight &nbsp; <b>H</b> bandage &nbsp; <b>J</b> journal &nbsp; <b>M</b> map &nbsp; <b>Esc</b> pause<br>
+    Keyboard and mouse. Sound on.
+  </div>
+</div>
+
+<div id="dlg" class="ov"><div class="box"><div id="dwho"></div><div id="dtxt"></div><div id="dch"></div><div id="dhint">Space ▸</div></div></div>
+
+<div id="card" class="ov"><div id="ctxt"></div><div id="chint">Space to continue</div></div>
+
+<div id="journal" class="ov panel"><div class="in"><h2>Journal</h2><div id="jbody"></div><div class="row"><button id="jclose">Close  [J]</button></div></div></div>
+
+<div id="pause" class="ov panel"><div class="in">
+  <h2>Paused</h2>
+  <div class="keys">WASD walk / drive · Mouse aim · Click shoot · Shift run · R reload<br>1 / 2 / Q switch weapon · E interact · F flashlight · H bandage<br>J journal · M map · Esc pause</div>
+  <div class="row" style="justify-content:center"><button id="presume">Resume</button><button id="pjournal">Journal</button><button id="pquit">Save &amp; quit to title</button></div>
+</div></div>
+
+<div id="note" class="ov panel"><div class="in"><h2 id="ntitle"></h2><p id="ntxt"></p><div class="row"><button id="nclose">Put it back  [E]</button></div></div></div>
+
+<div id="ending" class="ov"><div class="in">
+  <h2 id="etitle"></h2><div id="etxt"></div><div id="estats"></div>
+  <div class="row"><button id="eretry">Back to the last choice</button><button id="etitlebtn">Return to title</button></div>
+</div></div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
